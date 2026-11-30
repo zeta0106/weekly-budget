@@ -1190,6 +1190,20 @@
   .glass-message { color:var(--muted); font-size:.76rem; margin:0; }
   @media print { #glassBackdrop,.glass-settings { display:none!important; } }
 
+
+  /* Savings transaction choices: horizontal chips, shared segmented toggle. */
+  .savings-goal-picker { display:flex; gap:.55rem; overflow-x:auto; overflow-y:hidden; padding:.2rem .15rem .5rem; margin:0 -.15rem; max-width:100%; -webkit-overflow-scrolling:touch; scrollbar-width:thin; overscroll-behavior-x:contain; }
+  .savings-goal-choice { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-start; gap:.22rem; min-height:58px; min-width:120px; max-width:min(225px,85%); padding:.65rem .75rem; border:1px solid var(--field-border); border-radius:.8rem; color:var(--text); background:var(--field); font-family:inherit; text-align:left; cursor:pointer; touch-action:manipulation; }
+  .savings-goal-choice[aria-checked="true"] { border:2px solid #059669; padding:calc(.65rem - 1px) calc(.75rem - 1px); background:var(--brand-green-soft); box-shadow:0 0 0 2px rgba(5,150,105,.12); }
+  .savings-goal-choice-name { font-size:.85rem; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+  .savings-goal-choice-balance { font-size:.78rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .savings-goal-choice[aria-checked="true"] .savings-goal-choice-balance { color:var(--brand-green-strong); }
+  .savings-goal-choice:focus-visible, .savings-add-goal:focus-visible { outline:3px solid #10b981; outline-offset:2px; }
+  .savings-goal-empty { padding:.85rem; border:1px dashed var(--field-border); border-radius:.8rem; color:var(--muted); font-size:.85rem; }
+  .savings-goal-empty p { margin:0 0 .7rem; }
+  .savings-add-goal { min-height:44px; }
+  .savings-transaction-toggle { margin:.2rem 0 0; }
+
 </style>
 </head>
 
@@ -1858,16 +1872,19 @@
       <section class="card" aria-labelledby="savingsTransactionTitle">
         <h2 class="card-title" id="savingsTransactionTitle" data-i18n="savings.transactionTitle">Deposit or withdraw</h2>
         <form id="savingsTransactionForm" novalidate style="margin-top:1rem;">
-          <label class="label" for="savingsGoalSelect" data-i18n="savings.chooseGoal">Savings goal</label>
-          <select class="field" id="savingsGoalSelect"></select>
-          <label class="label" for="savingsAction" style="margin-top:.85rem;" data-i18n="savings.action">Action</label>
-          <select class="field" id="savingsAction">
-            <option value="deposit" data-i18n="savings.deposit">Deposit</option>
-            <option value="withdraw" data-i18n="savings.withdraw">Withdraw</option>
-          </select>
+          <span class="label" id="savingsGoalChoiceLabel" data-i18n="savings.chooseGoal">Savings goal</span>
+          <input type="hidden" id="savingsGoalSelect" />
+          <div id="savingsGoalPicker" class="savings-goal-picker" role="radiogroup" aria-labelledby="savingsGoalChoiceLabel"></div>
+          <div class="savings-goal-empty hidden" id="savingsGoalChoiceEmpty"><p data-i18n="savings.noGoals">No savings goals yet. Create one to start saving.</p><button class="chip savings-add-goal" id="savingsAddGoal" type="button" data-i18n="savings.addGoal">+ Add savings goal</button></div>
+          <span class="label" id="savingsActionChoiceLabel" style="margin-top:.85rem;" data-i18n="savings.action">Action</span>
+          <input type="hidden" id="savingsAction" value="deposit" />
+          <div class="tx-type-toggle savings-transaction-toggle" role="group" aria-labelledby="savingsActionChoiceLabel">
+            <button type="button" class="tx-type-btn active" data-savings-action="deposit" aria-pressed="true" data-i18n="savings.deposit">Deposit</button>
+            <button type="button" class="tx-type-btn" data-savings-action="withdraw" aria-pressed="false" data-i18n="savings.withdraw">Withdraw</button>
+          </div>
           <label class="label" for="savingsAmount" style="margin-top:.85rem;" data-i18n="savings.amount">Amount</label>
           <input class="field" id="savingsAmount" type="text" inputmode="decimal" maxlength="80" autocomplete="off" min="0.01" step="0.01" placeholder="0.00" />
-          <button class="btn-primary" type="submit" style="margin-top:1rem;" data-i18n="savings.saveTransaction">Save transaction</button>
+          <button class="btn-primary" type="submit" id="savingsTransactionSave" style="margin-top:1rem;" data-i18n="savings.saveTransaction">Save transaction</button>
         </form>
       </section>
     </div>
@@ -2280,7 +2297,7 @@
       'savings.noGoals': 'No savings goals yet. Create one to start saving.',
       'savings.createTitle': 'Create a savings goal', 'savings.goalName': 'Goal name',
       'savings.goalPlaceholder': 'e.g. Emergency fund', 'savings.goalTarget': 'Target amount (optional)',
-      'savings.create': 'Create goal', 'savings.transactionTitle': 'Deposit or withdraw',
+      'savings.addGoal': '+ Add savings goal', 'savings.create': 'Create goal', 'savings.transactionTitle': 'Deposit or withdraw',
       'savings.chooseGoal': 'Savings goal', 'savings.action': 'Action',
       'savings.deposit': 'Deposit', 'savings.withdraw': 'Withdraw', 'savings.amount': 'Amount',
       'savings.saveTransaction': 'Save transaction', 'savings.history': 'Recent activity',
@@ -2660,7 +2677,7 @@
       'savings.noGoals': '尚未建立儲蓄目標。建立一個目標開始存錢吧。',
       'savings.createTitle': '建立儲蓄目標', 'savings.goalName': '目標名稱',
       'savings.goalPlaceholder': '例如：緊急預備金', 'savings.goalTarget': '目標金額（選填）',
-      'savings.create': '建立目標', 'savings.transactionTitle': '存入或提款',
+      'savings.addGoal': '+ 新增儲蓄目標', 'savings.create': '建立目標', 'savings.transactionTitle': '存入或提款',
       'savings.chooseGoal': '儲蓄目標', 'savings.action': '操作',
       'savings.deposit': '存入', 'savings.withdraw': '提款', 'savings.amount': '金額',
       'savings.saveTransaction': '儲存交易', 'savings.history': '最近活動',
@@ -3040,7 +3057,7 @@
       'savings.noGoals': '尚未创建储蓄目标。创建一个目标开始存钱吧。',
       'savings.createTitle': '创建储蓄目标', 'savings.goalName': '目标名称',
       'savings.goalPlaceholder': '例如：应急备用金', 'savings.goalTarget': '目标金额（选填）',
-      'savings.create': '创建目标', 'savings.transactionTitle': '存入或取款',
+      'savings.addGoal': '+ 新增储蓄目标', 'savings.create': '创建目标', 'savings.transactionTitle': '存入或取款',
       'savings.chooseGoal': '储蓄目标', 'savings.action': '操作',
       'savings.deposit': '存入', 'savings.withdraw': '取款', 'savings.amount': '金额',
       'savings.saveTransaction': '保存交易', 'savings.history': '最近活动',
@@ -4016,7 +4033,7 @@
   }
   function normalizeSavings(data) {
     var raw = data && data.savings && typeof data.savings === 'object' ? data.savings : {};
-    var goals = (Array.isArray(raw.goals) ? raw.goals : []).slice(0, 100).map(function (g, index) {
+    var goals = (Array.isArray(raw.goals) ? raw.goals : []).map(function (g, index) {
       if (!g || typeof g !== 'object') return null;
       var name = String(g.name || '').trim().slice(0, 48);
       if (!name) return null;
@@ -4027,7 +4044,7 @@
       var id = typeof item === 'string' ? item : (item && item.id);
       if (!id) return null;
       return { id: String(id), deletedAt: Number(item && item.deletedAt) || 0 };
-    }).filter(Boolean).slice(-200);
+    }).filter(Boolean);
     var goalIds = Object.create(null);
     goals.forEach(function (g) { goalIds[g.id] = true; });
     var deletedRecords = Array.from(new Set((Array.isArray(raw.deletedRecords) ? raw.deletedRecords : []).map(function (id) { return String(id || '').trim(); }).filter(function (id) { return id.length > 0 && id.length <= 220; }))).slice(-5000);
@@ -4575,6 +4592,34 @@
       }, type === 'withdraw' ? 1050 : 4000);
     }, delay);
   }
+  function renderSavingsChoices(goals) {
+    var list = document.getElementById('savingsGoalPicker'), empty = document.getElementById('savingsGoalChoiceEmpty'), submit = document.getElementById('savingsTransactionSave');
+    if (!list || !els.savingsGoalSelect) return;
+    var active = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-savings-goal-choice]');
+    var focusedId = active && list.contains(active) ? active.dataset.savingsGoalChoice : null;
+    var scroll = list.scrollLeft, selected = els.savingsGoalSelect.value;
+    var fragment = document.createDocumentFragment();
+    goals.forEach(function(goal) {
+      var button = document.createElement('button'), name = document.createElement('span'), balance = document.createElement('span');
+      button.type='button'; button.className='savings-goal-choice'; button.dataset.savingsGoalChoice=String(goal.id); button.setAttribute('role','radio');
+      button.setAttribute('aria-checked',String(String(goal.id)===selected)); button.tabIndex=String(goal.id)===selected?0:-1;
+      name.className='savings-goal-choice-name'; name.textContent=goal.name;
+      balance.className='savings-goal-choice-balance'; balance.textContent=fmt(goal.balance);
+      button.append(name,balance); fragment.appendChild(button);
+    });
+    list.replaceChildren(fragment); list.classList.toggle('hidden', !goals.length); empty.classList.toggle('hidden', !!goals.length);
+    if (submit) submit.disabled = !goals.length;
+    list.scrollLeft=scroll;
+    if (focusedId) { var found=Array.prototype.find.call(list.children,function(button){return button.dataset.savingsGoalChoice===focusedId}); if(found) found.focus({preventScroll:true}); }
+    syncSavingsActionButtons();
+  }
+  function syncSavingsActionButtons() {
+    document.querySelectorAll('[data-savings-action]').forEach(function(button) {
+      var selected = button.dataset.savingsAction === els.savingsAction.value;
+      button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
   function renderSavings() {
     if (swapRenderGuard !== 'savings') cancelSwapAnimation('savings');
     if (!els.savingsTotal) return;
@@ -4623,11 +4668,9 @@
     }
     if (els.savingsGoalSelect) {
       var previous = els.savingsGoalSelect.value;
-      els.savingsGoalSelect.innerHTML = goals.length ? goals.map(function (goal) {
-        return '<option value="' + escapeHtml(goal.id) + '">' + escapeHtml(goal.name) + ' · ' + escapeHtml(fmt(goal.balance)) + '</option>';
-      }).join('') : '<option value="">' + escapeHtml(t('savings.noGoals')) + '</option>';
-      if (goals.some(function (goal) { return goal.id === previous; })) els.savingsGoalSelect.value = previous;
+      els.savingsGoalSelect.value = goals.some(function (goal) { return goal.id === previous; }) ? previous : (goals[0] ? goals[0].id : '');
     }
+    renderSavingsChoices(goals);
     var goalNames = Object.create(null);
     goals.forEach(function (goal) { goalNames[goal.id] = goal.name; });
     var history = (savings.transactions || []).map(function(item, index) { return {item:item, index:index}; }).sort(function (a, b) { return (b.item.createdAt || 0) - (a.item.createdAt || 0) || b.index - a.index; }).map(function(entry) { return entry.item; });
@@ -5290,7 +5333,7 @@
       if (!item || !item.id) return;
       deletedMap[item.id] = Math.max(Number(deletedMap[item.id]) || 0, Number(item.deletedAt) || 0);
     });
-    var deletedGoals = Object.keys(deletedMap).map(function (id) { return { id: id, deletedAt: deletedMap[id] }; }).slice(-200);
+    var deletedGoals = Object.keys(deletedMap).map(function (id) { return { id: id, deletedAt: deletedMap[id] }; });
     var deletedRecords = Array.from(new Set((remote.deletedRecords || []).concat(local.deletedRecords || []))).slice(-5000);
     var deletedRecordSet = Object.create(null);
     deletedRecords.forEach(function (id) { deletedRecordSet[id] = true; });
@@ -5305,7 +5348,7 @@
         if (ai !== bi) return ai - bi;
       }
       return (Number(a.order) || 0) - (Number(b.order) || 0) || (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
-    }).slice(0, 100);
+    });
     goals.forEach(function (goal, index) { goal.order = index; });
     var validGoalIds = Object.create(null);
     goals.forEach(function (goal) { validGoalIds[goal.id] = true; });
@@ -8331,6 +8374,29 @@
   }
   var savingsTargetCalc = createSavingsCalculator(els.savingsGoalTarget, {optional:true});
   var savingsAmountCalc = createSavingsCalculator(els.savingsAmount, {optional:false});
+  var savingsGoalPicker = document.getElementById('savingsGoalPicker');
+  if (savingsGoalPicker) {
+    function selectSavingsGoal(button, focus) {
+      if (!button || !els.savingsGoalSelect) return;
+      els.savingsGoalSelect.value=button.dataset.savingsGoalChoice;
+      Array.prototype.forEach.call(savingsGoalPicker.children, function(item) { var on=item===button; item.setAttribute('aria-checked',String(on)); item.tabIndex=on?0:-1; });
+      els.savingsGoalSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      if (focus) { button.focus({preventScroll:true}); button.scrollIntoView({block:'nearest',inline:'nearest'}); }
+    }
+    savingsGoalPicker.addEventListener('click',function(event){var button=event.target.closest('[data-savings-goal-choice]');if(button&&savingsGoalPicker.contains(button)) selectSavingsGoal(button,false)});
+    savingsGoalPicker.addEventListener('keydown',function(event){
+      if (!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(event.key)) return;
+      var buttons=Array.prototype.slice.call(savingsGoalPicker.querySelectorAll('[data-savings-goal-choice]')); if(!buttons.length)return;
+      var current=buttons.indexOf(document.activeElement), next;
+      if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else {var delta=(event.key==='ArrowRight'||event.key==='ArrowDown')?1:-1;next=(Math.max(0,current)+delta+buttons.length)%buttons.length;}
+      event.preventDefault();selectSavingsGoal(buttons[next],true);
+    });
+  }
+  document.querySelectorAll('[data-savings-action]').forEach(function(button){button.addEventListener('click',function(){els.savingsAction.value=button.dataset.savingsAction;els.savingsAction.dispatchEvent(new Event('change',{bubbles:true}));syncSavingsActionButtons()})});
+  if (els.savingsAction) els.savingsAction.addEventListener('change', syncSavingsActionButtons);
+  var savingsAddGoal = document.getElementById('savingsAddGoal');
+  if (savingsAddGoal) savingsAddGoal.addEventListener('click',function(){if(els.savingsGoalName) els.savingsGoalName.focus()});
+
   function refreshCalculatorInputMode() {
     [els.dayTxAmount, els.savingsGoalTarget, els.savingsAmount].forEach(configureCalculatorInput);
   }
@@ -8496,7 +8562,6 @@
     armConfirm(button, t('savings.confirmDeleteButton'), function () {
       state.savings.deletedGoals = state.savings.deletedGoals || [];
       state.savings.deletedGoals.push({ id: goalId, deletedAt: Date.now() });
-      if (state.savings.deletedGoals.length > 200) state.savings.deletedGoals = state.savings.deletedGoals.slice(-200);
       state.savings.goals = state.savings.goals.filter(function (item) { return item.id !== goalId; });
       state.savings.goals.forEach(function (item, index) { item.order = index; });
       state.savings.goalOrderUpdatedAt = Date.now();
@@ -8515,7 +8580,6 @@
     var target = round2(Number(els.savingsGoalTarget.value) || 0);
     if (!name || target < 0) { showToast(t('savings.invalid')); return; }
     if (!state.savings) state.savings = normalizeSavings({});
-    if (state.savings.goals.length >= 100) { showToast(t('savings.goalLimit')); return; }
     var newGoal = { id: uid(), name: name, target: target, balance: 0, createdAt: Date.now(), order: state.savings.goals.length };
     state.savings.goals.push(newGoal);
     state.savings.goalOrderUpdatedAt = Date.now();
@@ -8829,5 +8893,5 @@
   new MutationObserver(function(){setStatus(statusCode)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62a39021eb7ddc4',t:'MTc5NjA0NTU5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62a39021eb7ddc4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62a6b128b601ec0',t:'MTc5NjA0NzY0NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62a6b128b601ec0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
