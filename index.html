@@ -1204,6 +1204,12 @@
   .savings-add-goal { min-height:44px; }
   .savings-transaction-toggle { margin:.2rem 0 0; }
 
+
+  .savings-quick-amounts { display:flex; flex-wrap:wrap; gap:.5rem; margin:.85rem 0 0; }
+  .savings-quick-amounts button { flex:1 1 auto; min-height:44px; padding:.45rem .7rem; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#000; font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
+  .savings-quick-amounts button:hover { background:#f1f5f9; border-color:#94a3b8; }
+  .savings-quick-amounts button:focus-visible { outline:2px solid var(--brand-green-strong); outline-offset:2px; }
+
 </style>
 </head>
 
@@ -1882,6 +1888,11 @@
             <button type="button" class="tx-type-btn active" data-savings-action="deposit" aria-pressed="true" data-i18n="savings.deposit">Deposit</button>
             <button type="button" class="tx-type-btn" data-savings-action="withdraw" aria-pressed="false" data-i18n="savings.withdraw">Withdraw</button>
           </div>
+          <div class="savings-quick-amounts" role="group" data-i18n-aria="savings.quickAmountAria" aria-label="Add to amount">
+            <button type="button" data-savings-quick="100">+$100</button>
+            <button type="button" data-savings-quick="500">+$500</button>
+            <button type="button" data-savings-quick="1000">+$1,000</button>
+          </div>
           <label class="label" for="savingsAmount" style="margin-top:.85rem;" data-i18n="savings.amount">Amount</label>
           <input class="field" id="savingsAmount" type="text" inputmode="decimal" maxlength="80" autocomplete="off" min="0.01" step="0.01" placeholder="0.00" />
           <button class="btn-primary" type="submit" id="savingsTransactionSave" style="margin-top:1rem;" data-i18n="savings.saveTransaction">Save transaction</button>
@@ -2299,7 +2310,7 @@
       'savings.goalPlaceholder': 'e.g. Emergency fund', 'savings.goalTarget': 'Target amount (optional)',
       'savings.addGoal': '+ Add savings goal', 'savings.create': 'Create goal', 'savings.transactionTitle': 'Deposit or withdraw',
       'savings.chooseGoal': 'Savings goal', 'savings.action': 'Action',
-      'savings.deposit': 'Deposit', 'savings.withdraw': 'Withdraw', 'savings.amount': 'Amount',
+      'savings.quickAmountAria': 'Add to amount', 'savings.deposit': 'Deposit', 'savings.withdraw': 'Withdraw', 'savings.amount': 'Amount',
       'savings.saveTransaction': 'Save transaction', 'savings.history': 'Recent activity',
       'savings.noHistory': 'Deposits and withdrawals will appear here.',
       'savings.replayJar':'Replay coin animation for {goal}', 'savings.reducedMotion':'Animation is off because reduced motion is enabled.',
@@ -2679,7 +2690,7 @@
       'savings.goalPlaceholder': '例如：緊急預備金', 'savings.goalTarget': '目標金額（選填）',
       'savings.addGoal': '+ 新增儲蓄目標', 'savings.create': '建立目標', 'savings.transactionTitle': '存入或提款',
       'savings.chooseGoal': '儲蓄目標', 'savings.action': '操作',
-      'savings.deposit': '存入', 'savings.withdraw': '提款', 'savings.amount': '金額',
+      'savings.quickAmountAria': '增加金額', 'savings.deposit': '存入', 'savings.withdraw': '提款', 'savings.amount': '金額',
       'savings.saveTransaction': '儲存交易', 'savings.history': '最近活動',
       'savings.noHistory': '存入及提款紀錄會顯示在這裡。',
       'savings.replayJar':'重播「{goal}」的存錢動畫', 'savings.reducedMotion':'因已啟用減少動態效果，動畫已停用。',
@@ -3059,7 +3070,7 @@
       'savings.goalPlaceholder': '例如：应急备用金', 'savings.goalTarget': '目标金额（选填）',
       'savings.addGoal': '+ 新增储蓄目标', 'savings.create': '创建目标', 'savings.transactionTitle': '存入或取款',
       'savings.chooseGoal': '储蓄目标', 'savings.action': '操作',
-      'savings.deposit': '存入', 'savings.withdraw': '取款', 'savings.amount': '金额',
+      'savings.quickAmountAria': '增加金额', 'savings.deposit': '存入', 'savings.withdraw': '取款', 'savings.amount': '金额',
       'savings.saveTransaction': '保存交易', 'savings.history': '最近活动',
       'savings.noHistory': '存入和取款记录会显示在这里。',
       'savings.replayJar':'重播“{goal}”的存钱动画', 'savings.reducedMotion':'因已启用减少动态效果，动画已停用。',
@@ -8374,6 +8385,17 @@
   }
   var savingsTargetCalc = createSavingsCalculator(els.savingsGoalTarget, {optional:true});
   var savingsAmountCalc = createSavingsCalculator(els.savingsAmount, {optional:false});
+  document.querySelectorAll('[data-savings-quick]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      var input = els.savingsAmount, text = input.value.trim();
+      var current = text ? expenseCalcResult(text) : 0;
+      if (current === null) { savingsAmountCalc.finish(); return; }
+      var total = Math.round((current + Number(button.dataset.savingsQuick)) * 100) / 100;
+      if (!isFinite(total) || total > 999999999999) { showError(document.getElementById('savingsAmountCalcError'), t('calc.invalid')); return; }
+      input.value = String(total);
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  });
   var savingsGoalPicker = document.getElementById('savingsGoalPicker');
   if (savingsGoalPicker) {
     function selectSavingsGoal(button, focus) {
@@ -8893,5 +8915,5 @@
   new MutationObserver(function(){setStatus(statusCode)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62a6b128b601ec0',t:'MTc5NjA0NzY0NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62a6b128b601ec0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62a79d72c51dd4d',t:'MTc5NjA0ODI0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62a79d72c51dd4d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
