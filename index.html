@@ -468,6 +468,16 @@
   .setting-row .s-label{ font-weight:600; }
   .setting-row .s-hint{ display:block; color:var(--muted); font-size:.76rem; font-weight:500; margin-top:.15rem; }
   .chart-theme-setting-row{ display:block; }
+  /* Category buttons enhance the existing select; the select remains the source of truth. */
+  .category-select-enhanced{ display:none !important; }
+  .category-button-picker{ min-width:0; }
+  .category-button-group{ display:flex; flex-wrap:wrap; gap:.5rem; }
+  .category-choice{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; max-width:100%; padding:.55rem .82rem; border:1px solid var(--field-border); border-radius:.75rem; background:var(--field); color:var(--text); font-family:inherit; font-size:.88rem; line-height:1.3; font-weight:700; text-align:center; overflow-wrap:anywhere; cursor:pointer; touch-action:manipulation; }
+  .category-choice:hover:not(:disabled):not([aria-checked="true"]){ border-color:var(--brand-green-strong); background:var(--row-hover); }
+  .category-choice[aria-checked="true"]{ background:#047857; color:#fff; border-color:#047857; box-shadow:0 3px 8px rgba(4,120,87,.18); }
+  .category-choice:disabled{ cursor:not-allowed; opacity:.6; }
+  .category-choice:focus-visible,.category-more:focus-visible{ outline:3px solid #10b981; outline-offset:2px; }
+  .category-more{ margin-top:.5rem; min-height:40px; padding:.3rem .15rem; border:0; background:transparent; color:var(--brand-green-strong); font-family:inherit; font-size:.83rem; font-weight:700; cursor:pointer; }
   .category-order-setting{ display:block; }
   .category-order-setting details{ margin-top:.6rem; border:1px solid var(--border); border-radius:12px; background:var(--field); }
   .category-order-setting summary{ cursor:pointer; min-height:48px; padding:.8rem; font-weight:700; color:var(--text); }
@@ -2373,6 +2383,7 @@
       'src.partTime': 'Part-time Work',
       'src.refund': 'Refund',
       'src.gift': 'Gift',
+      'category.showMore': 'Show all categories', 'category.showLess': 'Show fewer categories',
       'order.title': 'Category order', 'order.adjust': 'Adjust category order', 'order.hint': 'Choose the order shown when selecting a category. Charts stay unchanged.', 'order.expense': 'Expense categories', 'order.income': 'Income categories', 'order.up': 'Move {name} up', 'order.down': 'Move {name} down', 'order.moved': '{name} moved to position {position} of {total}.',
       'src.other': 'Other Income', 'src.reserved': 'This name is reserved for savings withdrawals. Please choose another name.',
       'welcome.toast': 'Welcome — sample data is loaded so you can explore. Use "Reset week" to start clean.',
@@ -2750,6 +2761,7 @@
       'src.partTime': '兼職工作',
       'src.refund': '退款',
       'src.gift': '禮物',
+      'category.showMore': '顯示全部類別', 'category.showLess': '顯示較少類別',
       'order.title': '類別排序', 'order.adjust': '調整類別次序', 'order.hint': '調整選擇類別時的順序，不會改變圖表。', 'order.expense': '支出類別', 'order.income': '收入類別', 'order.up': '將{name}上移', 'order.down': '將{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}項。',
       'src.other': '其他收入', 'src.reserved': '此名稱留給儲蓄提款使用，請選擇其他名稱。',
       'welcome.toast': '歡迎 — 已載入範例資料供你探索。使用「重置本週」即可重新開始。',
@@ -3127,6 +3139,7 @@
       'src.partTime': '兼职工作',
       'src.refund': '退款',
       'src.gift': '礼物',
+      'category.showMore': '显示全部类别', 'category.showLess': '显示较少类别',
       'order.title': '类别排序', 'order.adjust': '调整类别次序', 'order.hint': '调整选择类别时的顺序，不会改变图表。', 'order.expense': '支出类别', 'order.income': '收入类别', 'order.up': '将{name}上移', 'order.down': '将{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}项。',
       'src.other': '其他收入', 'src.reserved': '此名称留给储蓄提款使用，请选择其他名称。',
       'welcome.toast': '欢迎 — 已加载示例数据供你探索。使用“重置本周”即可重新开始。',
@@ -3340,6 +3353,81 @@
     ['expense','income'].forEach(function(kind) { out[kind] = l[kind].updatedAt >= r[kind].updatedAt ? l[kind] : r[kind]; });
     return out;
   }
+  // The select remains the authoritative value for existing save, edit, receipt,
+  // and sync code. Buttons provide the visible, keyboard-accessible interface.
+  var categoryButtonsSelecting = false;
+  function ensureCategoryButtonPicker(select) {
+    if (!select) return null;
+    var root = document.getElementById(select.id + 'Buttons');
+    if (root) return root;
+    root = document.createElement('div'); root.id = select.id + 'Buttons'; root.className = 'category-button-picker';
+    var label = document.querySelector('label[for="' + select.id + '"]');
+    if (label && !label.id) label.id = select.id + 'ButtonLabel';
+    var group = document.createElement('div'); group.className = 'category-button-group'; group.id = select.id + 'ButtonGroup';
+    group.setAttribute('role','radiogroup'); if (label) group.setAttribute('aria-labelledby',label.id);
+    root.appendChild(group);
+    var more = document.createElement('button'); more.type = 'button'; more.className = 'category-more hidden';
+    more.setAttribute('aria-controls',group.id); more.setAttribute('aria-expanded','false'); root.appendChild(more);
+    select.insertAdjacentElement('afterend',root);
+    select.classList.add('category-select-enhanced'); select.setAttribute('aria-hidden','true');
+    root.dataset.expanded = 'false';
+    group.addEventListener('click', function(event) {
+      var button = event.target.closest('button[data-category-value]');
+      if (!button || button.disabled || button.dataset.categoryValue === select.value) return;
+      select.value = button.dataset.categoryValue;
+      categoryButtonsSelecting = true;
+      try { select.dispatchEvent(new Event('change', {bubbles:true})); }
+      finally { categoryButtonsSelecting = false; }
+      updateCategoryButtonSelection(select);
+    });
+    group.addEventListener('keydown', function(event) {
+      if (!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(event.key)) return;
+      var buttons = Array.prototype.filter.call(group.querySelectorAll('button[data-category-value]'), function(b) { return !b.disabled; });
+      var index = buttons.indexOf(document.activeElement);
+      if (index < 0 || !buttons.length) return;
+      event.preventDefault();
+      var next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+        (index + ((event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next].click(); buttons[next].focus();
+    });
+    more.addEventListener('click', function() {
+      var expanded = root.dataset.expanded !== 'true'; root.dataset.expanded = String(expanded);
+      renderCategoryButtons(select); more.focus();
+    });
+    select.addEventListener('change', function() { updateCategoryButtonSelection(select); });
+    return root;
+  }
+  function updateCategoryButtonSelection(select) {
+    var root = select && document.getElementById(select.id + 'Buttons');
+    if (!root) return;
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('button[data-category-value]'));
+    if (!buttons.some(function(b) { return b.dataset.categoryValue === select.value; })) { renderCategoryButtons(select); return; }
+    buttons.forEach(function(button) {
+      var selected = button.dataset.categoryValue === select.value;
+      button.setAttribute('aria-checked',String(selected));
+      button.tabIndex = selected && !select.disabled ? 0 : -1;
+      button.disabled = select.disabled;
+    });
+    root.querySelector('[role="radiogroup"]').setAttribute('aria-disabled',String(select.disabled));
+  }
+  function renderCategoryButtons(select) {
+    if (!select) return;
+    var root = ensureCategoryButtonPicker(select), group = root.querySelector('[role="radiogroup"]'), more = root.querySelector('.category-more');
+    var options = Array.prototype.slice.call(select.options), expanded = root.dataset.expanded === 'true';
+    var visible = options.filter(function(option, index) {
+      return expanded || index < 10 || option.value === select.value || option.value === 'Other' || option.value === 'Other Income';
+    });
+    group.innerHTML = '';
+    visible.forEach(function(option) {
+      var button = document.createElement('button'); button.type = 'button'; button.className = 'category-choice';
+      button.dataset.categoryValue = option.value; button.setAttribute('role','radio'); button.textContent = option.textContent;
+      group.appendChild(button);
+    });
+    var collapsible = visible.length < options.length || (expanded && options.length > 10);
+    more.classList.toggle('hidden', !collapsible);
+    more.textContent = t(expanded ? 'category.showLess' : 'category.showMore'); more.setAttribute('aria-expanded',String(expanded));
+    updateCategoryButtonSelection(select);
+  }
   function expenseCategoryNames() {
     var names = EXPENSE_CATEGORY_NAMES.filter(function (name) { return name !== 'Other'; })
       .concat(state && Array.isArray(state.categories) ? state.categories : [], ['Other']);
@@ -3353,6 +3441,7 @@
       return '<option value="' + escapeHtml(name) + '">' + escapeHtml(catLabel(name)) + '</option>';
     }).join('') + '<option value="' + ADD_CUSTOM_CATEGORY + '">' + escapeHtml(t('cat.addCustom')) + '</option>';
     els.expCategory.value = names.indexOf(value) >= 0 ? value : 'Other';
+    renderCategoryButtons(els.expCategory);
   }
 
   // Canonical income-source values stay in English in storage; labels localize.
@@ -5702,6 +5791,7 @@
       if (!isIncome) els.transactionEditCategory.innerHTML += '<option value="' + ADD_CUSTOM_CATEGORY + '">' + escapeHtml(t('cat.addCustom')) + '</option>';
       els.transactionEditCategory.value = choices.indexOf(selected) >= 0 ? selected : (isIncome ? 'Other Income' : 'Other');
       els.transactionEditCategory.disabled = !isIncome && entry.kind === 'savings-transfer';
+      renderCategoryButtons(els.transactionEditCategory);
     }
     if (els.transactionEditCustom) els.transactionEditCustom.value = '';
     updateTransactionEditCategoryUI(false);
@@ -6519,6 +6609,7 @@
     if (els.dayTxCategoryLabel) els.dayTxCategoryLabel.textContent = t(isIncome ? 'daytx.source' : 'common.category');
     if (els.dayTxDesc) els.dayTxDesc.placeholder = t(isIncome ? 'daytx.incomeDescPh' : 'day.descPh');
     if (els.dayTxSubmitLabel) els.dayTxSubmitLabel.textContent = t(isIncome ? 'daytx.addIncome' : 'common.addExpense');
+    renderCategoryButtons(els.dayTxCategory);
     document.querySelectorAll('[data-day-tx-type]').forEach(function (btn) {
       var active = btn.getAttribute('data-day-tx-type') === dayTxType;
       btn.classList.toggle('active', active);
@@ -6992,6 +7083,7 @@
     if (categoryCustomField) categoryCustomField.value = existingCategory || !categoryName || categoryName.toLocaleLowerCase() === 'other' ? '' : categoryName;
     if (categoryCustomWrap) categoryCustomWrap.classList.toggle('hidden', !!existingCategory && existingCategory !== 'Other');
     if (!isCalendar) updateCustomCategoryField();
+    renderCategoryButtons(categoryField);
 
     var paymentName = cleanPaymentMethodName(result.paymentMethod || 'Cash');
     var customPayment = cleanPaymentMethodName(result.customPaymentMethod || '');
@@ -7115,7 +7207,7 @@
     showToast(t('exp.toastAdded', { amount: fmt(entry.amount), remaining: fmt(periodRemaining()) }));
 
     els.expAmount.value = ''; els.expDesc.value = ''; els.expCustomCategory.value = '';
-    els.expCategory.value = 'Other'; updateCustomCategoryField();
+    els.expCategory.value = 'Other'; updateCustomCategoryField(); renderCategoryButtons(els.expCategory);
     els.expDate.value = entry.date; // stay on that day so you can add more
     els.expAmount.focus();
   });
@@ -7128,7 +7220,7 @@
   if (els.expCategory) els.expCategory.addEventListener('change', function () {
     if (els.expCustomCategory) els.expCustomCategory.value = '';
     updateCustomCategoryField();
-    if (els.expCustomCategoryWrap && !els.expCustomCategoryWrap.classList.contains('hidden') && els.expCustomCategory) els.expCustomCategory.focus();
+    if (!categoryButtonsSelecting && els.expCustomCategoryWrap && !els.expCustomCategoryWrap.classList.contains('hidden') && els.expCustomCategory) els.expCustomCategory.focus();
   });
   if (els.expPaymentMethod) els.expPaymentMethod.addEventListener('change', function () {
     syncPaymentCustomUI(els.expPaymentMethod, els.expPaymentCustomWrap, els.expPaymentCustom, true);
@@ -7139,7 +7231,7 @@
     if (els.dayTxCustomCategoryWrap) els.dayTxCustomCategoryWrap.classList.toggle('hidden', !showCustom);
     if (els.dayTxCustomCategory) {
       els.dayTxCustomCategory.value = '';
-      if (showCustom) els.dayTxCustomCategory.focus();
+      if (showCustom && !categoryButtonsSelecting) els.dayTxCustomCategory.focus();
     }
   });
   if (els.dayTxPaymentMethod) els.dayTxPaymentMethod.addEventListener('change', function () {
@@ -7803,7 +7895,7 @@
   });
   if (els.transactionEditCategory) els.transactionEditCategory.addEventListener('change', function () {
     if (els.transactionEditCustom) els.transactionEditCustom.value = '';
-    updateTransactionEditCategoryUI(true);
+    updateTransactionEditCategoryUI(!categoryButtonsSelecting);
   });
   if (els.transactionEditPaymentMethod) els.transactionEditPaymentMethod.addEventListener('change', function () {
     syncPaymentCustomUI(els.transactionEditPaymentMethod, els.transactionEditPaymentCustomWrap, els.transactionEditPaymentCustom, true);
@@ -8469,5 +8561,5 @@
     emit('wb:cloud-error', { code: 'wb/init-failed', message: String(err && err.message || err) });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a58f1fc8f90b050e',t:'MTc5NDQxOTI2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a58f1fc8f90b050e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60200108a7fe2f6',t:'MTc5NTYyMzgzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60200108a7fe2f6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6296d7ffad3df9d',t:'MTc5NjAzNzI1OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6296d7ffad3df9d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a58f1fc8f90b050e',t:'MTc5NDQxOTI2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a58f1fc8f90b050e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60200108a7fe2f6',t:'MTc5NTYyMzgzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60200108a7fe2f6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6299e620b6a0713',t:'MTc5NjAzOTI2MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6299e620b6a0713',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
