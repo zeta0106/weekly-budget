@@ -1308,6 +1308,20 @@
   #wallpaperConfirmAccept { background:#b91c1c; color:#fff; border:1px solid #b91c1c; }
 
 
+
+  /* Matching settings disclosures: native keyboard behaviour with a subtle rotating arrow. */
+  #glassSettings > summary, .category-order-setting > details > summary { list-style:none; transition:box-shadow 100ms ease; touch-action:manipulation; }
+  #glassSettings > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { display:inline-block; transition:transform 100ms ease; transform-origin:center; }
+  #glassSettings > summary::-webkit-details-marker, .category-order-setting > details > summary::-webkit-details-marker { display:none; }
+  #glassSettings > summary::before, .category-order-setting > details > summary::before { content:"▶"; display:inline-block; margin-right:.35em; font-size:.72em; line-height:1; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.7,.2,1); }
+  #glassSettings[data-disclosure-state="open"] > summary::before, .category-order-setting > details[data-disclosure-state="open"] > summary::before { transform:rotate(90deg); }
+  #glassSettings > summary:active, .category-order-setting > details > summary:active { box-shadow:inset 0 0 0 2px rgba(5,150,105,.22); }
+  #glassSettings > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:scale(.98); }
+  @media (prefers-reduced-motion:reduce) {
+    #glassSettings > summary, .category-order-setting > details > summary, #glassSettings > summary::before, .category-order-setting > details > summary::before, #glassSettings > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { transition:none; }
+    #glassSettings > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:none; }
+  }
+
 </style>
 </head>
 
@@ -1505,7 +1519,7 @@
           </div>
           <div class="setting-row glass-setting-row">
   <details class="glass-settings" id="glassSettings">
-    <summary data-i18n="glass.settings">Background &amp; glass</summary>
+    <summary><span class="disclosure-label" data-i18n="glass.settings">Background &amp; glass</span></summary>
     <div class="glass-settings-body">
       <p class="glass-settings-copy" data-i18n="glass.hint">Try your own photo. Background settings stay on this device and apply to the dashboard only.</p>
       <p class="background-device-hint" data-i18n="background.hint">The preview shows the selected device. The app applies Mobile below 768 CSS pixels; otherwise Desktop.</p>
@@ -1608,9 +1622,9 @@
           <div class="setting-row category-order-setting">
             <span class="s-label" data-i18n="order.settingsTitle">Category &amp; payment order</span>
             <span class="s-hint" data-i18n="order.hint">Choose the order shown when selecting a category. Charts stay unchanged.</span>
-            <details><summary data-i18n="order.expense">Expense categories</summary><ol id="expenseCategoryOrderList" class="category-order-list"></ol></details>
-            <details><summary data-i18n="order.income">Income categories</summary><ol id="incomeCategoryOrderList" class="category-order-list"></ol></details>
-            <details><summary data-i18n="order.payment">Payment methods</summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary><span class="disclosure-label" data-i18n="order.expense">Expense categories</span></summary><ol id="expenseCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary><span class="disclosure-label" data-i18n="order.income">Income categories</span></summary><ol id="incomeCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary><span class="disclosure-label" data-i18n="order.payment">Payment methods</span></summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
             <span class="category-order-status" id="categoryOrderStatus" role="status" aria-live="polite"></span>
           </div>
           <div class="setting-row">
@@ -9155,5 +9169,64 @@
 
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62afce8b9bb1067',t:'MTc5NjA1MzYxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62afce8b9bb1067',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>
+(function () {
+  'use strict';
+  var targets = Array.prototype.slice.call(document.querySelectorAll('#glassSettings, .category-order-setting > details'));
+  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var states = [];
+  function reduce() { return !!(motion && motion.matches); }
+  function cancelMotion(state) {
+    if (state.heightAnimation) { state.heightAnimation.cancel(); state.heightAnimation = null; }
+    if (state.fadeAnimation) { state.fadeAnimation.cancel(); state.fadeAnimation = null; }
+  }
+  function finish(state) {
+    cancelMotion(state);
+    state.wrapper.style.height = '';
+    state.wrapper.style.overflow = '';
+    state.wrapper.inert = !state.desired;
+    state.details.open = state.desired;
+    state.details.dataset.disclosureState = state.desired ? 'open' : 'closed';
+  }
+  targets.forEach(function(details) {
+    var summary = details.querySelector(':scope > summary');
+    if (!summary) return;
+    var wrapper = document.createElement('div'), inner = document.createElement('div');
+    wrapper.className = 'settings-disclosure-motion'; inner.className = 'settings-disclosure-content';
+    while (summary.nextSibling) inner.appendChild(summary.nextSibling);
+    wrapper.appendChild(inner); details.appendChild(wrapper);
+    var state = {details:details, summary:summary, wrapper:wrapper, inner:inner, desired:details.open, heightAnimation:null, fadeAnimation:null};
+    states.push(state); wrapper.inert = !state.desired; details.dataset.disclosureState = state.desired ? 'open' : 'closed';
+    summary.addEventListener('click', function(event) {
+      event.preventDefault();
+      var opening = !state.desired;
+      if (reduce() || typeof wrapper.animate !== 'function') { state.desired = opening; finish(state); return; }
+      // Capture the rendered intermediate height before cancelling an interrupted animation.
+      var startHeight = details.open ? wrapper.getBoundingClientRect().height : 0;
+      var startOpacity = details.open && state.fadeAnimation ? Number(getComputedStyle(inner).opacity) : (state.desired ? 1 : 0);
+      cancelMotion(state);
+      state.desired = opening;
+      details.dataset.disclosureState = opening ? 'open' : 'closed';
+      wrapper.style.overflow = 'hidden'; wrapper.style.height = startHeight + 'px';
+      wrapper.inert = !opening;
+      if (opening) details.open = true;
+      var endHeight = opening ? inner.getBoundingClientRect().height : 0;
+      var duration = opening ? (details.id === 'glassSettings' ? 280 : 220) : 180;
+      var options = {duration:duration, easing:'cubic-bezier(.2,.7,.2,1)', fill:'both'};
+      state.heightAnimation = wrapper.animate([{height:startHeight+'px'},{height:endHeight+'px'}], options);
+      state.fadeAnimation = inner.animate([{opacity:startOpacity,transform:'translateY('+(opening?-5:0)+'px)'},{opacity:opening?1:0,transform:'translateY('+(opening?0:-5)+'px)'}], options);
+      var currentAnimation = state.heightAnimation;
+      currentAnimation.onfinish = function() { if (state.heightAnimation === currentAnimation) finish(state); };
+    });
+    // Keep programmatic/native changes coherent when not animating.
+    details.addEventListener('toggle', function() {
+      if (!state.heightAnimation) { state.desired = details.open; wrapper.inert = !details.open; details.dataset.disclosureState = details.open ? 'open' : 'closed'; }
+    });
+  });
+  if (motion && motion.addEventListener) motion.addEventListener('change', function(e) { if (e.matches) states.forEach(function(state) { if (state.heightAnimation) finish(state); }); });
+  document.addEventListener('visibilitychange', function() { if (document.hidden) states.forEach(function(state) { if (state.heightAnimation) finish(state); }); });
+})();
+
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62b10e38d411067',t:'MTc5NjA1NDQzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b10e38d411067',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
