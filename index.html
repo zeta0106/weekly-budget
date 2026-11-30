@@ -484,6 +484,8 @@
   .category-order-list{ list-style:none; margin:0; padding:0 .65rem .65rem; }
   .category-order-item{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem 0; border-top:1px solid var(--border); }
   .category-order-name{ min-width:0; overflow-wrap:anywhere; flex:1; }
+  .payment-quick-badge{ font-size:.67rem; font-weight:700; color:var(--brand-green-strong); padding:.18rem .4rem; border-radius:999px; background:var(--brand-green-soft); white-space:nowrap; }
+  .payment-order-hint{ margin:.2rem .8rem .5rem; color:var(--muted); font-size:.76rem; line-height:1.4; }
   .category-order-buttons{ display:flex; flex:none; gap:.3rem; }
   .category-order-buttons button{ min-width:44px; min-height:44px; border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--text); font-size:1.1rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
   .category-order-buttons button:disabled{ opacity:.35; cursor:default; }
@@ -1322,10 +1324,11 @@
             </div>
           </div>
           <div class="setting-row category-order-setting">
-            <span class="s-label" data-i18n="order.title">Category order</span>
+            <span class="s-label" data-i18n="order.settingsTitle">Category &amp; payment order</span>
             <span class="s-hint" data-i18n="order.hint">Choose the order shown when selecting a category. Charts stay unchanged.</span>
             <details><summary data-i18n="order.expense">Expense categories</summary><ol id="expenseCategoryOrderList" class="category-order-list"></ol></details>
             <details><summary data-i18n="order.income">Income categories</summary><ol id="incomeCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary data-i18n="order.payment">Payment methods</summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
             <span class="category-order-status" id="categoryOrderStatus" role="status" aria-live="polite"></span>
           </div>
           <div class="setting-row">
@@ -1937,6 +1940,12 @@
           <label class="label" for="dayTxPaymentCustom" data-i18n="pay.customLabel">Custom payment method</label>
           <input class="field" id="dayTxPaymentCustom" type="text" maxlength="40" data-i18n-ph="pay.customPlaceholder" autocomplete="off" />
         </div>
+        <details class="day-category-order" id="dayTxPaymentOrder">
+          <summary data-i18n="order.paymentAdjust">Adjust payment order</summary>
+          <p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p>
+          <ol id="dayTxPaymentOrderList" class="category-order-list" aria-label="Payment method order" data-i18n-aria="order.paymentAdjust"></ol>
+          <span class="category-order-status" id="dayTxPaymentOrderStatus" role="status" aria-live="polite"></span>
+        </details>
       </div>
 
       <div class="day-tx-date"><span data-i18n="common.date">Date</span><strong id="dayTxDateLabel">—</strong></div>
@@ -2383,8 +2392,10 @@
       'src.partTime': 'Part-time Work',
       'src.refund': 'Refund',
       'src.gift': 'Gift',
+      'pay.showMore': 'Show all payment methods', 'pay.showLess': 'Show fewer payment methods',
       'category.showMore': 'Show all categories', 'category.showLess': 'Show fewer categories',
-      'order.title': 'Category order', 'order.adjust': 'Adjust category order', 'order.hint': 'Choose the order shown when selecting a category. Charts stay unchanged.', 'order.expense': 'Expense categories', 'order.income': 'Income categories', 'order.up': 'Move {name} up', 'order.down': 'Move {name} down', 'order.moved': '{name} moved to position {position} of {total}.',
+      'order.payment': 'Payment methods', 'order.paymentAdjust': 'Adjust payment order', 'order.paymentHint': 'The first six are your quick choices. Other is always shown.', 'order.quick': 'Quick',
+      'order.settingsTitle': 'Category & payment order', 'order.title': 'Category order', 'order.adjust': 'Adjust category order', 'order.hint': 'Arrange category and payment choices. Charts stay unchanged.', 'order.expense': 'Expense categories', 'order.income': 'Income categories', 'order.up': 'Move {name} up', 'order.down': 'Move {name} down', 'order.moved': '{name} moved to position {position} of {total}.',
       'src.other': 'Other Income', 'src.reserved': 'This name is reserved for savings withdrawals. Please choose another name.',
       'welcome.toast': 'Welcome — sample data is loaded so you can explore. Use "Reset week" to start clean.',
       'sync.pulled': 'Budget loaded from the cloud.',
@@ -2761,8 +2772,10 @@
       'src.partTime': '兼職工作',
       'src.refund': '退款',
       'src.gift': '禮物',
+      'pay.showMore': '顯示全部付款方式', 'pay.showLess': '顯示較少付款方式',
       'category.showMore': '顯示全部類別', 'category.showLess': '顯示較少類別',
-      'order.title': '類別排序', 'order.adjust': '調整類別次序', 'order.hint': '調整選擇類別時的順序，不會改變圖表。', 'order.expense': '支出類別', 'order.income': '收入類別', 'order.up': '將{name}上移', 'order.down': '將{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}項。',
+      'order.payment': '付款方式', 'order.paymentAdjust': '調整付款方式次序', 'order.paymentHint': '頭六個係常用選項，「其他」會一直顯示。', 'order.quick': '常用',
+      'order.settingsTitle': '類別及付款次序', 'order.title': '類別排序', 'order.adjust': '調整類別次序', 'order.hint': '調整類別及付款方式的次序，不會改變圖表。', 'order.expense': '支出類別', 'order.income': '收入類別', 'order.up': '將{name}上移', 'order.down': '將{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}項。',
       'src.other': '其他收入', 'src.reserved': '此名稱留給儲蓄提款使用，請選擇其他名稱。',
       'welcome.toast': '歡迎 — 已載入範例資料供你探索。使用「重置本週」即可重新開始。',
       'sync.pulled': '已從雲端載入預算。',
@@ -3139,8 +3152,10 @@
       'src.partTime': '兼职工作',
       'src.refund': '退款',
       'src.gift': '礼物',
+      'pay.showMore': '显示全部付款方式', 'pay.showLess': '显示较少付款方式',
       'category.showMore': '显示全部类别', 'category.showLess': '显示较少类别',
-      'order.title': '类别排序', 'order.adjust': '调整类别次序', 'order.hint': '调整选择类别时的顺序，不会改变图表。', 'order.expense': '支出类别', 'order.income': '收入类别', 'order.up': '将{name}上移', 'order.down': '将{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}项。',
+      'order.payment': '付款方式', 'order.paymentAdjust': '调整付款方式顺序', 'order.paymentHint': '前六个是常用选项，「其他」会一直显示。', 'order.quick': '常用',
+      'order.settingsTitle': '类别及付款顺序', 'order.title': '类别排序', 'order.adjust': '调整类别次序', 'order.hint': '调整类别和付款方式的顺序，不会改变图表。', 'order.expense': '支出类别', 'order.income': '收入类别', 'order.up': '将{name}上移', 'order.down': '将{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}项。',
       'src.other': '其他收入', 'src.reserved': '此名称留给储蓄提款使用，请选择其他名称。',
       'welcome.toast': '欢迎 — 已加载示例数据供你探索。使用“重置本周”即可重新开始。',
       'sync.pulled': '已从云端加载预算。',
@@ -3335,7 +3350,7 @@
       var time = Number(part.updatedAt);
       return { names:names, updatedAt:isFinite(time) && time > 0 ? time : 0 };
     }
-    return { expense:one(value.expense), income:one(value.income) };
+    return { expense:one(value.expense), income:one(value.income), payment:one(value.payment) };
   }
   function orderCategoryNames(available, kind) {
     var order = normalizeCategoryOrder(state && state.categoryOrder)[kind].names;
@@ -3350,7 +3365,7 @@
   }
   function mergeCategoryOrders(local, remote) {
     var l=normalizeCategoryOrder(local), r=normalizeCategoryOrder(remote), out={};
-    ['expense','income'].forEach(function(kind) { out[kind] = l[kind].updatedAt >= r[kind].updatedAt ? l[kind] : r[kind]; });
+    ['expense','income','payment'].forEach(function(kind) { out[kind] = l[kind].updatedAt >= r[kind].updatedAt ? l[kind] : r[kind]; });
     return out;
   }
   // The select remains the authoritative value for existing save, edit, receipt,
@@ -3414,8 +3429,10 @@
     if (!select) return;
     var root = ensureCategoryButtonPicker(select), group = root.querySelector('[role="radiogroup"]'), more = root.querySelector('.category-more');
     var options = Array.prototype.slice.call(select.options), expanded = root.dataset.expanded === 'true';
+    var isPayment = /PaymentMethod$/.test(select.id), limit = isPayment ? 6 : 10;
+    var quickPayments = isPayment ? options.filter(function(o) { return o.value !== '' && o.value !== 'Other'; }).slice(0,6).map(function(o) { return o.value; }) : [];
     var visible = options.filter(function(option, index) {
-      return expanded || index < 10 || option.value === select.value || option.value === 'Other' || option.value === 'Other Income';
+      return expanded || (isPayment ? quickPayments.indexOf(option.value) !== -1 || option.value === '' : index < limit) || option.value === select.value || option.value === 'Other' || (!isPayment && option.value === 'Other Income');
     });
     group.innerHTML = '';
     visible.forEach(function(option) {
@@ -3423,9 +3440,9 @@
       button.dataset.categoryValue = option.value; button.setAttribute('role','radio'); button.textContent = option.textContent;
       group.appendChild(button);
     });
-    var collapsible = visible.length < options.length || (expanded && options.length > 10);
+    var collapsible = visible.length < options.length || (expanded && options.length > limit);
     more.classList.toggle('hidden', !collapsible);
-    more.textContent = t(expanded ? 'category.showLess' : 'category.showMore'); more.setAttribute('aria-expanded',String(expanded));
+    more.textContent = t(isPayment ? (expanded ? 'pay.showLess' : 'pay.showMore') : (expanded ? 'category.showLess' : 'category.showMore')); more.setAttribute('aria-expanded',String(expanded));
     updateCategoryButtonSelection(select);
   }
   function expenseCategoryNames() {
@@ -3501,6 +3518,42 @@
     if (!normalized) return '';
     var option = PAYMENT_METHOD_OPTIONS.filter(function (item) { return item.value === normalized; })[0];
     return option ? t(option.key) : normalized;
+  }
+  function normalizeUserPaymentMethods(names, expenses) {
+    var result=[], seen=Object.create(null);
+    function add(value) {
+      var name = normalizePaymentMethod(value), key = name.toLocaleLowerCase();
+      if (!name || isBuiltInPaymentMethod(name) || seen[key] || result.length >= 100) return;
+      seen[key]=true; result.push(name);
+    }
+    (Array.isArray(names) ? names : []).forEach(add);
+    (Array.isArray(expenses) ? expenses : []).forEach(function(entry) { if (entry) add(entry.paymentMethod); });
+    return result;
+  }
+  function addUserPaymentMethod(value) {
+    var name=normalizePaymentMethod(value);
+    if (!name || isBuiltInPaymentMethod(name)) return name;
+    var existing=(state.paymentMethods || []).filter(function(n) { return n.toLocaleLowerCase() === name.toLocaleLowerCase(); })[0];
+    if (existing) return existing;
+    if (!state.paymentMethods) state.paymentMethods=[];
+    if (state.paymentMethods.length < 100) state.paymentMethods.push(name);
+    return name;
+  }
+  function paymentMethodNames() {
+    var builtin = PAYMENT_METHOD_OPTIONS.map(function(o) { return o.value; }).filter(function(n) { return n !== 'Other'; });
+    return orderCategoryNames(builtin.concat(state && Array.isArray(state.paymentMethods) ? state.paymentMethods : []), 'payment');
+  }
+  function refreshPaymentMethodOptions() {
+    var names=paymentMethodNames();
+    [els.expPaymentMethod, els.dayTxPaymentMethod, els.transactionEditPaymentMethod].forEach(function(select) {
+      if (!select) return;
+      var before=select.value, optional=select.id === 'transactionEditPaymentMethod';
+      select.innerHTML = (optional ? '<option value="">' + escapeHtml(t('pay.none')) + '</option>' : '') + names.map(function(name) {
+        return '<option value="' + escapeHtml(name) + '">' + escapeHtml(paymentMethodLabel(name)) + '</option>';
+      }).join('') + '<option value="Other">' + escapeHtml(t('pay.other')) + '</option>';
+      select.value = (optional && before === '') || before === 'Other' || names.indexOf(before) !== -1 ? before : (optional ? '' : 'Cash');
+      renderCategoryButtons(select);
+    });
   }
   var PRIMARY_INCOME_ID = 'legacy-income';
   var MONTHLY_BUDGET_INCOME_ID = 'monthly-budget-income';
@@ -3791,6 +3844,7 @@
           budgets: normalizeBudgets(parsed, loadedPrimary),
           categories: normalizeUserCategories(parsed.categories, loadedExpenses),
           incomeCategories: normalizeIncomeSources(parsed.incomeCategories, loadedIncomes),
+          paymentMethods: normalizeUserPaymentMethods(parsed.paymentMethods, loadedExpenses),
           categoryOrder: normalizeCategoryOrder(parsed.categoryOrder),
           expenses: loadedExpenses,
           savings: normalizeSavings(parsed),
@@ -3809,6 +3863,7 @@
       budgets: { weekly: 1250, monthly: 0, weeklyDate: seedIncomeDate, monthlyDate: toLocalISO(new Date()).slice(0, 7), weeklyConfigured: true, monthlyConfigured: false },
       categories: [],
       incomeCategories: [],
+      paymentMethods: [],
       categoryOrder: normalizeCategoryOrder(null),
       expenses: sampleExpenses(),
       savings: normalizeSavings({}),
@@ -3900,7 +3955,7 @@
   state.savings = normalizeSavings(state);
   function save() {
     syncLegacyIncomeFields();
-    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: state.expenses, savings: normalizeSavings(state), demoSeed: state.demoSeed === true }));
+    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: state.expenses, savings: normalizeSavings(state), demoSeed: state.demoSeed === true }));
     scheduleCloudSave(); // no-op unless signed in (localStorage stays the fallback)
   }
 
@@ -4806,6 +4861,8 @@
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     document.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
 
+    // Payment options are localized above; refresh their button labels too.
+    refreshPaymentMethodOptions();
     // Category dropdowns: translate visible text only; option values stay canonical
     refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other');
 
@@ -5011,6 +5068,7 @@
       budgets: state.budgets,
       categories: state.categories || [],
       incomeCategories: state.incomeCategories || [],
+      paymentMethods: state.paymentMethods || [],
       categoryOrder: normalizeCategoryOrder(state.categoryOrder),
       expenses: state.expenses,
       savings: normalizeSavings(state),
@@ -5051,6 +5109,7 @@
       budgets: normalizeBudgets(data, normalizedPrimary),
       categories: normalizeUserCategories(data.categories, normalizedExpenses),
       incomeCategories: normalizeIncomeSources(data.incomeCategories, normalizedIncomes),
+      paymentMethods: normalizeUserPaymentMethods(data.paymentMethods, normalizedExpenses),
       categoryOrder: normalizeCategoryOrder(data.categoryOrder),
       expenses: normalizedExpenses,
       savings: savings,
@@ -5063,18 +5122,18 @@
     var n = normalizeSnapshot(data);
     if (!n) return '';
     return JSON.stringify({
-      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, co: n.categoryOrder, s: n.savings, l: n.lang, th: n.theme, ct: n.chartColorTheme,
+      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, pm: n.paymentMethods, co: n.categoryOrder, s: n.savings, l: n.lang, th: n.theme, ct: n.chartColorTheme,
       inc: n.incomes.map(function (e) { return [e.id, e.amount, e.description, e.source, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; }),
       e: n.expenses.map(function (e) { return [e.id, e.amount, e.description, e.category, e.paymentMethod, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; })
     });
   }
   function isMeaningfulRemote(data) {
-    return !!data && (normalizeChartColorTheme(data.chartColorTheme) !== DEFAULT_CHART_COLOR_THEME || data.budgets != null || (Array.isArray(data.categories) && data.categories.length > 0) || (Array.isArray(data.incomeCategories) && data.incomeCategories.length > 0) || (data.categoryOrder && (normalizeCategoryOrder(data.categoryOrder).expense.updatedAt || normalizeCategoryOrder(data.categoryOrder).income.updatedAt)) || round2(data.income) > 0 || (Array.isArray(data.incomes) && data.incomes.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0) || isValidISODate(data.incomeDate) || (data.savings && ((data.savings.goals || []).length || (data.savings.transactions || []).length || (data.savings.deletedGoals || []).length || (data.savings.deletedRecords || []).length || (data.savings.rollover && data.savings.rollover.enabled))));
+    return !!data && (normalizeChartColorTheme(data.chartColorTheme) !== DEFAULT_CHART_COLOR_THEME || data.budgets != null || (Array.isArray(data.categories) && data.categories.length > 0) || (Array.isArray(data.incomeCategories) && data.incomeCategories.length > 0) || (Array.isArray(data.paymentMethods) && data.paymentMethods.length > 0) || (data.categoryOrder && (normalizeCategoryOrder(data.categoryOrder).expense.updatedAt || normalizeCategoryOrder(data.categoryOrder).income.updatedAt || normalizeCategoryOrder(data.categoryOrder).payment.updatedAt)) || round2(data.income) > 0 || (Array.isArray(data.incomes) && data.incomes.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0) || isValidISODate(data.incomeDate) || (data.savings && ((data.savings.goals || []).length || (data.savings.transactions || []).length || (data.savings.deletedGoals || []).length || (data.savings.deletedRecords || []).length || (data.savings.rollover && data.savings.rollover.enabled))));
   }
   function hasMeaningfulLocalData() {
     if (!state || state.demoSeed) return false;
     var budgets = state.budgets || {};
-    return !!(chartColorTheme !== DEFAULT_CHART_COLOR_THEME || incomeEntries().length || state.expenses.length || (state.categories && state.categories.length) || (state.incomeCategories && state.incomeCategories.length) || (state.categoryOrder && (state.categoryOrder.expense.updatedAt || state.categoryOrder.income.updatedAt)) ||
+    return !!(chartColorTheme !== DEFAULT_CHART_COLOR_THEME || incomeEntries().length || state.expenses.length || (state.categories && state.categories.length) || (state.incomeCategories && state.incomeCategories.length) || (state.paymentMethods && state.paymentMethods.length) || (state.categoryOrder && (state.categoryOrder.expense.updatedAt || state.categoryOrder.income.updatedAt || state.categoryOrder.payment.updatedAt)) ||
       (state.savings && ((state.savings.goals || []).length || (state.savings.transactions || []).length || (state.savings.deletedGoals || []).length || (state.savings.deletedRecords || []).length || state.savings.rollover.enabled)) ||
       (budgets.weeklyConfigured && Number(budgets.weekly) >= 0) || (budgets.monthlyConfigured && Number(budgets.monthly) >= 0));
   }
@@ -5179,6 +5238,7 @@
       expenses: expenses,
       categories: normalizeUserCategories((remote.categories || []).concat(local.categories || []), expenses),
       incomeCategories: normalizeIncomeSources((remote.incomeCategories || []).concat(local.incomeCategories || []), incomes),
+      paymentMethods: normalizeUserPaymentMethods((remote.paymentMethods || []).concat(local.paymentMethods || []), expenses),
       categoryOrder: mergeCategoryOrders(local.categoryOrder, remote.categoryOrder),
       budgets: budgets,
       savings: savings,
@@ -5234,7 +5294,7 @@
     }
     var receivedFingerprint = fingerprint(remote);
     suppressCloud = true;
-    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, categoryOrder: remote.categoryOrder, expenses: remote.expenses, savings: remote.savings, demoSeed: false };
+    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, paymentMethods: remote.paymentMethods, categoryOrder: remote.categoryOrder, expenses: remote.expenses, savings: remote.savings, demoSeed: false };
     document.documentElement.classList.toggle('dark', remote.theme === 'dark');
     storage.set(THEME_KEY, remote.theme);
     chartColorTheme = normalizeChartColorTheme(remote.chartColorTheme);
@@ -5611,7 +5671,8 @@
     var isOther = !!select && select.value === 'Other';
     if (wrap) wrap.classList.toggle('hidden', !isOther);
     if (!isOther && input) input.value = '';
-    if (isOther && focusCustom && input) input.focus();
+    if (isOther && focusCustom && !categoryButtonsSelecting && input) input.focus();
+    updateCategoryButtonSelection(select);
   }
   function isBuiltInPaymentMethod(value) {
     var normalized = normalizePaymentMethod(value);
@@ -5796,8 +5857,9 @@
     if (els.transactionEditCustom) els.transactionEditCustom.value = '';
     updateTransactionEditCategoryUI(false);
     var savedPaymentMethod = normalizePaymentMethod(entry.paymentMethod);
-    var savedPaymentIsKnown = isBuiltInPaymentMethod(savedPaymentMethod);
-    if (els.transactionEditPaymentMethod) els.transactionEditPaymentMethod.value = !savedPaymentMethod ? '' : (savedPaymentIsKnown ? savedPaymentMethod : 'Other');
+    var knownPayment = paymentMethodNames().filter(function(name) { return name.toLocaleLowerCase() === savedPaymentMethod.toLocaleLowerCase(); })[0];
+    var savedPaymentIsKnown = !!knownPayment || savedPaymentMethod === 'Other';
+    if (els.transactionEditPaymentMethod) els.transactionEditPaymentMethod.value = !savedPaymentMethod ? '' : (savedPaymentIsKnown ? (knownPayment || 'Other') : 'Other');
     if (els.transactionEditPaymentCustom) els.transactionEditPaymentCustom.value = savedPaymentMethod && !savedPaymentIsKnown ? savedPaymentMethod : '';
     syncPaymentCustomUI(els.transactionEditPaymentMethod, els.transactionEditPaymentCustomWrap, els.transactionEditPaymentCustom, false);
     if (els.transactionEditPaymentWrap) els.transactionEditPaymentWrap.classList.toggle('hidden', isIncome);
@@ -5907,7 +5969,7 @@
       entry.amount = amount;
       entry.description = description;
       entry.category = category;
-      entry.paymentMethod = normalizePaymentMethod(paymentMethodFromSelection(els.transactionEditPaymentMethod, els.transactionEditPaymentCustom));
+      entry.paymentMethod = addUserPaymentMethod(paymentMethodFromSelection(els.transactionEditPaymentMethod, els.transactionEditPaymentCustom));
     }
     if (editingTransaction.type === 'expense') {
       refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other');
@@ -6673,6 +6735,8 @@
     if (els.dayTxDesc) els.dayTxDesc.value = '';
     var categoryOrderPanel = document.getElementById('dayTxCategoryOrder');
     if (categoryOrderPanel) categoryOrderPanel.open = false;
+    var paymentOrderPanel = document.getElementById('dayTxPaymentOrder');
+    if (paymentOrderPanel) paymentOrderPanel.open = false;
     if (els.dayTxPaymentMethod) {
       els.dayTxPaymentMethod.value = 'Cash';
       syncPaymentCustomUI(els.dayTxPaymentMethod, els.dayTxPaymentCustomWrap, els.dayTxPaymentCustom, false);
@@ -6725,7 +6789,7 @@
 
   // Reorders commit to state before visual motion. An animation is only a
   // temporary presentation of that committed order, never a second update.
-  var swapAnimations = { expense:null, income:null, savings:null };
+  var swapAnimations = { expense:null, income:null, payment:null, savings:null };
   var swapRenderGuard = null;
   function cancelSwapAnimation(kind) {
     if (!swapAnimations) return;
@@ -6736,10 +6800,10 @@
     (active.animations || []).forEach(function(animation) { try { animation.cancel(); } catch (e) {} });
     (active.restore || []).forEach(function(fn) { fn(); });
   }
-  function cancelAllSwapAnimations() { ['expense','income','savings'].forEach(cancelSwapAnimation); }
+  function cancelAllSwapAnimations() { ['expense','income','payment','savings'].forEach(cancelSwapAnimation); }
   function cancelCalendarSwapAnimation() {
-    ['expense','income'].forEach(function(kind) {
-      if (swapAnimations && swapAnimations[kind] && swapAnimations[kind].listId === 'dayTxCategoryOrderList') cancelSwapAnimation(kind);
+    ['expense','income','payment'].forEach(function(kind) {
+      if (swapAnimations && swapAnimations[kind] && (swapAnimations[kind].listId === 'dayTxCategoryOrderList' || swapAnimations[kind].listId === 'dayTxPaymentOrderList')) cancelSwapAnimation(kind);
     });
   }
   function beginSwap(kind, listId) {
@@ -6790,12 +6854,15 @@
     } catch (e) { cancelSwapAnimation(kind); }
   }
   var categoryOrderDetails = document.getElementById('dayTxCategoryOrder');
-  if (categoryOrderDetails) categoryOrderDetails.addEventListener('toggle', function() { if (!categoryOrderDetails.open) cancelCalendarSwapAnimation(); });
+  if (categoryOrderDetails) categoryOrderDetails.addEventListener('toggle', function() { if (!categoryOrderDetails.open && swapAnimations && swapAnimations[dayTxType] && swapAnimations[dayTxType].listId === 'dayTxCategoryOrderList') cancelSwapAnimation(dayTxType); });
+  var paymentOrderDetails = document.getElementById('dayTxPaymentOrder');
+  if (paymentOrderDetails) paymentOrderDetails.addEventListener('toggle', function() { if (!paymentOrderDetails.open && swapAnimations && swapAnimations.payment && swapAnimations.payment.listId === 'dayTxPaymentOrderList') cancelSwapAnimation('payment'); });
   document.addEventListener('visibilitychange', function() { if (document.hidden) cancelAllSwapAnimations(); });
   var swapMotionPreference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   if (swapMotionPreference && swapMotionPreference.addEventListener) swapMotionPreference.addEventListener('change', function(e) { if (e.matches) cancelAllSwapAnimations(); });
 
   function render() {
+    refreshPaymentMethodOptions();
     renderCategoryOrderLists();
     var snapshot = selectedPeriodSnapshot();
     var chartsSnapshot = chartPeriodSnapshot();
@@ -6815,15 +6882,16 @@
   function renderCategoryOrderLists() {
     if (swapRenderGuard !== 'expense') cancelSwapAnimation('expense');
     if (swapRenderGuard !== 'income') cancelSwapAnimation('income');
-    [ {id:'expenseCategoryOrderList',kind:'expense'}, {id:'incomeCategoryOrderList',kind:'income'},
-      {id:'dayTxCategoryOrderList',kind:dayTxType === 'income' ? 'income' : 'expense'} ].forEach(function(target) {
+    if (swapRenderGuard !== 'payment') cancelSwapAnimation('payment');
+    [ {id:'expenseCategoryOrderList',kind:'expense'}, {id:'incomeCategoryOrderList',kind:'income'}, {id:'paymentCategoryOrderList',kind:'payment'},
+      {id:'dayTxPaymentOrderList',kind:'payment'}, {id:'dayTxCategoryOrderList',kind:dayTxType === 'income' ? 'income' : 'expense'} ].forEach(function(target) {
       var kind = target.kind, list = document.getElementById(target.id);
       if (!list) return;
       var scrollPosition = list.scrollTop;
-      var names = kind === 'income' ? incomeSourceNames() : expenseCategoryNames();
+      var names = kind === 'income' ? incomeSourceNames() : kind === 'payment' ? paymentMethodNames() : expenseCategoryNames();
       list.innerHTML = names.map(function(name, index) {
-        var label = kind === 'income' ? incomeSourceLabel(name) : catLabel(name);
-        return '<li class="category-order-item"><span class="category-order-name">' + escapeHtml(label) + '</span>' +
+        var label = kind === 'income' ? incomeSourceLabel(name) : kind === 'payment' ? paymentMethodLabel(name) : catLabel(name);
+        return '<li class="category-order-item"><span class="category-order-name">' + escapeHtml(label) + '</span>' + (kind === 'payment' && index < 6 ? '<span class="payment-quick-badge">' + escapeHtml(t('order.quick')) + '</span>' : '') +
           '<span class="category-order-buttons">' +
           '<button type="button" data-order-kind="' + kind + '" data-order-index="' + index + '" data-order-delta="-1" aria-label="' + escapeHtml(t('order.up', {name:label})) + '"' + (index === 0 ? ' disabled' : '') + '>↑</button>' +
           '<button type="button" data-order-kind="' + kind + '" data-order-index="' + index + '" data-order-delta="1" aria-label="' + escapeHtml(t('order.down', {name:label})) + '"' + (index === names.length - 1 ? ' disabled' : '') + '>↓</button></span></li>';
@@ -6838,8 +6906,8 @@
     if (!sourceList) return;
     var listId = sourceList.id;
     var kind = button.dataset.orderKind, index = Number(button.dataset.orderIndex), delta = Number(button.dataset.orderDelta);
-    if ((kind !== 'income' && kind !== 'expense') || (delta !== -1 && delta !== 1) || swapAnimations[kind]) return;
-    var names = kind === 'income' ? incomeSourceNames() : expenseCategoryNames(), next = index + delta;
+    if ((kind !== 'income' && kind !== 'expense' && kind !== 'payment') || (delta !== -1 && delta !== 1) || swapAnimations[kind]) return;
+    var names = kind === 'income' ? incomeSourceNames() : kind === 'payment' ? paymentMethodNames() : expenseCategoryNames(), next = index + delta;
     if (!Number.isInteger(index) || next < 0 || next >= names.length) return;
     var slot = beginSwap(kind, listId), rows = sourceList.querySelectorAll('.category-order-item');
     var movedBefore = swapRect(rows[index]), otherBefore = swapRect(rows[next]), previousScroll = sourceList.scrollTop;
@@ -6848,8 +6916,8 @@
       state.categoryOrder = normalizeCategoryOrder(state.categoryOrder);
       var oldTime = state.categoryOrder[kind].updatedAt;
       state.categoryOrder[kind] = { names:names, updatedAt:Math.max(Date.now(), oldTime + 1) };
-      refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other');
-      populateDayTxCategories();
+      if (kind === 'payment') refreshPaymentMethodOptions();
+      else { refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other'); populateDayTxCategories(); }
       save();
       swapRenderGuard = kind;
       try { renderCategoryOrderLists(); } finally { swapRenderGuard = null; }
@@ -6858,14 +6926,14 @@
                   list.querySelector('button[data-order-index="' + next + '"]:not(:disabled)');
       if (focus) {
         try { focus.focus({preventScroll:true}); } catch (e) { focus.focus(); }
-        if (listId === 'dayTxCategoryOrderList') {
+        if (listId === 'dayTxCategoryOrderList' || listId === 'dayTxPaymentOrderList') {
           var row = focus.closest('li').getBoundingClientRect(), box = list.getBoundingClientRect();
           if (row.top < box.top) list.scrollTop -= box.top - row.top;
           else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
         }
       }
-      var label = kind === 'income' ? incomeSourceLabel(name) : catLabel(name);
-      var statusId = listId === 'dayTxCategoryOrderList' ? 'dayTxCategoryOrderStatus' : 'categoryOrderStatus';
+      var label = kind === 'income' ? incomeSourceLabel(name) : kind === 'payment' ? paymentMethodLabel(name) : catLabel(name);
+      var statusId = listId === 'dayTxCategoryOrderList' ? 'dayTxCategoryOrderStatus' : listId === 'dayTxPaymentOrderList' ? 'dayTxPaymentOrderStatus' : 'categoryOrderStatus';
       document.getElementById(statusId).textContent = t('order.moved', {name:label, position:next+1, total:names.length});
       var updatedRows = list.querySelectorAll('.category-order-item');
       playLiftSwap(kind, slot, updatedRows[next], movedBefore, updatedRows[index], otherBefore, 240, 1.025, list.scrollTop - previousScroll);
@@ -6992,7 +7060,7 @@
     (function () {
       var linkedSavingsIncomes = incomeEntries().filter(function (entry) { return entry.kind === 'savings-withdrawal'; });
       var linkedSavingsExpenses = state.expenses.filter(function (entry) { return entry.kind === 'savings-transfer'; });
-      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), demoSeed: false };
+      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), demoSeed: false };
         syncIncomeInputs();
       save(); render();
       showToast(t('inc.resetToast'));
@@ -7087,7 +7155,8 @@
 
     var paymentName = cleanPaymentMethodName(result.paymentMethod || 'Cash');
     var customPayment = cleanPaymentMethodName(result.customPaymentMethod || '');
-    var matchingMethod = PAYMENT_METHOD_OPTIONS.filter(function (option) { return option.value.toLocaleLowerCase() === paymentName.toLocaleLowerCase(); })[0];
+    var matchingName = paymentMethodNames().concat(['Other']).filter(function (name) { return name.toLocaleLowerCase() === paymentName.toLocaleLowerCase(); })[0];
+    var matchingMethod = matchingName ? { value:matchingName } : null;
     if (!paymentName) paymentName = 'Cash';
     if (paymentField) paymentField.value = matchingMethod ? matchingMethod.value : 'Other';
     if (paymentCustomField) paymentCustomField.value = matchingMethod ? (matchingMethod.value === 'Other' ? customPayment : '') : paymentName;
@@ -7178,7 +7247,7 @@
     var finalCategory = addUserCategory(category || 'Other') || 'Other';
     var entry = {
       id: uid(), amount: round2(amount), description: (description || '').trim(),
-      category: finalCategory, paymentMethod: normalizePaymentMethod(paymentMethod || 'Cash'),
+      category: finalCategory, paymentMethod: addUserPaymentMethod(paymentMethod || 'Cash'),
       date: isValidISODate(date) ? date : toLocalISO(new Date()),
       createdAt: Date.now()
     };
@@ -8561,5 +8630,5 @@
     emit('wb:cloud-error', { code: 'wb/init-failed', message: String(err && err.message || err) });
   }
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a58f1fc8f90b050e',t:'MTc5NDQxOTI2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a58f1fc8f90b050e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60200108a7fe2f6',t:'MTc5NTYyMzgzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60200108a7fe2f6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6299e620b6a0713',t:'MTc5NjAzOTI2MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6299e620b6a0713',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a58f1fc8f90b050e',t:'MTc5NDQxOTI2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a58f1fc8f90b050e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60200108a7fe2f6',t:'MTc5NTYyMzgzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60200108a7fe2f6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
