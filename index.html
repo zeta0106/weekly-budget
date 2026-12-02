@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>WeeklyBudget — Weekly Budget Tracker</title>
 <meta name="description" content="Track your weekly income and expenses. Data is saved locally in your browser." />
@@ -1551,6 +1552,40 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
 #buttonColorDisclosure .button-color-disclosure-body{padding:.8rem}
 #buttonColorDisclosure .button-color-controls{margin-top:0}
 
+
+/* Option A: consistent icon-only secondary row. 40px visual, 44px touch area. */
+.sandbox-banner{background:#fff7d6;color:#713f12;border-bottom:1px solid #e5c05b;padding:8px 16px;font:600 12px/1.5 system-ui;text-align:center}
+.log-actions-wrap,.tx-row-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:0;flex-wrap:wrap}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:10px;background:transparent!important;box-shadow:none!important;color:var(--muted);font-size:0;transform:none!important}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn::before{content:'';position:absolute;z-index:-1;width:40px;height:40px;border:1px solid var(--border);border-radius:9px;background:transparent}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn:hover::before{background:var(--row-hover)}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn svg{width:17.25px!important;height:17.25px!important;stroke-width:1.8;flex:none}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn > span{display:none}
+:is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-delete-income-id]){color:#b84646}
+html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-delete-income-id]){color:#f39999}
+:is(.log-actions-wrap,.tx-row-actions) .icon-btn:focus-visible{outline:2px solid #10b981;outline-offset:-3px}
+.tx-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:6px 8px;align-items:start}
+.tx-row>.tx-main{min-width:0;overflow-wrap:anywhere}.tx-row>.tx-amt{white-space:nowrap}.tx-row>.tx-row-actions{grid-column:2 / -1;justify-self:end;margin-top:2px}
+.category-expense-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.category-expense-copy{min-width:0;overflow-wrap:anywhere}.category-expense-row .chart-row-right{display:contents}
+.category-expense-row .category-expense-amount{grid-column:2;grid-row:1;white-space:nowrap}
+.category-expense-row .tx-row-actions{grid-column:1 / -1;justify-self:end;margin-top:4px}
+#expenseTbody .log-actions-wrap{min-width:132px}
+.category-detail,.calendar-layout{scroll-margin-bottom:110px}
+@media(max-width:1023px){
+ table:has(>#expenseTbody){display:block;width:100%;table-layout:auto}
+ table:has(>#expenseTbody)>thead{display:none}
+ #expenseTbody{display:block;width:100%}
+ #expenseTbody>tr{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--border)}
+ #expenseTbody>tr>td{display:block;width:auto!important;max-width:none!important;border:0;padding:0;min-width:0}
+ #expenseTbody>tr>td:first-child{grid-column:1 / -1;font-size:.75rem!important;margin-bottom:2px}
+ #expenseTbody>tr>td:nth-child(2){grid-column:1;overflow-wrap:anywhere}
+ #expenseTbody>tr>td.amt{grid-column:2;grid-row:2;align-self:start;white-space:nowrap}
+ #expenseTbody>tr>td.log-actions-cell{grid-column:1 / -1;margin-top:4px}
+ table:has(>#expenseTbody)>tfoot{display:block;width:100%}
+ table:has(>#expenseTbody)>tfoot>tr{display:flex;justify-content:space-between;gap:12px}
+ #appMain{padding-bottom:110px}
+}
 </style>
 </head>
 
@@ -2483,6 +2518,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       </div>
 
       <div class="day-tx-date"><span data-i18n="common.date">Date</span><strong id="dayTxDateLabel">—</strong></div>
+      <p class="helper hidden" id="duplicateExpenseNote" role="status" data-i18n="duplicate.note">Prefilled from a saved expense. Review and add as a new transaction.</p>
       <p class="form-error hidden" id="dayTxError" role="alert"></p>
       <div class="receipt-scan-tools hidden" id="dayTxReceiptTools">
         <input class="hidden" id="dayTxReceiptImageInput" type="file" accept="image/*" />
@@ -2571,6 +2607,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       </div>
       <p class="helper hidden" id="transactionEditSavingsNote" data-i18n="chart.editSavingsNote">This edits the full savings transaction, including any portion shown in another chart.</p>
       <p class="form-error hidden" id="transactionEditError" role="alert"></p>
+      <button type="button" class="btn-secondary hidden" id="duplicateExpenseBtn" style="margin-bottom:.75rem;" data-i18n="duplicate.action">Duplicate transaction</button>
       <div class="transaction-edit-actions">
         <button type="button" class="btn-secondary" id="transactionEditCancel" data-i18n="common.cancel">Cancel</button>
         <button type="submit" class="btn-primary" data-i18n="txedit.save">Save changes</button>
@@ -5442,6 +5479,13 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   Object.assign(TRANSLATIONS.en, {'budget.currentMonth':'This month','budget.backMonths':'← Back to months'});
   Object.assign(TRANSLATIONS['zh-Hant'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
   Object.assign(TRANSLATIONS['zh-Hans'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
+  Object.assign(TRANSLATIONS["en"], {"duplicate.action": "Duplicate transaction", "duplicate.note": "Prefilled from the saved expense, not unsaved edits. Date defaults to today. Review and add as a new transaction.", "duplicate.chooseMissing": "The original category or payment method is no longer available. Please choose again before adding.", "duplicate.chooseCategory": "Choose a category", "duplicate.choosePayment": "Choose a payment method", "duplicate.replaceDraft": "Replace the unsaved content in the add-transaction form? The current draft will be discarded. No saved transaction will be changed."});
+  Object.assign(TRANSLATIONS["zh-Hant"], {"duplicate.action": "複製交易", "duplicate.note": "已從已儲存支出預填（不包括未儲存編輯），日期預設今日。確認後先新增為另一筆交易。", "duplicate.chooseMissing": "原有分類或付款方式已不可用，請重新選擇後再新增。", "duplicate.chooseCategory": "請選擇分類", "duplicate.choosePayment": "請選擇付款方式", "duplicate.replaceDraft": "取代新增交易表單中未儲存嘅內容？目前草稿會被捨棄，已儲存交易不受影響。"});
+  Object.assign(TRANSLATIONS["zh-Hans"], {"duplicate.action": "复制交易", "duplicate.note": "已从已保存支出预填（不包括未保存编辑），日期默认为今天。确认后再新增为另一笔交易。", "duplicate.chooseMissing": "原有分类或付款方式已不可用，请重新选择后再新增。", "duplicate.chooseCategory": "请选择分类", "duplicate.choosePayment": "请选择付款方式", "duplicate.replaceDraft": "替换新增交易表单中未保存的内容？当前草稿会被丢弃，已保存交易不受影响。"});
+
+  Object.assign(TRANSLATIONS.en, {'duplicate.short':'Copy'});
+  Object.assign(TRANSLATIONS['zh-Hant'], {'duplicate.short':'複製'});
+  Object.assign(TRANSLATIONS['zh-Hans'], {'duplicate.short':'复制'});
   function applyLanguage(lang) {
     if (!TRANSLATIONS[lang]) lang = 'en';
     currentLang = lang;
@@ -6479,7 +6523,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       var paymentLabel = paymentMethodLabel(e.paymentMethod);
       var editButton = '<button type="button" class="icon-btn edit-btn" data-edit-expense-id="' + escapeHtml(e.id) + '" aria-label="' + escapeHtml(t('txedit.editAria', { name: label })) + '" title="' + escapeHtml(t('txedit.editAria', { name: label })) + '">' + pencilSvg + '</button>';
       var deleteButton = e.kind === 'savings-transfer' ? '' : '<button type="button" class="icon-btn" data-delete-id="' + escapeHtml(e.id) + '" aria-label="' + escapeHtml(t('log.deleteAria', { name: label })) + '" title="' + escapeHtml(t('common.delete')) + '">' + trashSvg + '</button>';
-      var actionCell = '<td class="log-actions-cell"><span class="log-actions-wrap">' + editButton + deleteButton + '</span></td>';
+      var actionCell = '<td class="log-actions-cell"><span class="log-actions-wrap">' + editButton + duplicateExpenseButton(e) + deleteButton + '</span></td>';
       return '<tr>' +
         '<td style="white-space:nowrap; color:var(--muted); font-size:.83rem;">' + escapeHtml(displayDate(e.date)) + '</td>' +
         '<td><div style="font-weight:600;">' + escapeHtml(label) + '</div>' +
@@ -6511,6 +6555,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     type = type === 'income' ? 'income' : 'expense';
     var entry = findTransactionForEdit(type, id);
     if (!entry) return;
+    document.getElementById('duplicateExpenseBtn').classList.toggle('hidden', type !== 'expense' || !!entry.kind || !!entry.savingsGoalId || !!entry.savingsTransactionId);
     editingTransaction = { type: type, id: String(id), kind: entry.kind || '', fromCalendar: !!(trigger && trigger.closest && (trigger.closest('#dayTxModal') || trigger.closest('#dayTxList'))) };
     transactionEditReturnFocus = trigger && trigger.isConnected ? trigger : null;
     var isIncome = type === 'income';
@@ -6552,7 +6597,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     if (els.transactionEditAmount) els.transactionEditAmount.focus();
     if (label) els.transactionEditModal.setAttribute('data-edit-label', label);
   }
-  function closeTransactionEdit(restoreFocus) {
+  function closeTransactionEdit(restoreFocus, onClosed) {
     if (!els.transactionEditModal) return;
     var stateBeforeClose = editingTransaction;
     editingTransaction = null;
@@ -6561,7 +6606,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       transactionEditPreviousOverflow = '';
       if (els.transactionEditCustom) els.transactionEditCustom.value = '';
       if (els.transactionEditError) clearError(els.transactionEditError);
-      if (restoreFocus === false) { transactionEditReturnFocus = null; return; }
+      if (restoreFocus === false) { transactionEditReturnFocus = null; if (typeof onClosed === 'function') onClosed(); return; }
       var target = transactionEditReturnFocus;
       transactionEditReturnFocus = null;
       if (target && target.isConnected) { target.focus(); return; }
@@ -6579,6 +6624,71 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       }
     });
   }
+
+  // Duplicate saved general expenses as a new, unsaved draft. No data is written here.
+  var duplicateBusy = false, dayTxDraftBaseline = '', duplicateMissingCategory = false, duplicateMissingPayment = false;
+  function duplicateDraftFingerprint() {
+    return JSON.stringify([dayTxType, dayTxDateISO, els.dayTxAmount.value, els.dayTxDesc.value,
+      els.dayTxCategory.value, els.dayTxCustomCategory ? els.dayTxCustomCategory.value : '',
+      els.dayTxPaymentMethod.value, els.dayTxPaymentCustom ? els.dayTxPaymentCustom.value : '']);
+  }
+  function duplicateExpenseButton(entry) {
+    if (!canDuplicateExpense(entry)) return '';
+    return '<button type="button" class="icon-btn duplicate-list-btn" data-duplicate-expense-id="'+escapeHtml(entry.id)+'" title="'+escapeHtml(t('duplicate.action'))+'" aria-label="'+escapeHtml(t('duplicate.action')+' · '+(entry.description || catLabel(entry.category)))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="8" y="8" width="13" height="13" rx="2"/></svg></button>';
+  }
+  function canDuplicateExpense(entry) {
+    return !!entry && !entry.kind && !entry.savingsGoalId && !entry.savingsTransactionId;
+  }
+  function fillDuplicateExpense(entry, trigger) {
+    openDayTxModal(toLocalISO(new Date()), trigger);
+    els.dayTxAmount.value = String(entry.amount);
+    els.dayTxDesc.value = entry.description || '';
+    if (els.dayTxCustomCategory) els.dayTxCustomCategory.value = '';
+    var categoryKnown = Array.prototype.some.call(els.dayTxCategory.options, function(o) { return o.value === entry.category; });
+    duplicateMissingCategory = !categoryKnown;
+    if (categoryKnown) els.dayTxCategory.value = entry.category;
+    else { els.dayTxCategory.insertAdjacentHTML('afterbegin', '<option value="__duplicate_missing__">'+escapeHtml(t('duplicate.chooseCategory'))+'</option>'); els.dayTxCategory.value = '__duplicate_missing__'; }
+    renderCategoryButtons(els.dayTxCategory);
+    if (els.dayTxCustomCategoryWrap) els.dayTxCustomCategoryWrap.classList.toggle('hidden', els.dayTxCategory.value !== 'Other');
+    var payment = normalizePaymentMethod(entry.paymentMethod);
+    var knownPayment = Array.prototype.find.call(els.dayTxPaymentMethod.options, function(o) { return o.value.toLowerCase() === payment.toLowerCase() && o.value !== '__duplicate_missing__'; });
+    duplicateMissingPayment = !knownPayment;
+    if (knownPayment) els.dayTxPaymentMethod.value = knownPayment.value;
+    else { els.dayTxPaymentMethod.insertAdjacentHTML('afterbegin','<option value="__duplicate_missing__">'+escapeHtml(t('duplicate.choosePayment'))+'</option>'); els.dayTxPaymentMethod.value = '__duplicate_missing__'; }
+    if (els.dayTxPaymentCustom) els.dayTxPaymentCustom.value = '';
+    syncPaymentCustomUI(els.dayTxPaymentMethod, els.dayTxPaymentCustomWrap, els.dayTxPaymentCustom, false);
+    renderCategoryButtons(els.dayTxPaymentMethod);
+    document.getElementById('duplicateExpenseNote').classList.remove('hidden');
+    if (duplicateMissingCategory || duplicateMissingPayment) showError(els.dayTxError, t('duplicate.chooseMissing'));
+    // Focus the informational title without opening the amount calculator automatically.
+    if (els.dayTxTitle) els.dayTxTitle.focus();
+  }
+  async function startDuplicateExpense(id, trigger, fromEditor) {
+    if (duplicateBusy) return;
+    var entry = findTransactionForEdit('expense', id);
+    if (!canDuplicateExpense(entry)) return;
+    duplicateBusy = true;
+    try {
+      var draftOpen = !els.dayTxModal.classList.contains('hidden');
+      if (draftOpen && duplicateDraftFingerprint() !== dayTxDraftBaseline) {
+        if (!await confirmDestructive(t('duplicate.replaceDraft'))) return;
+      }
+      entry = findTransactionForEdit('expense', id);
+      if (!canDuplicateExpense(entry)) return;
+      if (fromEditor && (!editingTransaction || editingTransaction.id !== id)) return;
+      var template = {amount:entry.amount, description:entry.description, category:entry.category, paymentMethod:entry.paymentMethod};
+      var returnTarget = fromEditor ? transactionEditReturnFocus : trigger;
+      if (fromEditor) await new Promise(function(resolve) { closeTransactionEdit(false, resolve); });
+      if (draftOpen) await new Promise(function(resolve) { closeDayTxModal(resolve); });
+      fillDuplicateExpense(template, returnTarget);
+    } finally { duplicateBusy = false; }
+  }
+  document.getElementById('duplicateExpenseBtn').addEventListener('click', function() {
+    if (editingTransaction && editingTransaction.type === 'expense') startDuplicateExpense(editingTransaction.id, this, true);
+  });
+  els.dayTxCategory.addEventListener('change', function() { if (els.dayTxCategory.value !== '__duplicate_missing__') duplicateMissingCategory = false; });
+  els.dayTxPaymentMethod.addEventListener('change', function() { if (els.dayTxPaymentMethod.value !== '__duplicate_missing__') duplicateMissingPayment = false; });
+
   function submitTransactionEdit() {
     if (!editingTransaction) return;
     var entry = findTransactionForEdit(editingTransaction.type, editingTransaction.id);
@@ -6763,7 +6873,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
           '<strong class="category-expense-description">' + escapeHtml(description) + '</strong>' +
           '<div class="category-expense-meta"><span class="dot" style="background:' + catColor(expense.category || 'Other') + '" aria-hidden="true"></span><time datetime="' + escapeHtml(expense.date || '') + '">' + escapeHtml(displayDate(expense.date)) + '</time>' +
           (secondary ? '<span class="payment-method-badge">' + escapeHtml(secondary) + '</span>' : '') +
-          '</div>' + (isSavingsWithdrawal ? '<div class="category-partial-note">' + escapeHtml(t('chart.savingsPartialNote')) + '</div>' : '') + '</div><div class="chart-row-right"><strong class="category-expense-amount" style="color:' + amountColor + '">' + amountPrefix + escapeHtml(fmt(Number(expense.amount) || 0)) + '</strong><span class="tx-row-actions">' + edit + remove + '</span></div></article>';
+          '</div>' + (isSavingsWithdrawal ? '<div class="category-partial-note">' + escapeHtml(t('chart.savingsPartialNote')) + '</div>' : '') + '</div><div class="chart-row-right"><strong class="category-expense-amount" style="color:' + amountColor + '">' + amountPrefix + escapeHtml(fmt(Number(expense.amount) || 0)) + '</strong><span class="tx-row-actions">' + edit + duplicateExpenseButton(expense) + remove + '</span></div></article>';
       }).join('');
     }
     nodes.section.classList.remove('hidden');
@@ -7295,7 +7405,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     var deleteButton = '<button type="button" class="icon-btn tx-delete-btn" data-delete-id="' + escapeHtml(e.id) + '" aria-label="' + escapeHtml(t('log.deleteAria', { name: label })) + '" title="' + escapeHtml(t('common.delete')) + '">' + trashSvg + deleteLabel + '</button>';
     return '<li class="tx-row"><span class="dot" style="background:' + catColor(e.category) + '"></span>' +
       '<span class="tx-main"><span class="tx-name">' + escapeHtml(label) + '</span><span class="tx-cat">' + escapeHtml(sub) + '</span></span>' +
-      '<span class="tx-amt" style="color:#dc2626;">-' + fmt(e.amount) + '</span><span class="tx-row-actions">' + editButton + deleteButton + '</span></li>';
+      '<span class="tx-amt" style="color:#dc2626;">-' + fmt(e.amount) + '</span><span class="tx-row-actions">' + editButton + duplicateExpenseButton(e) + deleteButton + '</span></li>';
   }
   function transactionItemsHtml(data, detailed) {
     return data.incomeRows.map(function (entry) { return incomeTransactionRow(entry, detailed); })
@@ -7402,6 +7512,9 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     if (els.dayTxError) clearError(els.dayTxError);
   }
   function openDayTxModal(iso, trigger) {
+    document.getElementById('duplicateExpenseNote').classList.add('hidden');
+    duplicateMissingCategory = false; duplicateMissingPayment = false;
+    if (els.dayTxPaymentMethod) els.dayTxPaymentMethod.querySelectorAll('option[value="__duplicate_missing__"]').forEach(function(option) { option.remove(); });
     if (!els.dayTxModal) return;
     if (isValidISODate(iso)) {
       if (iso !== selectedDateISO) selectDate(iso);
@@ -7423,6 +7536,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     }
     if (els.dayTxError) clearError(els.dayTxError);
     syncDayTxModal();
+    dayTxDraftBaseline = duplicateDraftFingerprint();
     openModalOverlay(els.dayTxModal);
     document.body.style.overflow = 'hidden';
     var modalCard = els.dayTxModal.querySelector('.day-tx-modal');
@@ -7433,12 +7547,13 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       catch (e) { els.dayTxTitle.focus(); }
     }, 30);
   }
-  function closeDayTxModal() {
+  function closeDayTxModal(afterClose) {
     if (!els.dayTxModal || els.dayTxModal.classList.contains('hidden')) return;
     cancelCalendarSwapAnimation();
     closeModalOverlay(els.dayTxModal, function() {
       resetExpenseCalculator();
       document.body.style.overflow = '';
+      if (typeof afterClose === 'function') { afterClose(); return; }
       var target = dayTxReturnFocus;
       if (!target || !target.isConnected) target = document.querySelector('[data-cal-date="' + dayTxDateISO + '"]');
       if (!target) target = els.openDayTxBtn;
@@ -8078,6 +8193,8 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
 
   // Delete (event delegation on the table body)
   document.addEventListener('click', async function (ev) { // edit/delete works in the expense log and calendar transaction lists
+    var duplicateBtn = ev.target.closest('[data-duplicate-expense-id]');
+    if (duplicateBtn) { await startDuplicateExpense(duplicateBtn.getAttribute('data-duplicate-expense-id'), duplicateBtn, false); return; }
     var editIncomeBtn = ev.target.closest('[data-edit-income-id]');
     if (editIncomeBtn) { openTransactionEdit('income', editIncomeBtn.getAttribute('data-edit-income-id'), editIncomeBtn); return; }
     var editExpenseBtn = ev.target.closest('[data-edit-expense-id]');
@@ -8988,6 +9105,9 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   if (els.dayTxAmount) els.dayTxAmount.addEventListener('input', function () { clearError(els.dayTxError); });
   if (els.dayTxForm) els.dayTxForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (dayTxType === 'expense' && (duplicateMissingCategory || duplicateMissingPayment)) {
+      showError(els.dayTxError, t('duplicate.chooseMissing')); return;
+    }
     if (!finishExpenseCalculation(false, false)) return;
     var amount = parseFloat(els.dayTxAmount.value);
     if (!isFinite(amount) || amount < 0 || (dayTxType === 'income' && amount <= 0)) {
@@ -9649,6 +9769,6 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63c4c016975d11a',t:'MTc5NjIzNTExNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63c4c016975d11a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63d8993cf7f0454',t:'MTc5NjI0ODEyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63d8993cf7f0454',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
