@@ -1586,6 +1586,20 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
  table:has(>#expenseTbody)>tfoot>tr{display:flex;justify-content:space-between;gap:12px}
  #appMain{padding-bottom:110px}
 }
+
+/* Features 3 + 4 pilot. Search never changes budget/chart datasets. */
+.r-name{font-weight:700;margin:1rem 0 .35rem}.r-count{display:flex;align-items:baseline;gap:10px}.r-count .remaining-amount{color:var(--text)!important;margin:0!important}.r-count>span{font-size:.9rem;color:var(--muted)}.r-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.85rem 0}.r-buttons>.btn-secondary,.r-buttons>.btn-primary{width:auto;flex:1 1 120px}.r-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:.65rem 0}.r-form-grid label{display:block;min-width:0;font-size:.8rem;color:var(--muted)}.r-form-grid input,.r-form-grid select{margin-top:5px;max-width:100%;min-width:0}.r-modal-card{max-height:88dvh;overflow:auto}.r-item{border-top:1px solid var(--border);padding:1rem 0}.s-date{font-size:.75rem;color:var(--muted);list-style:none;padding-top:14px}#sResultList{padding:0;margin:0;list-style:none}#sResultList .tx-row{border-bottom:1px solid var(--border);padding:.65rem 0}.is-searching>.table-wrap,.is-searching>#emptyState,.is-searching>.period-log-footer,.is-searching>#logMoreBtn{display:none!important}.is-searching #periodLogSavingsNote{display:none!important}#rModal{z-index:110}#rModal input,#searchPanel input{font-size:16px}@media(max-width:360px){.r-form-grid{grid-template-columns:1fr}}
+
+/* Reminder urgency: 20+ green; 10–19 amber; 9 or fewer, due today and overdue red. */
+#rSummary .r-count[data-urgency="safe"] .remaining-amount{color:#047857!important}
+#rSummary .r-count[data-urgency="soon"] .remaining-amount{color:#a16207!important}
+#rSummary .r-count[data-urgency="urgent"] .remaining-amount{color:#dc2626!important}
+html.dark #rSummary .r-count[data-urgency="safe"] .remaining-amount{color:#6ee7b7!important}
+html.dark #rSummary .r-count[data-urgency="soon"] .remaining-amount{color:#facc15!important}
+html.dark #rSummary .r-count[data-urgency="urgent"] .remaining-amount{color:#fca5a5!important}
+#rForm .r-option-field{grid-column:1 / -1;min-width:0}
+#rForm .category-button-group{margin-top:.5rem}
+#rForm .category-choice{font-size:.83rem}
 </style>
 </head>
 
@@ -1731,7 +1745,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
             <button type="button" class="btn-secondary" data-goto-view="settings" data-i18n="rem.adjust">Adjust income in Budget Settings</button>
           </div>
         </details>
-      </section>
+      </section><section class="card view-card" data-view="dashboard" id="rSummary" aria-label="到期提醒"></section>
 
       <!-- Card 2: Add Weekly Income -->
       <section class="card view-card" data-view="settings" aria-labelledby="incomeTitle">
@@ -2024,7 +2038,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
           </div>
         </div>
 
-        <div class="table-wrap" style="margin-top:.6rem;">
+<div id="searchPanel" style="margin-top:1rem"><label class="label" for="sQuery">搜尋支出 · 所有日期 / All dates</label><input id="sQuery" class="field" type="search" placeholder="搜尋描述或金額 / Description or amount" autocomplete="off"><details style="margin-top:.65rem"><summary style="cursor:pointer;min-height:44px;padding:.65rem 0">進階篩選 / Filters</summary><div class="r-form-grid"><label>分類 / Category<select class="field" id="sCategory"></select></label><label>付款方式 / Payment<select class="field" id="sPayment"></select></label><label>由 / From<input class="field" type="date" id="sFrom"></label><label>至 / To<input class="field" type="date" id="sTo"></label><label>最低金額 / Min<input class="field" type="number" min="0" step=".01" id="sMin"></label><label>最高金額 / Max<input class="field" type="number" min="0" step=".01" id="sMax"></label></div></details><p class="helper" id="sScope"></p><button class="chip hidden" type="button" id="sClear">清除篩選 / Clear filters</button><section class="hidden" id="sResults" aria-label="搜尋結果"><p class="helper" id="sTotal" role="status" aria-live="polite"></p><ul id="sResultList" class="tx-list"></ul></section></div>        <div class="table-wrap" style="margin-top:.6rem;">
           <table class="log" aria-label="Expenses" data-i18n-aria="log.tableAria">
             <thead>
               <tr>
@@ -2615,7 +2629,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
     </form>
   </div>
 </div>
-<noscript><p style="text-align:center; padding:1rem;">WeeklyBudget needs JavaScript enabled to run.</p></noscript>
+<div class="modal-overlay hidden" id="rModal" role="dialog" aria-modal="true" aria-labelledby="rModalTitle"><div class="modal-card card r-modal-card"><div class="row between"><h2 class="card-title" id="rModalTitle">到期提醒 / Reminders</h2><button type="button" class="icon-btn" id="rClose" aria-label="關閉">✕</button></div><p class="helper">只在 app 開啟時更新；無背景通知。提醒只儲存在此裝置，未加入帳戶同步。每月29–31號遇短月用月底，下月回原設定日。逾期不自動略過。</p><button type="button" class="btn-secondary" id="rNew" style="margin:1rem 0">＋ 新增提醒 / Add reminder</button><form id="rForm" class="hidden"><input type="hidden" name="rid"><div class="r-form-grid"><label>名稱 / Name<input class="field" name="name" required maxlength="80"></label><label>類型 / Type<select class="field" name="type"><option value="card">信用卡還款（只提醒）</option><option value="expense">定期支出（確認先入帳）</option></select></label><label>到期日 / Due date<input class="field" type="date" name="due" required></label><label>重複 / Repeat<select class="field" name="frequency"><option value="monthly">每月 / Monthly</option><option value="weekly">每週 / Weekly</option><option value="daily">每日 / Daily</option><option value="once">一次 / Once</option></select></label><label>金額（信用卡可留空）<input class="field" type="number" name="amount" min="0" step=".01"></label><div class="r-option-field"><label for="reminderCategory">分類 / Category</label><select class="field" id="reminderCategory" name="category"></select></div><div class="r-option-field"><label for="reminderPaymentMethod">付款方式 / Payment Method</label><select class="field" id="reminderPaymentMethod" name="payment"></select></div></div><p class="helper">信用卡金額只供參考，唔假設下期相同；每期請檢查／更新。標記還款不入帳。</p><div class="r-buttons"><button class="btn-primary" type="submit">儲存提醒 / Save</button><button class="btn-secondary" type="button" id="rFormCancel">取消 / Cancel</button></div></form><div id="rList"></div></div></div><noscript><p style="text-align:center; padding:1rem;">WeeklyBudget needs JavaScript enabled to run.</p></noscript>
 
 <script>
 (function () {
@@ -6490,6 +6504,28 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
   var pencilSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"/></svg>';
 
   var showAllExpenses = false;
+  /* Search / reminders: account data sync is unchanged; reminder settings are device-local. */
+  var reminderKey='weeklyBudget.reminders.v1', reminderItems=[], reminderDraft=null;
+  try { reminderItems=JSON.parse(localStorage.getItem(reminderKey)||'null'); } catch(e) {}
+  if(!Array.isArray(reminderItems)) reminderItems=[];
+  function rSave(){try{localStorage.setItem(reminderKey,JSON.stringify(reminderItems));}catch(error){showToast('提醒未能儲存於此裝置；請檢查瀏覽器儲存空間。','danger');}rRender();}
+  function rNext(item){var d=parseISO(item.due);if(item.frequency==='once'){item.done=true;return;}if(item.frequency==='monthly'){var y=d.getFullYear(),m=d.getMonth()+1;item.due=toLocalISO(new Date(y,m,Math.min(item.anchor,new Date(y,m+1,0).getDate())));}else{d.setDate(d.getDate()+(item.frequency==='weekly'?7:1));item.due=toLocalISO(d);}if(item.type==='card')item.amount=null;}
+  function rComplete(id,status,expected){var item=reminderItems.find(function(x){return x.id===id&&!x.done});if(!item||item.due!==expected)return;item.history=item.history||[];item.history.push({due:item.due,status:status,at:Date.now()});rNext(item);rSave();}
+  function rDays(date){var a=date.split('-').map(Number),n=new Date();return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);}
+  function rActive(){return reminderItems.filter(function(x){return !x.done}).sort(function(a,b){return a.due.localeCompare(b.due)||(a.createdAt||0)-(b.createdAt||0);});}
+  function rRender(){var list=rActive(),item=list[0],host=document.getElementById('rSummary');if(!host)return;host.innerHTML=item?'<div class="row between"><strong>即將到期 · Due reminders</strong><span class="count-badge">'+list.length+'</span></div><p class="r-name">'+escapeHtml(item.name)+'</p><div class="r-count" data-urgency="'+(rDays(item.due)>=20?'safe':rDays(item.due)>=10?'soon':'urgent')+'"><b class="remaining-amount">'+Math.abs(rDays(item.due))+'</b><span>'+(rDays(item.due)<0?'日已逾期':rDays(item.due)===0?'今日到期':'日後到期')+'</span></div><p class="helper">'+escapeHtml(item.due)+' · '+(item.amount!=null?fmt(item.amount):'未填金額')+'</p><p class="helper">'+(item.type==='card'?'信用卡只作提醒，標記已還款不會入帳。':'確認新增後先記錄支出。')+'</p><div class="r-buttons"><button type="button" class="btn-secondary" data-r-act="'+escapeHtml(item.id)+'">'+(item.type==='card'?'標記已還款':'記錄支出')+'</button><button type="button" class="chip" data-r-manage>查看全部 · '+list.length+'</button></div>':'<strong>到期提醒 · Due reminders</strong><p class="helper">加入信用卡還款日或定期支出；只在開啟 app 時提醒。</p><button type="button" class="chip" data-r-manage>＋ 管理提醒</button>';var body=document.getElementById('rList');body.innerHTML=reminderItems.map(function(x){return '<article class="r-item"><strong>'+escapeHtml(x.name)+'</strong><p class="helper">'+escapeHtml(x.due)+' · '+escapeHtml(x.frequency)+' · '+(x.done?'已完成':rDays(x.due)<0?'逾期 '+(-rDays(x.due))+' 日':'未完成')+'</p><p class="helper">'+(x.type==='card'?'還款提醒（不入帳）':'定期支出')+' · '+(x.amount==null?'未填金額':fmt(x.amount))+'</p><div class="r-buttons">'+(!x.done?'<button type="button" class="chip" data-r-act="'+escapeHtml(x.id)+'">'+(x.type==='card'?'已還款':'記錄支出')+'</button><button type="button" class="chip" data-r-skip="'+escapeHtml(x.id)+'">略過本期</button>':'')+'<button type="button" class="chip" data-r-edit="'+escapeHtml(x.id)+'">編輯</button><button type="button" class="chip" data-r-delete="'+escapeHtml(x.id)+'">刪除</button></div></article>';}).join('')||'<p>未有提醒。</p>';}
+  function rOpen(){rRender();openModalOverlay(document.getElementById('rModal'));document.getElementById('rClose').focus();}
+  function rClose(){closeModalOverlay(document.getElementById('rModal'),function(){var target=document.querySelector('[data-r-manage]');if(target)target.focus();});}
+  function rEdit(id){var x=reminderItems.find(function(v){return v.id===id});var f=document.getElementById('rForm');f.reset();f.elements.namedItem('rid').value=id||'';f.elements.namedItem('due').value=x?x.due:toLocalISO(new Date());['name','type','amount','frequency','category','payment'].forEach(function(k){if(x&&x[k]!=null)f.elements.namedItem(k).value=x[k];});f.classList.remove('hidden');rReminderPickers();f.elements.namedItem('name').focus();}
+  function rFormOptions(){['category','payment'].forEach(function(key){var select=document.querySelector('#rForm [name="'+key+'"]'),v=select.value,names=key==='category'?expenseCategoryNames().filter(function(name){return name!=='Savings Transfer'}):paymentMethodNames();select.innerHTML=names.map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(key==='category'?catLabel(n):paymentMethodLabel(n))+'</option>';}).join('');if(names.indexOf(v)>=0)select.value=v;});}
+  function rReminderPickers(){
+    var expense=document.querySelector('#rForm [name="type"]').value==='expense';
+    ['reminderCategory','reminderPaymentMethod'].forEach(function(id){var select=document.getElementById(id);renderCategoryButtons(select);select.closest('.r-option-field').classList.toggle('hidden',!expense);});
+  }
+  function rSearchOptions(){['sCategory','sPayment'].forEach(function(id){var el=document.getElementById(id),v=el.value,key=id==='sCategory'?'category':'paymentMethod';var vals=Array.from(new Set(state.expenses.map(function(x){return String(x[key]||'')}))).sort();el.innerHTML='<option value="">全部 / All</option>'+vals.filter(Boolean).map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(id==='sCategory'?catLabel(n):paymentMethodLabel(n))+'</option>';}).join('');el.value=vals.indexOf(v)>=0?v:'';});}
+  function rSearch(){var q=document.getElementById('sQuery').value.trim().toLocaleLowerCase(),cat=document.getElementById('sCategory').value,pay=document.getElementById('sPayment').value,from=document.getElementById('sFrom').value,to=document.getElementById('sTo').value,min=document.getElementById('sMin').value,max=document.getElementById('sMax').value;var active=!!(q||cat||pay||from||to||min||max),rows=state.expenses.filter(function(x){return (!q||String(x.description||'').toLocaleLowerCase().includes(q)||String(x.amount).includes(q))&&(!cat||x.category===cat)&&(!pay||x.paymentMethod===pay)&&(!from||x.date>=from)&&(!to||x.date<=to)&&(min===''||x.amount>=Number(min))&&(max===''||x.amount<=Number(max));}).sort(function(a,b){return b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0)});document.getElementById('sResults').classList.toggle('hidden',!active);document.getElementById('sClear').classList.toggle('hidden',!active);var card=document.querySelector('[aria-labelledby="logTitle"]');card.classList.toggle('is-searching',active);document.getElementById('sScope').textContent=from||to?'自訂日期範圍 · '+(from||'最早')+' → '+(to||'最新')+'；只篩選清單，不改預算或圖表總數。':'搜尋涵蓋所有日期，不限本週／本月；只篩選清單，不改預算或圖表總數。';document.getElementById('sResultList').innerHTML=rows.map(function(x){return '<li class="s-date">'+escapeHtml(x.date)+'</li>'+expenseTransactionRow(x,false);}).join('')||'<li>沒有符合紀錄 / No matches</li>';document.getElementById('sTotal').textContent='結果 '+rows.length+' 筆 · 紀錄金額小計 '+fmt(rows.reduce(function(n,x){return n+Number(x.amount)},0))+'（非預算／圖表總額）';}
+  function rSetup(){document.querySelector('#rForm [name="type"]').addEventListener('change',rReminderPickers);document.getElementById('rClose').onclick=rClose;document.getElementById('rNew').onclick=function(){rFormOptions();rEdit('');};document.getElementById('rFormCancel').onclick=function(){document.getElementById('rForm').classList.add('hidden');};document.getElementById('rModal').addEventListener('click',function(e){if(e.target===this)rClose();});document.getElementById('rModal').addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('confirmActionModal').classList.contains('hidden')){e.stopPropagation();rClose();}if(e.key==='Tab'){var a=Array.from(this.querySelectorAll('button,input,select')).filter(function(el){return !el.disabled&&el.getClientRects().length});if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus();}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus();}}});document.getElementById('rForm').onsubmit=function(e){e.preventDefault();var f=this,read=function(k){return f.elements.namedItem(k).value},id=read('rid'),old=reminderItems.find(function(x){return x.id===id}),d=read('due'),amt=read('amount');var x={id:id||uid(),name:read('name').trim(),type:read('type'),amount:amt===''?null:Number(amt),due:d,frequency:read('frequency'),anchor:old&&old.due===d?old.anchor:Number(d.slice(-2)),category:read('category'),payment:read('payment'),history:old?old.history:[],createdAt:old?old.createdAt:Date.now(),done:false};if(!x.name||!isValidISODate(d)||(x.type==='expense'&&!(x.amount>=0&&amt!==''))) {alert('請填名稱、日期及定期支出金額。');return;}if(x.type==='expense'&&(!x.category||!x.payment)){alert('請選擇分類及付款方式。');return;}if(old)reminderItems[reminderItems.indexOf(old)]=x;else reminderItems.push(x);rSave();f.classList.add('hidden');};document.addEventListener('click',async function(e){var b=e.target.closest('[data-r-manage],[data-r-act],[data-r-edit],[data-r-delete],[data-r-skip]');if(!b)return;if(b.hasAttribute('data-r-manage')){rOpen();return;}var id=b.dataset.rAct||b.dataset.rEdit||b.dataset.rDelete||b.dataset.rSkip,x=reminderItems.find(function(v){return v.id===id});if(!x)return;if(b.hasAttribute('data-r-edit')){rFormOptions();rEdit(id);return;}if(b.hasAttribute('data-r-delete')){if(await confirmDestructive('刪除此提醒及其本機完成紀錄？不會刪除交易。')){reminderItems=reminderItems.filter(function(v){return v.id!==id});rSave();}return;}if(b.hasAttribute('data-r-skip')||x.type==='card'){var due=x.due;if(await confirmDestructive(b.hasAttribute('data-r-skip')?'略過本期？不會新增交易。':'標記本期已還款？只更新提醒，不會新增支出。'))rComplete(id,b.hasAttribute('data-r-skip')?'skipped':'paid',due);return;}if(!document.getElementById('dayTxModal').classList.contains('hidden')){if(!await confirmDestructive('取代未儲存交易草稿？'))return;await new Promise(function(resolve){closeDayTxModal(resolve)});}if(!document.getElementById('rModal').classList.contains('hidden'))await new Promise(function(resolve){closeModalOverlay(document.getElementById('rModal'),resolve)});fillDuplicateExpense({amount:x.amount,description:x.name,category:x.category,paymentMethod:x.payment},b);document.getElementById('duplicateExpenseNote').classList.add('hidden');showToast('已預填定期支出；確認新增先入帳。');reminderDraft={id:x.id,due:x.due};});['sQuery','sCategory','sPayment','sFrom','sTo','sMin','sMax'].forEach(function(id){document.getElementById(id).addEventListener('input',rSearch);});document.getElementById('sClear').onclick=function(){['sQuery','sCategory','sPayment','sFrom','sTo','sMin','sMax'].forEach(function(id){document.getElementById(id).value=''});rSearch();};setInterval(rRender,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)rRender()});rSave();}
+
   function renderLog() {
     var range = currentPeriodRange(periodMode);
     var sorted = expensesForRange(range).slice().sort(function (a, b) {
@@ -7512,6 +7548,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
     if (els.dayTxError) clearError(els.dayTxError);
   }
   function openDayTxModal(iso, trigger) {
+    reminderDraft = null;
     document.getElementById('duplicateExpenseNote').classList.add('hidden');
     duplicateMissingCategory = false; duplicateMissingPayment = false;
     if (els.dayTxPaymentMethod) els.dayTxPaymentMethod.querySelectorAll('option[value="__duplicate_missing__"]').forEach(function(option) { option.remove(); });
@@ -7666,6 +7703,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
     syncPeriodControls(snapshot);
     renderSummary(snapshot);
     renderLog();
+    rSearchOptions(); rSearch(); rRender();
     renderCharts(chartsSnapshot);
     renderInsights(chartsSnapshot);
     renderCalendar();
@@ -9105,6 +9143,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
   if (els.dayTxAmount) els.dayTxAmount.addEventListener('input', function () { clearError(els.dayTxError); });
   if (els.dayTxForm) els.dayTxForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (reminderDraft) { var activeReminder = reminderItems.find(function(item) { return item.id === reminderDraft.id && !item.done && item.due === reminderDraft.due; }); if (!activeReminder) { showError(els.dayTxError, '此期提醒已更新，請關閉表單重新選擇。'); return; } }
     if (dayTxType === 'expense' && (duplicateMissingCategory || duplicateMissingPayment)) {
       showError(els.dayTxError, t('duplicate.chooseMissing')); return;
     }
@@ -9136,6 +9175,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
       }), 'success');
     } else {
       var expenseEntry = addExpense(amount, description, categoryOrSource, date, paymentMethodFromSelection(els.dayTxPaymentMethod, els.dayTxPaymentCustom));
+      if (reminderDraft) { rComplete(reminderDraft.id, 'recorded', reminderDraft.due); reminderDraft = null; }
       closeDayTxModal();
       showToast(t('exp.toastAddedOn', {
         amount: fmt(expenseEntry.amount),
@@ -9321,6 +9361,7 @@ html.dark :is(.log-actions-wrap,.tx-row-actions) :is([data-delete-id],[data-dele
   els.weekLabel.textContent = weekRangeLabel();
   syncIncomeInputs();
   els.expDate.value = selectedDateISO;
+  rSetup();
   applyLanguage(currentLang); // restore saved language (also syncs theme + renders)
   switchView(storage.get(VIEW_KEY) || 'dashboard', true); // restore last view
   save();   // persist the seed (first visit) or re-affirm loaded state
@@ -9770,5 +9811,5 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
 </script>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63d8993cf7f0454',t:'MTc5NjI0ODEyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63d8993cf7f0454',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63db277cd9a509c',t:'MTc5NjI0OTc5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63db277cd9a509c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
