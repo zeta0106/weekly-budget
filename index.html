@@ -1330,6 +1330,13 @@
   html.calculator-open, html.calculator-open body, html.calculator-open .day-tx-modal { overflow-anchor:none; }
   .expense-calc button { touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 
+
+  /* Paint-only top-down reveal: the keypad retains its final layout and hit targets. */
+  .expense-calc { position:relative; isolation:isolate; }
+  .expense-calc.calculator-reveal::after { content:""; position:absolute; inset:0; z-index:2; border-radius:inherit; background:var(--card); pointer-events:none; animation:calculator-reveal-mask 600ms cubic-bezier(.22,.7,.2,1) both; }
+  @keyframes calculator-reveal-mask { from { clip-path:inset(0 0 0 0); } to { clip-path:inset(100% 0 0 0); } }
+  @media (prefers-reduced-motion:reduce) { .expense-calc.calculator-reveal::after { animation:none; display:none; } }
+
 </style>
 </head>
 
@@ -8340,20 +8347,32 @@
   function updateCalculatorScrollAnchor() {
     document.documentElement.classList.toggle('calculator-open', !!document.querySelector('.expense-calc:not(.hidden)'));
   }
+  // A non-interactive mask reveals the final-sized keypad from top to bottom.
+  // Tapping during the reveal removes the mask immediately, not the user's tap.
+  function animateCalculatorOpening(panel) {
+    if (!panel || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    panel.classList.remove('calculator-reveal');
+    panel.classList.add('calculator-reveal');
+  }
+  document.addEventListener('animationend', function(e) {
+    if (e.animationName === 'calculator-reveal-mask' && e.target.classList.contains('expense-calc')) e.target.classList.remove('calculator-reveal');
+  });
   /* Amount expressions are parsed, never evaluated as JavaScript. */
   var calcPanel = document.getElementById('expenseCalculator');
   var calcPreview = document.getElementById('expenseCalcPreview');
   var calcActive = false;
   function resetExpenseCalculator() {
     if (!calcPanel) return;
-    calcActive = false; calcPanel.classList.add('hidden');
+    calcActive = false; calcPanel.classList.remove('calculator-reveal'); calcPanel.classList.add('hidden');
     calcPreview.textContent = ''; calcPreview.classList.add('hidden'); calcPreview.classList.remove('calc-preview-reserved'); updateCalculatorScrollAnchor();
     if (els.dayTxAmount) els.dayTxAmount.setAttribute('aria-expanded', 'false');
   }
   function showExpenseCalculator() {
+    var opening = !calcActive;
     calcActive = true; calcPreview.classList.add('calc-preview-reserved'); calcPanel.classList.remove('hidden');
     els.dayTxAmount.setAttribute('aria-expanded', 'true');
     updateExpensePreview(); updateCalculatorScrollAnchor();
+    if (opening) animateCalculatorOpening(calcPanel);
   }
   function expenseCalcResult(text) {
     text = String(text || '').replace(/\s+/g,'').replace(/,/g,'.').replace(/×/g,'*').replace(/[÷]/g,'/').replace(/−/g,'-');
@@ -8427,7 +8446,7 @@
   els.dayTxAmount.addEventListener('focusout', calculatorFocusOut);
   calcPanel.addEventListener('focusout', calculatorFocusOut);
   // Pointer use keeps the insertion cursor and avoids blurring between calculator keys.
-  calcPanel.addEventListener('pointerdown', function(e) { if (e.target.closest('button')) e.preventDefault(); });
+  calcPanel.addEventListener('pointerdown', function(e) { if (e.button === 0 || e.pointerType === 'touch') { calcPanel.classList.remove('calculator-reveal'); e.preventDefault(); } });
   calcPanel.addEventListener('click', function(e) {
     var operation = e.target.closest('[data-operation]');
     if (operation) { insertExpenseCalcText(operation.dataset.operation); return; }
@@ -8462,13 +8481,13 @@
     input.insertAdjacentElement('afterend', preview); preview.insertAdjacentElement('afterend', panel); panel.insertAdjacentElement('afterend', error);
     input.setAttribute('aria-controls', panel.id); input.setAttribute('aria-describedby', preview.id + ' ' + error.id); input.setAttribute('aria-expanded','false');
     var active = false;
-    function show() { active = true; preview.classList.add('calc-preview-reserved'); panel.classList.remove('hidden'); input.setAttribute('aria-expanded','true'); update(); updateCalculatorScrollAnchor(); }
+    function show() { var opening=!active; active = true; preview.classList.add('calc-preview-reserved'); panel.classList.remove('hidden'); input.setAttribute('aria-expanded','true'); update(); updateCalculatorScrollAnchor(); if(opening) animateCalculatorOpening(panel); }
     function update() {
       var text = input.value, result = expenseCalcResult(text);
       var visible = result !== null && /[+*\/−×÷-]/.test(text);
       preview.textContent = visible ? '= ' + fmt(result) : ''; preview.classList.toggle('hidden', !visible);
     }
-    function reset() { active = false; panel.classList.add('hidden'); preview.classList.add('hidden'); preview.classList.remove('calc-preview-reserved'); preview.textContent = ''; input.setAttribute('aria-expanded','false'); updateCalculatorScrollAnchor(); }
+    function reset() { active = false; panel.classList.remove('calculator-reveal'); panel.classList.add('hidden'); preview.classList.add('hidden'); preview.classList.remove('calc-preview-reserved'); preview.textContent = ''; input.setAttribute('aria-expanded','false'); updateCalculatorScrollAnchor(); }
     function finish(allowEmpty, moveFocus) {
       var text = input.value.trim();
       if (!text && allowEmpty) { clearError(error); reset(); if (moveFocus) input.blur(); return true; }
@@ -8495,7 +8514,7 @@
     document.addEventListener('pointerup', finishPointer, true); document.addEventListener('pointercancel', finishPointer, true);
     function focusOut(e) { var next=e.relatedTarget; if (next === input || (next && panel.contains(next))) return; if (active && !pointerLeaving) finish(true, false); }
     input.addEventListener('focusout', focusOut); panel.addEventListener('focusout', focusOut);
-    panel.addEventListener('pointerdown', function(e) { if (e.target.closest('button')) e.preventDefault(); });
+    panel.addEventListener('pointerdown', function(e) { if (e.button === 0 || e.pointerType === 'touch') { panel.classList.remove('calculator-reveal'); e.preventDefault(); } });
     panel.addEventListener('click', function(e) {
       var op=e.target.closest('[data-operation]'); if (op) { insert(op.dataset.operation); return; }
       var key=e.target.closest('[data-calc]'); if (!key) return; var k=key.dataset.calc;
@@ -9210,6 +9229,6 @@
 })();
 
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a639b8246dba9b42',t:'MTc5NjIwODA4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a639b8246dba9b42',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
