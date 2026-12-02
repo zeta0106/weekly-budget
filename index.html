@@ -1313,16 +1313,16 @@
 
 
   /* Matching settings disclosures: native keyboard behaviour with a subtle rotating arrow. */
-  #glassSettings > summary, .category-order-setting > details > summary { list-style:none; transition:box-shadow 100ms ease; touch-action:manipulation; }
-  #glassSettings > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { display:inline-block; transition:transform 100ms ease; transform-origin:center; }
-  #glassSettings > summary::-webkit-details-marker, .category-order-setting > details > summary::-webkit-details-marker { display:none; }
-  #glassSettings > summary::before, .category-order-setting > details > summary::before { content:"▶"; display:inline-block; margin-right:.35em; font-size:.72em; line-height:1; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.7,.2,1); }
-  #glassSettings[data-disclosure-state="open"] > summary::before, .category-order-setting > details[data-disclosure-state="open"] > summary::before { transform:rotate(90deg); }
-  #glassSettings > summary:active, .category-order-setting > details > summary:active { box-shadow:inset 0 0 0 2px rgba(5,150,105,.22); }
-  #glassSettings > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:scale(.98); }
+  :is(#glassSettings, #buttonColorDisclosure) > summary, .category-order-setting > details > summary { list-style:none; transition:box-shadow 100ms ease; touch-action:manipulation; }
+  :is(#glassSettings, #buttonColorDisclosure) > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { display:inline-block; transition:transform 100ms ease; transform-origin:center; }
+  :is(#glassSettings, #buttonColorDisclosure) > summary::-webkit-details-marker, .category-order-setting > details > summary::-webkit-details-marker { display:none; }
+  :is(#glassSettings, #buttonColorDisclosure) > summary::before, .category-order-setting > details > summary::before { content:"▶"; display:inline-block; margin-right:.35em; font-size:.72em; line-height:1; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.7,.2,1); }
+  :is(#glassSettings, #buttonColorDisclosure)[data-disclosure-state="open"] > summary::before, .category-order-setting > details[data-disclosure-state="open"] > summary::before { transform:rotate(90deg); }
+  :is(#glassSettings, #buttonColorDisclosure) > summary:active, .category-order-setting > details > summary:active { box-shadow:inset 0 0 0 2px rgba(5,150,105,.22); }
+  :is(#glassSettings, #buttonColorDisclosure) > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:scale(.98); }
   @media (prefers-reduced-motion:reduce) {
-    #glassSettings > summary, .category-order-setting > details > summary, #glassSettings > summary::before, .category-order-setting > details > summary::before, #glassSettings > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { transition:none; }
-    #glassSettings > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:none; }
+    :is(#glassSettings, #buttonColorDisclosure) > summary, .category-order-setting > details > summary, :is(#glassSettings, #buttonColorDisclosure) > summary::before, .category-order-setting > details > summary::before, :is(#glassSettings, #buttonColorDisclosure) > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { transition:none; }
+    :is(#glassSettings, #buttonColorDisclosure) > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:none; }
   }
 
 
@@ -1539,6 +1539,18 @@ html[data-button-color] .period-toggle-pill{background:var(--button-accent);box-
 html[data-button-color] .period-btn.active{color:var(--button-ink)}
 html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:var(--button-accent);box-shadow:0 0 0 2px var(--button-shadow);background:var(--field);color:var(--text)}
 
+
+/* Settings: keep existing two equal parent columns; subgroups are not cards. */
+.settings-group-title{font-size:.82rem;letter-spacing:.025em;color:var(--muted);margin:1.6rem 0 .35rem;font-weight:800}.settings-group-title:first-child{margin-top:.6rem}.settings-reset-row{align-items:flex-start;flex-direction:column}.settings-reset-row #resetBtn{width:auto!important;min-height:44px}.button-color-disclosure{width:100%}.button-color-disclosure summary{display:list-item;cursor:pointer;min-height:48px;padding:.65rem .2rem;font-weight:700}.button-color-disclosure summary:focus-visible{outline:3px solid var(--text);outline-offset:3px}.button-color-disclosure-body{padding:.35rem 0 .65rem}#buttonColorCurrentDot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--button-accent,#059669);border:1px solid var(--border);vertical-align:middle;margin-left:.65rem}#buttonColorCurrentValue{font-size:.75rem;color:var(--muted);font-weight:500;margin-left:.4rem}#confirmActionMessage{white-space:pre-line;font-size:.95rem;line-height:1.55}.modal-card:has(#confirmActionMessage){max-height:85dvh;overflow:auto}
+
+
+/* Unified settings disclosures: fixed hit areas, shared surface and motion. */
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details){display:block;width:100%;border:1px solid var(--border);border-radius:12px;background:var(--field)}
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details) > summary{display:block;min-height:48px;padding:.8rem;border-radius:11px;background:var(--field);color:var(--text);font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details) > summary:focus-visible{outline:3px solid #10b981;outline-offset:2px}
+#buttonColorDisclosure .button-color-disclosure-body{padding:.8rem}
+#buttonColorDisclosure .button-color-controls{margin-top:0}
+
 </style>
 </head>
 
@@ -1705,7 +1717,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
           <div style="margin-top:1rem; min-width:0; width:100%;">
             <label class="label" for="incomeDateInput" id="incomeDateLabel">Starting week</label>
             <div class="income-date-control">
-              <input class="field" id="incomeDateInput" type="date" />
+              <input class="field" id="incomeDateInput" type="date" /><button type="button" class="field custom-date-trigger hidden" id="budgetMonthOpen" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePickerOverlay" aria-labelledby="incomeDateLabel budgetMonthValue"><span id="budgetMonthValue"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></button>
             </div>
           </div>
           <p class="form-error hidden" id="incomeError" role="alert"></p>
@@ -1722,19 +1734,41 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
         </div>
 
         <hr class="divider" />
-        <button type="button" class="btn-ghost" id="resetBtn" style="width:100%;" data-i18n="inc.reset">Reset week (clear income &amp; expenses)</button>
+        <h3 class="settings-group-title" data-i18n="settings.savings">Savings rollover</h3><div class="setting-row">
+            <span><span class="s-label" data-i18n="rollover.title">Auto-sweep remaining funds to savings</span><span class="s-hint" data-i18n="rollover.hint">At the start of the selected weekly or monthly period</span></span>
+            <label class="rollover-switch" aria-label="Enable automatic savings rollover" data-i18n-aria="rollover.title">
+              <input type="checkbox" id="rolloverEnabled" />
+              <span class="rollover-switch-track" aria-hidden="true"></span>
+            </label>
+          </div><div class="rollover-mode-wrap" id="rolloverModeWrap">
+            <label class="label" for="rolloverMode" data-i18n="rollover.preference">Rollover preference</label>
+            <select class="field" id="rolloverMode">
+              <option value="prompt" data-i18n="rollover.prompt">Prompt me at rollover</option>
+              <option value="automated" data-i18n="rollover.automated">Fully automated</option>
+            </select>
+            <label class="label" for="rolloverTargetGoal" style="margin-top:.85rem;" data-i18n="rollover.defaultGoal">Default savings goal</label>
+            <select class="field" id="rolloverTargetGoal"></select>
+            <p class="helper" style="margin-bottom:0;" data-i18n="rollover.modeHint">Uses the current Weekly or Monthly mode above.</p>
+          </div>
         <p class="helper" data-i18n="inc.helper">Saved automatically in your browser — your data is still here after a refresh.</p>
       </section>
       <!-- Budget Settings: data & preferences -->
       <section class="card view-card" data-view="settings" aria-labelledby="settingsTitle">
         <h2 class="card-title" id="settingsTitle" data-i18n="set.title">Data &amp; Preferences</h2>
         <p class="card-sub" data-i18n="set.sub">Everything is saved automatically in this browser.</p>
-        <div style="margin-top:.6rem;">
-          <div class="setting-row">
+        <div style="margin-top:.6rem;"><h3 class="settings-group-title" data-i18n="settings.operations">Usage preferences</h3><div class="setting-row category-order-setting">
+            <span class="s-label" data-i18n="order.settingsTitle">Category &amp; payment order</span>
+            <span class="s-hint" data-i18n="order.hint">Choose the order shown when selecting a category. Charts stay unchanged.</span>
+            <details><summary><span class="disclosure-label" data-i18n="order.expense">Expense categories</span></summary><ol id="expenseCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary><span class="disclosure-label" data-i18n="order.income">Income categories</span></summary><ol id="incomeCategoryOrderList" class="category-order-list"></ol></details>
+            <details><summary><span class="disclosure-label" data-i18n="order.payment">Payment methods</span></summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
+            <span class="category-order-status" id="categoryOrderStatus" role="status" aria-live="polite"></span>
+          </div><div class="setting-row">
+            <span><span class="s-label" data-i18n="receipt.serverTitle">AI receipt scanning</span><span class="s-hint" data-i18n="receipt.serverHint">Securely provided after sign-in, with a daily usage limit.</span></span>
+          </div><h3 class="settings-group-title" data-i18n="settings.visual">Appearance</h3><div class="setting-row">
             <span><span class="s-label" data-i18n="set.appearance">Appearance</span><span class="s-hint" id="settingsThemeLabel">Light mode is on</span></span>
             <button type="button" class="chip" id="settingsThemeBtn" data-i18n="set.themeBtn">Toggle theme</button>
-          </div>
-          <div class="setting-row glass-setting-row">
+          </div><div class="setting-row glass-setting-row">
   <details class="glass-settings" id="glassSettings">
     <summary><span class="disclosure-label" data-i18n="glass.settings">Background &amp; glass</span></summary>
     <div class="glass-settings-body">
@@ -1811,12 +1845,9 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       <p class="glass-sync-status" id="glassSyncStatus" role="status" aria-live="polite"></p>
     </div>
   </details>
-          </div>
-<div class="setting-row button-color-settings" id="buttonColorSettings">
-<span class="s-label" data-bc="title">Button colour</span><span class="s-hint" data-bc="hint">Personalise buttons only. Light/dark mode stays independent.</span>
-<div class="button-color-controls"><div class="button-color-swatches" role="group" aria-label="Button colour presets">
-<button type="button" class="button-color-swatch" data-button-preset="#059669" aria-label="Green" title="Green" aria-pressed="false"><span style="--swatch:#059669" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#2563eb" aria-label="Blue" title="Blue" aria-pressed="false"><span style="--swatch:#2563eb" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#7c3aed" aria-label="Purple" title="Purple" aria-pressed="false"><span style="--swatch:#7c3aed" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#ea580c" aria-label="Orange" title="Orange" aria-pressed="false"><span style="--swatch:#ea580c" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#db2777" aria-label="Rose" title="Rose" aria-pressed="false"><span style="--swatch:#db2777" aria-hidden="true"></span></button></div></div><div class="button-color-custom"><label for="buttonColorPicker" data-bc="custom">Custom</label><input type="color" id="buttonColorPicker" value="#059669" aria-label="Custom button colour"><label for="buttonColorHex">HEX</label><input class="field" type="text" id="buttonColorHex" value="#059669" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="buttonColorMessage"><button type="button" class="button-color-reset" id="buttonColorReset" data-bc="reset">Restore original</button></div><p class="button-color-message" id="buttonColorMessage" role="status" aria-live="polite"></p><span class="s-hint" data-bc="local">Saved on this device only. Button text automatically uses black or white.</span></div>
-          <div class="setting-row chart-theme-setting-row">
+          </div><div class="setting-row button-color-settings" id="buttonColorSettings">
+<details id="buttonColorDisclosure" class="button-color-disclosure"><summary><span class="disclosure-label" data-bc="title">Button colour</span><span id="buttonColorCurrentDot" aria-hidden="true"></span><span id="buttonColorCurrentValue">Original</span></summary><div class="button-color-disclosure-body"><div class="button-color-controls"><div class="button-color-swatches" role="group" aria-label="Button colour presets">
+<button type="button" class="button-color-swatch" data-button-preset="#059669" aria-label="Green" title="Green" aria-pressed="false"><span style="--swatch:#059669" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#2563eb" aria-label="Blue" title="Blue" aria-pressed="false"><span style="--swatch:#2563eb" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#7c3aed" aria-label="Purple" title="Purple" aria-pressed="false"><span style="--swatch:#7c3aed" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#ea580c" aria-label="Orange" title="Orange" aria-pressed="false"><span style="--swatch:#ea580c" aria-hidden="true"></span></button><button type="button" class="button-color-swatch" data-button-preset="#db2777" aria-label="Rose" title="Rose" aria-pressed="false"><span style="--swatch:#db2777" aria-hidden="true"></span></button></div></div><div class="button-color-custom"><label for="buttonColorPicker" data-bc="custom">Custom</label><input type="color" id="buttonColorPicker" value="#059669" aria-label="Custom button colour"><label for="buttonColorHex">HEX</label><input class="field" type="text" id="buttonColorHex" value="#059669" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="buttonColorMessage"><button type="button" class="button-color-reset" id="buttonColorReset" data-bc="reset">Restore original</button></div><p class="button-color-message" id="buttonColorMessage" role="status" aria-live="polite"></p><span class="s-hint" data-bc="local">Saved on this device only. Button text stays white; darker colours are easier to read.</span></div></details></div><div class="setting-row chart-theme-setting-row">
             <div class="chart-theme-heading">
               <span class="s-label" data-i18n="set.chartTheme">Chart Color Theme</span>
               <span class="s-hint" data-i18n="set.chartThemeHint">Choose a palette for charts and category colors.</span>
@@ -1839,51 +1870,19 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
                 <span class="chart-theme-swatches" aria-hidden="true"><i style="background:#0D9488"></i><i style="background:#F43F5E"></i><i style="background:#0284C7"></i><i style="background:#FB923C"></i><i style="background:#6366F1"></i><i style="background:#14B8A6"></i><i style="background:#E11D48"></i><i style="background:#38BDF8"></i></span>
               </button>
             </div>
-          </div>
-          <div class="setting-row category-order-setting">
-            <span class="s-label" data-i18n="order.settingsTitle">Category &amp; payment order</span>
-            <span class="s-hint" data-i18n="order.hint">Choose the order shown when selecting a category. Charts stay unchanged.</span>
-            <details><summary><span class="disclosure-label" data-i18n="order.expense">Expense categories</span></summary><ol id="expenseCategoryOrderList" class="category-order-list"></ol></details>
-            <details><summary><span class="disclosure-label" data-i18n="order.income">Income categories</span></summary><ol id="incomeCategoryOrderList" class="category-order-list"></ol></details>
-            <details><summary><span class="disclosure-label" data-i18n="order.payment">Payment methods</span></summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
-            <span class="category-order-status" id="categoryOrderStatus" role="status" aria-live="polite"></span>
-          </div>
-          <div class="setting-row">
+          </div><h3 class="settings-group-title" data-i18n="settings.reports">Exports & reports</h3><div class="setting-row">
             <span><span class="s-label" data-i18n="set.export">Exports &amp; reports</span><span class="s-hint" data-i18n="set.exportHint">Download a CSV file or a formatted PDF summary</span></span>
             <div class="export-actions">
               <button type="button" class="chip" id="settingsExportBtn" data-i18n="set.exportBtn">Download CSV</button>
               <button type="button" class="chip" id="settingsPdfBtn" data-i18n="report.downloadBtn">Download PDF Report</button>
             </div>
-          </div>
-          <div class="setting-row">
-            <span><span class="s-label" data-i18n="receipt.serverTitle">AI receipt scanning</span><span class="s-hint" data-i18n="receipt.serverHint">Securely provided after sign-in, with a daily usage limit.</span></span>
-          </div>
-          <div class="setting-row">
+          </div><h3 class="settings-group-title" data-i18n="settings.data">Data operations</h3><p class="helper" data-i18n="settings.backup">Export a backup before replacing or clearing records.</p><div class="setting-row">
             <span><span class="s-label" data-i18n="set.sample">Sample data</span><span class="s-hint" data-i18n="set.sampleHint">Replace the log with demo transactions</span></span>
             <button type="button" class="chip" id="settingsSampleBtn" data-i18n="set.sampleBtn">Load sample</button>
-          </div>
-          <div class="setting-row">
+          </div><div class="setting-row">
             <span><span class="s-label" data-i18n="set.clear">Clear expenses</span><span class="s-hint" data-i18n="set.clearHint">Remove every expense (income is kept)</span></span>
             <button type="button" class="btn-ghost" id="settingsClearBtn" data-i18n="common.clearAll">Clear all</button>
-          </div>
-          <div class="setting-row">
-            <span><span class="s-label" data-i18n="rollover.title">Auto-sweep remaining funds to savings</span><span class="s-hint" data-i18n="rollover.hint">At the start of the selected weekly or monthly period</span></span>
-            <label class="rollover-switch" aria-label="Enable automatic savings rollover" data-i18n-aria="rollover.title">
-              <input type="checkbox" id="rolloverEnabled" />
-              <span class="rollover-switch-track" aria-hidden="true"></span>
-            </label>
-          </div>
-          <div class="rollover-mode-wrap" id="rolloverModeWrap">
-            <label class="label" for="rolloverMode" data-i18n="rollover.preference">Rollover preference</label>
-            <select class="field" id="rolloverMode">
-              <option value="prompt" data-i18n="rollover.prompt">Prompt me at rollover</option>
-              <option value="automated" data-i18n="rollover.automated">Fully automated</option>
-            </select>
-            <label class="label" for="rolloverTargetGoal" style="margin-top:.85rem;" data-i18n="rollover.defaultGoal">Default savings goal</label>
-            <select class="field" id="rolloverTargetGoal"></select>
-            <p class="helper" style="margin-bottom:0;" data-i18n="rollover.modeHint">Uses the current Weekly or Monthly mode above.</p>
-          </div>
-        </div>
+          </div><div class="setting-row settings-reset-row"><span><span class="s-label" data-i18n="settings.resetTitle">Clear general income &amp; expenses</span><span class="s-hint" data-i18n="settings.resetHint">All dates. Linked savings transactions, savings and budget settings are kept.</span></span><button type="button" class="btn-ghost" id="resetBtn" style="width:100%;" data-i18n="inc.reset">Reset week (clear income &amp; expenses)</button></div></div>
         <hr class="divider" />
         <p class="helper hidden" style="margin:0;" data-i18n="set.note" data-i18n-full="1">Stored under the same localStorage key as before (<span style="font-weight:700;">weeklyBudget.v1</span>), so existing budgets carry over unchanged. Use “Reset week” in the income card to clear income and expenses together.</p>
       </section>
@@ -5433,6 +5432,16 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     el.textContent = txt;
   }
 
+
+  // Settings organization and accurate operation descriptions.
+  Object.assign(TRANSLATIONS["en"], {"settings.operations": "Usage preferences", "settings.visual": "Appearance", "settings.reports": "Exports & reports", "settings.data": "Data operations", "settings.savings": "Savings rollover", "settings.backup": "Export a backup before replacing or clearing records.", "settings.resetTitle": "Clear general income & expenses", "settings.resetHint": "All dates, not just this week. Keeps linked savings transactions, savings, budget settings and categories.", "inc.reset": "Clear general income & expenses", "inc.resetToast": "General income and expenses cleared; savings and budget settings kept.", "dashboard.resetConfirm": "Clear general income and expenses across ALL dates, not just this week? Linked savings withdrawals/transfers, savings data, budget settings and categories are kept. This cannot be undone. Export a backup first.", "set.sampleHint": "Replaces general expenses across all dates. Export a backup first.", "settings.sampleConfirm": "Load sample data? Export a backup first.\n\nREPLACED: All general expense records, across all dates, with demo expenses.\n\nKEPT: Savings-linked transfers, income (including savings withdrawals), savings goals/balances/history, categories and payment methods.\n\nBUDGET: If total general income (excluding savings withdrawals) is zero or below, the weekly budget is set to 1,250, marked configured, and its starting date is set to this week. Otherwise budgets stay unchanged.\n\nExisting general expenses cannot be restored by this action. Continue?", "set.clearHint": "Clears general expenses across all dates; keeps income and savings-linked transfers."});
+  Object.assign(TRANSLATIONS["zh-Hant"], {"settings.operations": "操作偏好", "settings.visual": "外觀", "settings.reports": "匯出與報表", "settings.data": "資料操作", "settings.savings": "儲蓄自動轉存", "settings.backup": "取代或清除紀錄前，請先匯出備份。", "settings.resetTitle": "清除一般收入與支出", "settings.resetHint": "涵蓋所有日期，唔止本週；保留儲蓄連動交易、儲蓄資料、預算設定及分類。", "inc.reset": "清除一般收入與支出", "inc.resetToast": "已清除一般收入與支出；儲蓄及預算設定已保留。", "dashboard.resetConfirm": "清除所有日期嘅一般收入與支出（唔止本週）？儲蓄提款／轉存連動交易、儲蓄資料、預算設定及分類會保留。此操作無法復原，請先匯出備份。", "set.sampleHint": "取代所有日期嘅一般支出；請先匯出備份。", "settings.sampleConfirm": "載入示範資料？請先匯出備份。\n\n會取代：所有日期嘅一般支出，改為示範支出。\n\n會保留：儲蓄轉存連動交易、收入（包括儲蓄提款）、儲蓄目標／餘額／紀錄、分類及付款方式。\n\n預算影響：若一般收入總額（不包括儲蓄提款）為零或以下，本週預算會設為 1,250、標記為已設定，開始日期改為本週；否則預算保持不變。\n\n原有一般支出無法透過此操作還原。是否繼續？", "set.clearHint": "清除所有日期嘅一般支出；保留收入及儲蓄轉存連動交易。"});
+  Object.assign(TRANSLATIONS["zh-Hans"], {"settings.operations": "操作偏好", "settings.visual": "外观", "settings.reports": "导出与报表", "settings.data": "数据操作", "settings.savings": "储蓄自动转存", "settings.backup": "替换或清除记录前，请先导出备份。", "settings.resetTitle": "清除一般收入与支出", "settings.resetHint": "涵盖所有日期，不仅本周；保留储蓄关联交易、储蓄数据、预算设置及分类。", "inc.reset": "清除一般收入与支出", "inc.resetToast": "已清除一般收入与支出；储蓄及预算设置已保留。", "dashboard.resetConfirm": "清除所有日期的一般收入与支出（不仅本周）？储蓄提款／转存关联交易、储蓄数据、预算设置及分类会保留。此操作无法撤销，请先导出备份。", "set.sampleHint": "替换所有日期的一般支出；请先导出备份。", "settings.sampleConfirm": "加载示例数据？请先导出备份。\n\n会替换：所有日期的一般支出，改为示例支出。\n\n会保留：储蓄转存关联交易、收入（包括储蓄提款）、储蓄目标／余额／记录、分类及付款方式。\n\n预算影响：若一般收入总额（不包括储蓄提款）为零或以下，本周预算会设为 1,250、标记为已设置，开始日期改为本周；否则预算保持不变。\n\n原有一般支出无法通过此操作还原。是否继续？", "set.clearHint": "清除所有日期的一般支出；保留收入及储蓄转存关联交易。"});
+
+
+  Object.assign(TRANSLATIONS.en, {'budget.currentMonth':'This month','budget.backMonths':'← Back to months'});
+  Object.assign(TRANSLATIONS['zh-Hant'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
+  Object.assign(TRANSLATIONS['zh-Hans'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
   function applyLanguage(lang) {
     if (!TRANSLATIONS[lang]) lang = 'en';
     currentLang = lang;
@@ -5548,6 +5557,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       if (monthlyMode) els.incomeDateInput.value = state.budgets.monthlyDate || toLocalISO(new Date()).slice(0, 7);
       else els.incomeDateInput.value = state.budgets.weeklyDate || mondayISO();
     }
+    syncBudgetMonthTrigger();
     var presets = monthlyMode ? [3000, 5000, 10000, 20000] : [500, 1000, 1250, 2500];
     var presetWrap = $('budgetPresets');
     if (presetWrap) Array.prototype.forEach.call(presetWrap.querySelectorAll('[data-budget-preset]'), function (button, index) {
@@ -7683,6 +7693,18 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   /* ============================================================
      7. EVENTS — Income
   ============================================================ */
+  function syncBudgetMonthTrigger() {
+    var input = document.getElementById('incomeDateInput'), trigger = document.getElementById('budgetMonthOpen');
+    if (!input || !trigger) return;
+    var monthly = input.type === 'month';
+    input.classList.add('hidden'); trigger.classList.remove('hidden');
+    document.getElementById('incomeDateLabel').htmlFor = 'budgetMonthOpen';
+    var value = monthly
+      ? (/^\d{4}-\d{2}$/.test(input.value) ? input.value : toLocalISO(new Date()).slice(0,7))
+      : (isValidISODate(input.value) ? input.value : mondayISO());
+    var date = monthly ? new Date(Number(value.slice(0,4)), Number(value.slice(5,7))-1, 1) : parseISO(value);
+    document.getElementById('budgetMonthValue').textContent = date.toLocaleDateString(LOCALE(), monthly ? {year:'numeric', month:'long'} : {year:'numeric', month:'long', day:'numeric'});
+  }
   function syncIncomeInputs() {
     var key = periodMode === 'monthly' ? 'monthly' : 'weekly';
     if (els.incomeInput) {
@@ -7695,6 +7717,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
         ? (state.budgets.monthlyDate || toLocalISO(new Date()).slice(0, 7))
         : (state.budgets.weeklyDate || mondayISO());
     }
+    syncBudgetMonthTrigger();
   }
   function setBudget(value, dateValue, announce) {
     var key = periodMode === 'monthly' ? 'monthly' : 'weekly';
@@ -8117,7 +8140,12 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     });
   });
 
-  els.sampleBtn.addEventListener('click', function () {
+  var sampleLoadPending = false;
+  els.sampleBtn.addEventListener('click', async function () {
+    if (sampleLoadPending) return;
+    sampleLoadPending = true;
+    try {
+      if (!await confirmDestructive(t('settings.sampleConfirm'))) return;
     var linkedSavingsExpenses = state.expenses.filter(function (entry) { return entry.kind === 'savings-transfer'; });
     state.expenses = linkedSavingsExpenses.concat(sampleExpenses());
     state.demoSeed = false;
@@ -8125,6 +8153,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     syncIncomeInputs();
     save(); render();
     showToast(t('log.sampleToast'));
+    } finally { sampleLoadPending = false; }
   });
 
 
@@ -8454,6 +8483,8 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   var pickerOpen = document.getElementById('dayPickerOpen');
   var pickerGrid = document.getElementById('datePickerGrid');
   var pickerCursor = null, pickerFocusISO = '';
+  var pickerPurpose = 'calendar';
+  var budgetMonthOpen = document.getElementById('budgetMonthOpen');
   var pickerView = 'days', pickerYear = 0, pickerYearStart = 0, pickerFocusOption = 0;
   function renderDatePicker(focusDay) {
     pickerView = 'days';
@@ -8478,7 +8509,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       html += '<div class="custom-picker-row" role="row">';
       for (var col = 0; col < 7; col++) {
         var cellDate = new Date(start.getFullYear(), start.getMonth(), start.getDate() + row * 7 + col);
-        var iso = toLocalISO(cellDate), selected = iso === dayTxDateISO;
+        var iso = toLocalISO(cellDate), selected = iso === (pickerPurpose === 'budget-week' ? els.incomeDateInput.value : dayTxDateISO);
         var className = 'custom-picker-day' + (cellDate.getMonth() !== currentMonth ? ' is-outside' : '') + (iso === today ? ' is-today' : '') + (selected ? ' is-selected' : '');
         var label = cellDate.toLocaleDateString(LOCALE(), {weekday:'long',year:'numeric',month:'long',day:'numeric'});
         html += '<button type="button" role="gridcell" class="' + className + '" data-picker-date="' + iso + '" aria-label="' + escapeHtml(label) + '" aria-selected="' + String(selected) + '"' + (iso === today ? ' aria-current="date"' : '') + ' tabindex="' + (iso === pickerFocusISO ? '0' : '-1') + '">' + cellDate.getDate() + '</button>';
@@ -8488,7 +8519,35 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     pickerGrid.innerHTML = html;
     if (focusDay) { var focus = pickerGrid.querySelector('[data-picker-date="' + pickerFocusISO + '"]'); if (focus) focus.focus(); }
   }
+  function configurePickerPurpose() {
+    document.querySelector('#datePickerOverlay .custom-picker-kicker').textContent = t(pickerPurpose === 'budget-month' ? 'budget.dateMonthly' : pickerPurpose === 'budget-week' ? 'budget.dateWeekly' : 'picker.kicker');
+    document.getElementById('datePickerToday').textContent = pickerPurpose === 'budget-month' ? t('budget.currentMonth') : t('date.today');
+  }
+  function showBudgetMonthPicker() {
+    if (els.incomeDateInput.type !== 'month') {
+      pickerPurpose = 'budget-week'; configurePickerPurpose();
+      var selected = isValidISODate(els.incomeDateInput.value) ? els.incomeDateInput.value : mondayISO();
+      var date = parseISO(selected);
+      pickerCursor = new Date(date.getFullYear(), date.getMonth(), 1); pickerFocusISO = selected;
+      pickerOverlay.classList.remove('hidden'); budgetMonthOpen.setAttribute('aria-expanded','true');
+      renderDatePicker(true); return;
+    }
+    pickerPurpose = 'budget-month'; configurePickerPurpose();
+    var value = /^\d{4}-\d{2}$/.test(els.incomeDateInput.value) ? els.incomeDateInput.value : toLocalISO(new Date()).slice(0,7);
+    pickerCursor = new Date(Number(value.slice(0,4)), Number(value.slice(5,7))-1, 1);
+    pickerYear = pickerCursor.getFullYear(); pickerFocusOption = pickerCursor.getMonth(); pickerView = 'months';
+    pickerOverlay.classList.remove('hidden'); budgetMonthOpen.setAttribute('aria-expanded','true'); renderPickerOptions(true);
+  }
+  function chooseBudgetMonth(year, month) {
+    if (year < 100 || year > 9999 || month < 0 || month > 11) return;
+    els.incomeDateInput.value = String(year).padStart(4,'0') + '-' + String(month+1).padStart(2,'0');
+    els.incomeDateInput.dispatchEvent(new Event('input', {bubbles:true}));
+    els.incomeDateInput.dispatchEvent(new Event('change', {bubbles:true}));
+    syncBudgetMonthTrigger(); closeDatePicker();
+  }
+  budgetMonthOpen.addEventListener('click', showBudgetMonthPicker);
   function showDatePicker() {
+    pickerPurpose = 'calendar'; configurePickerPurpose();
     var selected = isValidISODate(dayTxDateISO) ? dayTxDateISO : toLocalISO(new Date());
     var d = parseISO(selected);
     pickerCursor = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -8499,14 +8558,16 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   }
   function closeDatePicker() {
     pickerOverlay.classList.add('hidden');
-    pickerOpen.setAttribute('aria-expanded','false');
-    pickerOpen.focus();
+    var opener = pickerPurpose !== 'calendar' ? budgetMonthOpen : pickerOpen;
+    opener.setAttribute('aria-expanded','false');
+    opener.focus();
   }
   function choosePickerDate(iso) {
     if (!isValidISODate(iso)) return;
-    var dateInput = document.getElementById('dayTxDateInput');
+    var dateInput = pickerPurpose === 'budget-week' ? els.incomeDateInput : document.getElementById('dayTxDateInput');
     dateInput.value = iso;
     dateInput.dispatchEvent(new Event('change', {bubbles:true}));
+    if (pickerPurpose === 'budget-week') syncBudgetMonthTrigger();
     closeDatePicker();
   }
   function shiftPickerMonth(delta, focusDay) {
@@ -8522,9 +8583,11 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     var monthButton = document.getElementById('datePickerMonth');
     document.getElementById('datePickerTitle').textContent = t(years ? 'picker.chooseYear' : 'picker.chooseMonth');
     monthButton.textContent = years ? (pickerYearStart + ' – ' + (pickerYearStart + 11)) : String(pickerYear);
-    monthButton.disabled = true;
-    monthButton.setAttribute('aria-expanded', 'true');
-    document.getElementById('datePickerBack').classList.remove('hidden');
+    monthButton.disabled = !(pickerPurpose === 'budget-month' && !years);
+    monthButton.setAttribute('aria-label', t('picker.chooseYear'));
+    monthButton.setAttribute('aria-expanded', String(years));
+    document.getElementById('datePickerBack').classList.toggle('hidden', pickerPurpose === 'budget-month' && !years);
+    document.getElementById('datePickerBack').textContent = t(pickerPurpose === 'budget-month' ? 'budget.backMonths' : 'picker.back');
     var prev = document.getElementById('datePickerPrev'), next = document.getElementById('datePickerNext');
     prev.setAttribute('aria-label', t(years ? 'picker.previousYears' : 'picker.previousYear'));
     next.setAttribute('aria-label', t(years ? 'picker.nextYears' : 'picker.nextYear'));
@@ -8568,6 +8631,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
     renderPickerOptions(true);
   }
   function choosePickerMonth(month) {
+    if (pickerPurpose === 'budget-month') { chooseBudgetMonth(pickerYear, month); return; }
     var old = parseISO(pickerFocusISO);
     var last = new Date(pickerYear, month + 1, 0).getDate();
     pickerCursor = new Date(pickerYear, month, 1);
@@ -8576,10 +8640,10 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   }
   pickerOpen.addEventListener('click', showDatePicker);
   document.getElementById('datePickerMonth').addEventListener('click', beginPickerYearSelection);
-  document.getElementById('datePickerBack').addEventListener('click', function () { renderDatePicker(true); });
+  document.getElementById('datePickerBack').addEventListener('click', function () { if (pickerPurpose === 'budget-month') { pickerView = 'months'; pickerFocusOption = pickerCursor.getMonth(); renderPickerOptions(true); } else renderDatePicker(true); });
   document.getElementById('datePickerPrev').addEventListener('click', function() { changePickerStep(-1); });
   document.getElementById('datePickerNext').addEventListener('click', function() { changePickerStep(1); });
-  document.getElementById('datePickerToday').addEventListener('click', function() { choosePickerDate(toLocalISO(new Date())); });
+  document.getElementById('datePickerToday').addEventListener('click', function() { var now = new Date(); if (pickerPurpose === 'budget-month') chooseBudgetMonth(now.getFullYear(), now.getMonth()); else choosePickerDate(toLocalISO(now)); });
   document.getElementById('datePickerClose').addEventListener('click', closeDatePicker);
   document.getElementById('datePickerCancel').addEventListener('click', closeDatePicker);
   pickerOverlay.addEventListener('click', function(event) { if (event.target === pickerOverlay) closeDatePicker(); });
@@ -8594,7 +8658,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
   pickerOverlay.addEventListener('keydown', function(event) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeDatePicker(); return; }
     if (event.key === 'Tab') {
-      var focusable = Array.prototype.slice.call(pickerOverlay.querySelectorAll('button:not([tabindex="-1"]):not([disabled])'));
+      var focusable = Array.prototype.slice.call(pickerOverlay.querySelectorAll('button:not([tabindex="-1"]):not([disabled])')).filter(function(button) { return button.getClientRects().length > 0; });
       if (!focusable.length) return;
       if (event.shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable[focusable.length-1].focus(); }
       else if (!event.shiftKey && document.activeElement === focusable[focusable.length-1]) { event.preventDefault(); focusable[0].focus(); }
@@ -9511,7 +9575,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
 <script>
 (function () {
   'use strict';
-  var targets = Array.prototype.slice.call(document.querySelectorAll('#glassSettings, .category-order-setting > details'));
+  var targets = Array.prototype.slice.call(document.querySelectorAll('#glassSettings, #buttonColorDisclosure, .category-order-setting > details'));
   var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var states = [];
   function reduce() { return !!(motion && motion.matches); }
@@ -9550,7 +9614,7 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
       wrapper.inert = !opening;
       if (opening) details.open = true;
       var endHeight = opening ? inner.getBoundingClientRect().height : 0;
-      var duration = opening ? (details.id === 'glassSettings' ? 280 : 220) : 180;
+      var duration = opening ? 220 : 180;
       var options = {duration:duration, easing:'cubic-bezier(.2,.7,.2,1)', fill:'both'};
       state.heightAnimation = wrapper.animate([{height:startHeight+'px'},{height:endHeight+'px'}], options);
       state.fadeAnimation = inner.animate([{opacity:startOpacity,transform:'translateY('+(opening?-5:0)+'px)'},{opacity:opening?1:0,transform:'translateY('+(opening?0:-5)+'px)'}], options);
@@ -9572,12 +9636,12 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
 (function(){
 'use strict';
 var key='weeklybudget.buttonColor.v1',doc=document.documentElement,root=document.getElementById('buttonColorSettings'),picker=document.getElementById('buttonColorPicker'),hex=document.getElementById('buttonColorHex'),message=document.getElementById('buttonColorMessage'),current=null,saveFailed=false,invalid=false;
-var words={en:{title:'Button colour',hint:'Personalise buttons only. Light/dark mode stays independent.',custom:'Custom',reset:'Restore original',local:'Saved on this device only. Button text automatically uses black or white.',invalid:'Enter a valid HEX colour, e.g. #7C3AED.',failed:'Colour applied, but this browser could not save it.',original:'Original button colours restored.'},zh:{title:'按鈕顏色',hint:'只調整按鈕配色；深淺模式保持獨立。',custom:'自選顏色',reset:'還原原有配色',local:'只儲存於此裝置；按鈕文字會自動使用黑色或白色。',invalid:'請輸入有效 HEX 色碼，例如 #7C3AED。',failed:'已套用顏色，但瀏覽器無法儲存選擇。',original:'已還原原有按鈕配色。'}};
+var words={en:{title:'Button colour',hint:'Personalise buttons only. Light/dark mode stays independent.',custom:'Custom',reset:'Restore original',local:'Saved on this device only. Button text stays white; darker colours are easier to read.',invalid:'Enter a valid HEX colour, e.g. #7C3AED.',failed:'Colour applied, but this browser could not save it.',original:'Original button colours restored.'},zh:{title:'按鈕顏色',hint:'只調整按鈕配色；深淺模式保持獨立。',custom:'自選顏色',reset:'還原原有配色',local:'只儲存於此裝置；按鈕固定使用白字；較深底色會更易閱讀。',invalid:'請輸入有效 HEX 色碼，例如 #7C3AED。',failed:'已套用顏色，但瀏覽器無法儲存選擇。',original:'已還原原有按鈕配色。'}};
 function text(){return /^zh/.test(doc.lang)?words.zh:words.en}
-function language(){var w=text();root.querySelectorAll('[data-bc]').forEach(function(el){el.textContent=w[el.dataset.bc]});message.textContent=invalid?w.invalid:saveFailed?w.failed:'';var names=/^zh/.test(doc.lang)?['綠色','藍色','紫色','橙色','玫紅']:['Green','Blue','Purple','Orange','Rose'];root.querySelectorAll('[data-button-preset]').forEach(function(b,i){b.setAttribute('aria-label',names[i]);b.title=names[i]});picker.setAttribute('aria-label',w.custom)}
+function language(){var w=text();var value=document.getElementById('buttonColorCurrentValue');if(value)value.textContent=current?current.toUpperCase():(/^zh/.test(doc.lang)?'原有配色':'Original');root.querySelectorAll('[data-bc]').forEach(function(el){el.textContent=w[el.dataset.bc]});message.textContent=invalid?w.invalid:saveFailed?w.failed:'';var names=/^zh/.test(doc.lang)?['綠色','藍色','紫色','橙色','玫紅']:['Green','Blue','Purple','Orange','Rose'];root.querySelectorAll('[data-button-preset]').forEach(function(b,i){b.setAttribute('aria-label',names[i]);b.title=names[i]});picker.setAttribute('aria-label',w.custom)}
 function rgb(c){return [1,3,5].map(function(i){return parseInt(c.slice(i,i+2),16)})}
 function lum(a){return a.map(function(x){x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)}).reduce(function(v,x,i){return v+x*[.2126,.7152,.0722][i]},0)}
-function apply(c,persist){current=c;invalid=false;hex.removeAttribute('aria-invalid');if(c){var a=rgb(c),l=lum(a),ink=(l+.05)/.05>=1.05/(l+.05)?'#000000':'#ffffff';doc.style.setProperty('--button-accent',c);doc.style.setProperty('--button-ink',ink);/* Hover moves toward the contrasting extreme, preserving text contrast. */doc.style.setProperty('--button-hover','rgb('+a.map(function(x){return Math.round(ink==='#000000'?x+(255-x)*.10:x*.90)}).join(',')+')');doc.style.setProperty('--button-shadow','rgba('+a.join(',')+',.30)');doc.setAttribute('data-button-color',c)}else{doc.removeAttribute('data-button-color');['--button-accent','--button-ink','--button-hover','--button-shadow'].forEach(function(n){doc.style.removeProperty(n)})}picker.value=c||'#059669';hex.value=(c||'#059669').toUpperCase();root.querySelectorAll('[data-button-preset]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.buttonPreset===c))});if(persist){try{if(c)localStorage.setItem(key,c);else localStorage.removeItem(key);saveFailed=false}catch(e){saveFailed=true}}language()}
+function apply(c,persist){current=c;invalid=false;hex.removeAttribute('aria-invalid');if(c){var a=rgb(c),l=lum(a),ink='#ffffff';doc.style.setProperty('--button-accent',c);doc.style.setProperty('--button-ink',ink);/* White text remains fixed; hover gently darkens the chosen background. */doc.style.setProperty('--button-hover','rgb('+a.map(function(x){return Math.round(ink==='#000000'?x+(255-x)*.10:x*.90)}).join(',')+')');doc.style.setProperty('--button-shadow','rgba('+a.join(',')+',.30)');doc.setAttribute('data-button-color',c)}else{doc.removeAttribute('data-button-color');['--button-accent','--button-ink','--button-hover','--button-shadow'].forEach(function(n){doc.style.removeProperty(n)})}picker.value=c||'#059669';hex.value=(c||'#059669').toUpperCase();root.querySelectorAll('[data-button-preset]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.buttonPreset===c))});if(persist){try{if(c)localStorage.setItem(key,c);else localStorage.removeItem(key);saveFailed=false}catch(e){saveFailed=true}}language()}
 root.addEventListener('click',function(e){var b=e.target.closest('[data-button-preset]');if(b)apply(b.dataset.buttonPreset,true)});
 picker.addEventListener('input',function(){apply(picker.value,true)});
 function commit(){var c=hex.value.trim();if(c[0]!=='#')c='#'+c;if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(function(x){return x+x}).join('');if(!/^#[0-9a-f]{6}$/i.test(c)){invalid=true;hex.setAttribute('aria-invalid','true');language();return}apply(c.toLowerCase(),true)}
@@ -9585,6 +9649,6 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63c1e838c19e8d4',t:'MTc5NjIzMzI1Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63c1e838c19e8d4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63c4a1d08ddd11a',t:'MTc5NjIzNTAzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63c4a1d08ddd11a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
