@@ -257,7 +257,12 @@
   table.log td{ padding:.7rem .5rem; border-bottom:1px solid var(--border); vertical-align:middle; }
   table.log tbody tr:last-child td{ border-bottom:none; }
   table.log tbody tr{ animation:fadeSlide .25s ease; }
-  table.log tbody tr:hover{ background:var(--row-hover); }
+  /* Whole-row hover is desktop-only; touch must not latch an opaque highlight. */
+  table.log tbody tr:hover{ background:transparent; }
+  @media (hover:hover) and (pointer:fine){
+    table.log tbody tr:hover{ background:rgba(100,116,139,.045); }
+    html.dark table.log tbody tr:hover{ background:rgba(148,163,184,.06); }
+  }
   .amt{ text-align:right; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
   th.amt{ text-align:right; }
   table.log th:last-child{ position:relative; }
@@ -1671,6 +1676,22 @@ html.dark #rSummary .r-count[data-urgency="urgent"] .remaining-amount{color:#fca
 @media(prefers-reduced-motion:reduce){.reminder-type-choice,.reminder-repeat-choice,.reminder-type-choice>span:not(.reminder-choice-dot){transition:none!important}.reminder-type-choice:active>span:not(.reminder-choice-dot){transform:none!important}.reminder-type-choice.is-choice-feedback .reminder-choice-dot,.reminder-repeat-choice.is-choice-feedback{animation:none!important}}
 
 #rForm .search-amount-label{min-height:0;margin-top:0;margin-bottom:5px}
+
+/* Portrait reading scale: bounded fluid base, proportional hierarchy; no page zoom. */
+@media(max-width:767px) and (orientation:portrait){
+  #appMain{--portrait-copy:clamp(1.125rem,calc(1rem + .65vw),1.25rem);--portrait-meta:calc(var(--portrait-copy) * .8125);--portrait-tag:calc(var(--portrait-copy) * .75)}
+  #expenseTbody>tr>td:nth-child(2),#expenseTbody>tr>td.amt,
+  .tx-name,.tx-amt,.category-expense-description,.category-expense-amount{font-size:var(--portrait-copy);line-height:1.45}
+  #expenseTbody>tr>td:first-child{font-size:var(--portrait-meta)!important;line-height:1.5}
+  #expenseTbody .badge,#expenseTbody .payment-method-badge,
+  .tx-main .payment-method-badge,.category-expense-meta .payment-method-badge{font-size:var(--portrait-tag);line-height:1.4}
+  .tx-cat,.category-expense-meta,.s-date{font-size:var(--portrait-meta);line-height:1.5}
+  .tx-name{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+  #searchPanel .label,#searchPanel .helper,#searchPanel .search-filter-grid label,
+  #sTotal,#sScope{font-size:var(--portrait-meta);line-height:1.55}
+  #searchPanel #sQuery,#searchPanel #sMin,#searchPanel #sMax{font-size:max(16px,var(--portrait-copy))}
+  #periodLogTotalLabel,#logTotal{font-size:calc(var(--portrait-copy) * 1.0625);line-height:1.45}
+}
 </style>
 </head>
 
@@ -9946,6 +9967,6 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63df486ff0509c4',t:'MTc5NjI1MjUwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63df486ff0509c4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63e037b684a09c4',t:'MTc5NjI1MzExNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63e037b684a09c4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
