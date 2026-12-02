@@ -1359,6 +1359,172 @@
   #appMain[data-active-view="charts"].annual-chart-mode #annualOverviewEntry,
   #appMain[data-active-view="charts"].annual-chart-mode #chartInsightsCard { display:none; }
 
+  /* ===== Batch 1: Squash & stretch + Snappy + Follow-through + Exaggerated feedback ===== */
+  /* Press feedback: fast down (80ms), springy release (180ms with slight overshoot).
+     Transform only — hit box, padding and layout never change. Bottom nav (.nav-btn)
+     is intentionally excluded: it already has press feedback and must stay unchanged. */
+  .btn-primary, .btn-secondary, .btn-ghost, .chip, .tx-type-btn,
+  .category-choice, .category-sort-button, .icon-btn, .period-btn,
+  .theme-switch, .custom-picker-day, .custom-picker-cancel, .custom-picker-today,
+  .savings-order-btn, .savings-jar-replay, .savings-goal-choice, .savings-delete-goal,
+  .chart-legend-button,
+  .chart-period-arrow, .cal-cell, .expense-calc-key, .expense-calc-op,
+  #annualOverviewEntry button {
+    transition: transform 180ms cubic-bezier(.34,1.56,.64,1), background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+    touch-action: manipulation;
+  }
+  .btn-primary:active, .btn-secondary:active, .btn-ghost:active, .chip:active,
+  .tx-type-btn:active, .category-choice:active, .category-sort-button:active,
+  .icon-btn:active, .period-btn:active, .theme-switch:active,
+  .custom-picker-day:active, .custom-picker-cancel:active, .custom-picker-today:active,
+  .savings-order-btn:active, .savings-jar-replay:active, .savings-goal-choice:active,
+  .savings-delete-goal:active, .chart-legend-button:active,
+  .chart-period-arrow:active {
+    transition: transform 80ms ease-out, background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+    transform: scale(.96);
+  }
+  .btn-primary:active { transform: scale(.95); }
+  .icon-btn:active { transform: scale(.92); }
+  .cal-cell:active { transform: scale(.97); }
+  .expense-calc-key:active, .expense-calc-op:active { transform: scale(.94); }
+  #annualOverviewEntry button:active { transform: scale(.99); }
+  .btn-primary:disabled, .btn-secondary:disabled, .chip:disabled,
+  .category-choice:disabled, .icon-btn:disabled { transform: none; }
+
+  /* Toast types + icon pop (follow-through). Text/i18n unchanged. */
+  .toast { display: flex; align-items: center; gap: .55rem; text-align: left; }
+  .toast-text { min-width: 0; }
+  .toast-icon { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .toast-icon svg { width: 22px; height: 22px; display: block; }
+  .toast.success { background: #065f46; border-color: #047857; }
+  .toast.danger { background: #991b1b; border-color: #b91c1c; }
+  .toast.info { background: #0f172a; border-color: #1e293b; }
+  .toast.show .toast-icon { animation: toastIconPop 340ms cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes toastIconPop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+  /* Over-budget shake: only when crossing into overspent (JS adds .is-shaking once). */
+  @keyframes statusPillShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+  #statusPill.is-shaking { animation: statusPillShake 360ms ease both; }
+
+  /* Savings jar landing squash (follow-through). Coins/positions untouched. */
+  @keyframes savingsJarSquash { 0% { transform: scale(1,1); } 35% { transform: scale(1.04,.94); } 70% { transform: scale(.99,1.01); } 100% { transform: scale(1,1); } }
+  .savings-jar.is-squashing { animation: savingsJarSquash 380ms cubic-bezier(.34,1.56,.64,1) both; transform-origin: 50% 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary, .btn-secondary, .btn-ghost, .chip, .tx-type-btn,
+    .category-choice, .category-sort-button, .icon-btn, .period-btn,
+    .theme-switch, .custom-picker-day, .custom-picker-cancel, .custom-picker-today,
+    .savings-order-btn, .savings-jar-replay, .savings-goal-choice, .savings-delete-goal,
+    .chart-legend-button,
+    .chart-period-arrow, .cal-cell, .expense-calc-key, .expense-calc-op,
+    #annualOverviewEntry button { transition: none !important; }
+    .btn-primary:active, .btn-secondary:active, .btn-ghost:active, .chip:active,
+    .tx-type-btn:active, .category-choice:active, .category-sort-button:active,
+    .icon-btn:active, .period-btn:active, .theme-switch:active,
+    .custom-picker-day:active, .custom-picker-cancel:active, .custom-picker-today:active,
+    .savings-order-btn:active, .savings-jar-replay:active, .savings-goal-choice:active,
+    .savings-delete-goal:active, .chart-legend-button:active,
+    .chart-period-arrow:active, .cal-cell:active, .expense-calc-key:active,
+    .expense-calc-op:active, #annualOverviewEntry button:active { transform: none !important; }
+    .toast.show .toast-icon, #statusPill.is-shaking, .savings-jar.is-squashing { animation: none !important; }
+  }
+
+  /* ===== Batch 2: Staging + Pose to pose + Arcs + Slow in/out ===== */
+  /* Modal staging: dim fades in, card enters along a short arc with anticipation
+     (winds up to 1.01 then settles). Exit is faster. Transform/opacity only. */
+  .modal-overlay:not(.hidden) { animation: modalOverlayFade 220ms ease-out both; }
+  .modal-overlay:not(.hidden) .modal-card { animation: modalCardEnter 300ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes modalOverlayFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalCardEnter {
+    0% { opacity: 0; transform: translateY(16px) scale(.96); }
+    60% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-overlay.is-closing { animation: modalOverlayFadeOut 160ms ease-in both; }
+  .modal-overlay.is-closing .modal-card { animation: modalCardExit 160ms ease-in both; }
+  @keyframes modalOverlayFadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes modalCardExit { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+  /* View entry: slow-out easing + cards rise together (pose to pose). */
+  #appMain { transition: opacity 300ms cubic-bezier(.22,1,.36,1), transform 300ms cubic-bezier(.22,1,.36,1); }
+  #appMain.is-view-entering .card { animation: viewCardEnter 420ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes viewCardEnter { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  /* Charts / annual directional slide (pose to pose with a short arc). */
+  .chart-slide-next { animation: chartSlideNext 280ms cubic-bezier(.22,1,.36,1) both; }
+  .chart-slide-prev { animation: chartSlidePrev 280ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes chartSlideNext { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes chartSlidePrev { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Chart detail slide-in. */
+  .category-detail:not(.hidden) { animation: detailEnter 280ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes detailEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Annual entry arrow: short arc slide on hover/focus. */
+  .annual-entry-arrow { transition: transform 180ms cubic-bezier(.22,1,.36,1); }
+  #annualOverviewEntry button:hover .annual-entry-arrow,
+  #annualOverviewEntry button:focus-visible .annual-entry-arrow { transform: translateX(3px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal-overlay:not(.hidden), .modal-overlay:not(.hidden) .modal-card,
+    .modal-overlay.is-closing, .modal-overlay.is-closing .modal-card,
+    #appMain.is-view-entering .card, .chart-slide-next, .chart-slide-prev,
+    .category-detail:not(.hidden) { animation: none !important; }
+    #appMain { transition: none !important; }
+    .annual-entry-arrow { transition: none !important; }
+    #annualOverviewEntry button:hover .annual-entry-arrow,
+    #annualOverviewEntry button:focus-visible .annual-entry-arrow { transform: none !important; }
+  }
+
+  /* ===== Batch 3: Solid drawing in 3D + Secondary action + Overall appeal ===== */
+  /* Motion tokens: one easing/duration language for new motion. Existing approved
+     durations (calculator 600ms, settings 220/280/180ms, etc.) are unchanged. */
+  :root {
+    --motion-ease-out: cubic-bezier(.22,1,.36,1);
+    --motion-ease-spring: cubic-bezier(.34,1.56,.64,1);
+    --motion-ease-in: cubic-bezier(.55,0,.55,.2);
+    --motion-dur-fast: 120ms;
+    --motion-dur-med: 240ms;
+    --motion-dur-slow: 300ms;
+  }
+
+  /* 3D depth: calculator keys have a physical bottom edge that compresses on press. */
+  .expense-calc-key, .expense-calc-op { box-shadow: 0 3px 0 var(--border); }
+  .expense-calc-done { box-shadow: 0 3px 0 #065f46; }
+  .expense-calc-key:active, .expense-calc-op:active { box-shadow: 0 1px 0 var(--border); transform: translateY(2px) scale(.94); }
+  .expense-calc-done:active { box-shadow: 0 1px 0 #065f46; }
+
+  /* 3D depth: primary buttons press down into their shadow. */
+  .btn-primary { box-shadow: 0 3px 8px rgba(5,150,105,.35); }
+  .btn-primary:active { transform: translateY(1px) scale(.95); box-shadow: 0 1px 3px rgba(5,150,105,.35); }
+
+  /* 3D depth: annual entry card lifts on desktop hover only (no mobile scroll cost). */
+  @media (hover: hover) and (pointer: fine) {
+    #annualOverviewEntry { transition: transform var(--motion-dur-med) var(--motion-ease-out), box-shadow var(--motion-dur-med) var(--motion-ease-out); }
+    #annualOverviewEntry:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(10,34,30,.16), inset 0 1px 0 rgba(255,255,255,.6); }
+    html.dark #annualOverviewEntry:hover { box-shadow: 0 12px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.09); }
+  }
+
+  /* Secondary action: gentle pulse when entering "careful" (80%+) state. */
+  @keyframes statusPillPulse { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  #statusPill.is-pulsing { animation: statusPillPulse 360ms var(--motion-ease-out) both; }
+
+  /* Secondary action: savings goal reached glow (once, after deposit). */
+  @keyframes goalReachedGlow {
+    0% { box-shadow: 0 8px 22px rgba(10,34,30,.12), 0 0 0 0 rgba(16,185,129,.45); transform: scale(1); }
+    45% { box-shadow: 0 8px 22px rgba(10,34,30,.12), 0 0 0 6px rgba(16,185,129,.28); transform: scale(1.01); }
+    100% { box-shadow: 0 8px 22px rgba(10,34,30,.12), 0 0 0 0 rgba(16,185,129,0); transform: scale(1); }
+  }
+  .savings-goal-card.is-goal-reached { animation: goalReachedGlow 900ms var(--motion-ease-out) both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .expense-calc-key, .expense-calc-op, .expense-calc-done { box-shadow: none; }
+    .expense-calc-key:active, .expense-calc-op:active { transform: none !important; box-shadow: none; }
+    .btn-primary:active { transform: none !important; }
+    #annualOverviewEntry:hover { transform: none !important; }
+    #statusPill.is-pulsing, .savings-goal-card.is-goal-reached { animation: none !important; }
+  }
+
 </style>
 </head>
 
@@ -1945,10 +2111,6 @@
         </section>
       </section>
 
-      <section class="card view-card" data-view="charts" id="annualOverviewEntry">
-        <button type="button" id="annualOverviewOpen"><span><span class="annual-entry-title" data-i18n="annual.title">Annual overview</span><span class="annual-entry-hint" data-i18n="annual.entryHint">View yearly spending, payment methods and income</span></span><svg class="annual-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      </section>
-
       <!-- Bonus: quick insights (balances the right column) -->
       <section class="card view-card" data-view="charts" id="chartInsightsCard" aria-labelledby="insightsTitle">
         <h2 class="card-title" id="insightsTitle" data-i18n="ins.title">Weekly Insights</h2>
@@ -1958,6 +2120,10 @@
           <div class="insight-row"><span class="k" data-i18n="ins.avg">Avg. expense</span><span class="v" id="insAvg">—</span></div>
           <div class="insight-row"><span class="k" data-i18n="ins.count">Transactions</span><span class="v" id="insCount">0</span></div>
         </div>
+      </section>
+
+      <section class="card view-card" data-view="charts" id="annualOverviewEntry">
+        <button type="button" id="annualOverviewOpen"><span><span class="annual-entry-title" data-i18n="annual.title">Annual overview</span><span class="annual-entry-hint" data-i18n="annual.entryHint">View yearly spending, payment methods and income</span></span><svg class="annual-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </section>
     </aside>
   </div>
@@ -2099,7 +2265,7 @@
 <section id="pdfReport" class="pdf-report" aria-hidden="true"></section>
 
 <dialog class="wallpaper-confirm" id="wallpaperConfirm" aria-labelledby="wallpaperConfirmMessage"><p id="wallpaperConfirmMessage"></p><div class="wallpaper-confirm-actions"><button type="button" id="wallpaperConfirmCancel" data-i18n="common.cancel">Cancel</button><button type="button" id="wallpaperConfirmAccept" data-i18n="wallpaper.confirm">Confirm</button></div></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast info" id="toast" role="status" aria-live="polite"><span class="toast-icon" aria-hidden="true"></span><span class="toast-text"></span></div>
 
 <!-- Floating bottom navigation: switches the main view -->
 <nav class="bottom-nav" aria-label="Main views" data-i18n-aria="nav.aria">
@@ -4518,6 +4684,7 @@
   }
   function shiftChartPeriod(delta) {
     chartPeriodOffset += Number(delta) || 0;
+    slideCharts(Number(delta) || 0);
     render();
   }
   function fmtSigned(n) {
@@ -4664,6 +4831,18 @@
       setSavingsJarLevel(jar, level);
     });
   }
+  function squashSavingsJar(jar) {
+    if (!jar || !jar.isConnected) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var now = Date.now();
+    var last = Number(jar.dataset.lastSquash || 0);
+    if (now - last < 350) return;
+    jar.dataset.lastSquash = String(now);
+    jar.classList.remove('is-squashing');
+    void jar.offsetWidth;
+    jar.classList.add('is-squashing');
+    setTimeout(function() { if (jar.isConnected) jar.classList.remove('is-squashing'); }, 400);
+  }
   function playSavingsJarAnimation(goalId, oldBalance, target, type) {
     if (!els.appMain || els.appMain.dataset.activeView !== 'savings') return;
     var goalCard = Array.prototype.find.call(els.savingsGoalsList.querySelectorAll('[data-savings-jar-goal]'), function(el) { return el.getAttribute('data-savings-jar-goal') === String(goalId); });
@@ -4675,6 +4854,12 @@
     var animationToken = ++savingsJarAnimationToken;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) { setSavingsJarLevel(jar, finalLevel); return; }
+    if (type === 'deposit' && Number(goal.target) > 0 && Number(oldBalance) < Number(goal.target) && Number(goal.balance) >= Number(goal.target)) {
+      goalCard.classList.remove('is-goal-reached');
+      void goalCard.offsetWidth;
+      goalCard.classList.add('is-goal-reached');
+      setTimeout(function () { goalCard.classList.remove('is-goal-reached'); }, 950);
+    }
     var startLevel = savingsJarLevel(oldBalance, target);
     var all = Array.prototype.slice.call(jar.querySelectorAll('.savings-pile-coin'));
     var incoming = all.filter(function(c) { return c.style.opacity !== '1' && Number(c.dataset.level) <= finalLevel; }).sort(function(a,b) { return Number(a.dataset.level) - Number(b.dataset.level); });
@@ -4746,6 +4931,7 @@
           function land() {
             if (landed || !item.target || !jar.isConnected || animationToken !== savingsJarAnimationToken) return;
             landed = true; item.target.setAttribute('data-landed','true'); item.target.style.opacity = '1';
+            squashSavingsJar(jar);
           }
           if (!canAnimate) {
             // Compatibility path for browsers without Web Animations API.
@@ -4999,13 +5185,13 @@
     if (!els.rolloverModal) return;
     var pending = state.savings && state.savings.rollover && state.savings.rollover.pending;
     if (!pending || !(Number(pending.amount) > 0)) {
-      els.rolloverModal.classList.add('hidden');
+      closeModalOverlay(els.rolloverModal);
       return;
     }
     var currentFundsPrompt = pending.kind === 'current';
     if (els.rolloverModalTitle) els.rolloverModalTitle.textContent = t(currentFundsPrompt ? 'savings.currentModalTitle' : 'rollover.modalTitle');
     if (els.rolloverModalMessage) els.rolloverModalMessage.textContent = t(currentFundsPrompt ? 'savings.currentModalMessage' : 'rollover.message', { amount: fmt(pending.amount) });
-    els.rolloverModal.classList.remove('hidden');
+    openModalOverlay(els.rolloverModal);
   }
   function checkRolloverTransition(mode) {
     if (mode !== 'weekly' && mode !== 'monthly') return;
@@ -5039,7 +5225,7 @@
       save(); render();
       pendingSavingsJarAnimation = null;
       playSavingsJarAnimation(goal.id, oldAutoBalance, autoTarget, 'deposit');
-      showToast(t('rollover.autoToast', { amount: fmt(leftover) }));
+      showToast(t('rollover.autoToast', { amount: fmt(leftover) }), 'success');
       return;
     }
     rollover.pending = { amount: leftover, mode: mode, fromKey: previousKey, toKey: key, transactionDate: previousRange.endISO, kind: 'previous', manual: false, createdAt: Date.now() };
@@ -5114,7 +5300,7 @@
     if (accept) {
       playSavingsJarAnimation(animationGoalId, animationOldBalance, animationTarget);
       var successKey = pending.manual ? 'savings.depositToast' : 'rollover.autoToast';
-      showToast(t(successKey, { amount: fmt(amount) }));
+      showToast(t(successKey, { amount: fmt(amount) }), 'success');
     }
   }
 
@@ -5367,22 +5553,59 @@
     checkRolloverTransition(mode);
   }
 
+  function openModalOverlay(overlay) {
+    if (!overlay) return;
+    if (overlay._closeTimer) { clearTimeout(overlay._closeTimer); overlay._closeTimer = null; }
+    overlay.classList.remove('is-closing');
+    overlay.classList.remove('hidden');
+  }
+  function closeModalOverlay(overlay, onDone) {
+    if (!overlay) { if (onDone) onDone(); return; }
+    if (overlay.classList.contains('hidden')) { if (onDone) onDone(); return; }
+    var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduced) {
+      if (overlay._closeTimer) { clearTimeout(overlay._closeTimer); overlay._closeTimer = null; }
+      overlay.classList.remove('is-closing');
+      overlay.classList.add('hidden');
+      if (onDone) onDone();
+      return;
+    }
+    if (overlay.classList.contains('is-closing')) { if (onDone) onDone(); return; }
+    overlay.classList.add('is-closing');
+    overlay._closeTimer = setTimeout(function() {
+      overlay._closeTimer = null;
+      if (!overlay.classList.contains('is-closing')) return;
+      overlay.classList.remove('is-closing');
+      overlay.classList.add('hidden');
+      if (onDone) onDone();
+    }, 170);
+  }
+  function slideCharts(direction) {
+    var target = document.getElementById('rightCol');
+    if (!target) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    target.classList.remove('chart-slide-next', 'chart-slide-prev');
+    void target.offsetWidth;
+    target.classList.add(direction < 0 ? 'chart-slide-prev' : 'chart-slide-next');
+    setTimeout(function() { target.classList.remove('chart-slide-next', 'chart-slide-prev'); }, 300);
+  }
   var viewTransitionToken = 0;
   function animateMainViewEntry() {
     var token = ++viewTransitionToken;
     var main = els.appMain;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      main.classList.remove('opacity-0', 'translate-y-2');
+      main.classList.remove('opacity-0', 'translate-y-2', 'is-view-entering');
       main.classList.add('opacity-100', 'translate-y-0');
       return;
     }
     main.classList.remove('opacity-100', 'translate-y-0');
-    main.classList.add('opacity-0', 'translate-y-2');
+    main.classList.add('opacity-0', 'translate-y-2', 'is-view-entering');
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (token !== viewTransitionToken) return;
         main.classList.remove('opacity-0', 'translate-y-2');
         main.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(function() { if (token === viewTransitionToken) main.classList.remove('is-view-entering'); }, 450);
       });
     });
   }
@@ -5417,16 +5640,16 @@
     document.getElementById('annualNextYear').disabled = annualChartYear >= 9999;
   }
   function leaveAnnualCharts(restorePosition) {
-    annualChartMode = false; closeAllChartDetails(); syncAnnualChartsUI(); render();
+    annualChartMode = false; closeAllChartDetails(); syncAnnualChartsUI(); slideCharts(-1); render();
     if (restorePosition) { var trigger=document.getElementById('annualOverviewOpen'); trigger.focus({preventScroll:true}); trigger.scrollIntoView({block:'nearest',behavior:'auto'}); }
   }
   document.getElementById('annualOverviewOpen').addEventListener('click', function() {
-    annualChartYear = new Date().getFullYear(); annualChartMode = true; closeAllChartDetails(); syncAnnualChartsUI(); render();
+    annualChartYear = new Date().getFullYear(); annualChartMode = true; closeAllChartDetails(); syncAnnualChartsUI(); slideCharts(1); render();
     document.getElementById('annualOverviewBack').focus({preventScroll:true}); window.scrollTo({top:0,behavior:'auto'});
   });
   document.getElementById('annualOverviewBack').addEventListener('click', function() { leaveAnnualCharts(true); });
   function shiftAnnualYear(delta) {
-    annualChartYear=Math.max(1900,Math.min(9999,annualChartYear+delta)); closeAllChartDetails(); syncAnnualChartsUI(); render();
+    annualChartYear=Math.max(1900,Math.min(9999,annualChartYear+delta)); closeAllChartDetails(); syncAnnualChartsUI(); slideCharts(Number(delta) || 0); render();
   }
   document.getElementById('annualPreviousYear').addEventListener('click', function() { shiftAnnualYear(-1); });
   document.getElementById('annualNextYear').addEventListener('click', function() { shiftAnnualYear(1); });
@@ -5751,11 +5974,11 @@
 
   function openAuthModal() {
     clearError(els.authError);
-    els.authModal.classList.remove('hidden');
+    openModalOverlay(els.authModal);
     updateCloudUI();
     if (!cloudUser) setTimeout(function () { try { els.authEmail.focus(); } catch (e) {} }, 30);
   }
-  function closeAuthModal() { els.authModal.classList.add('hidden'); }
+  function closeAuthModal() { closeModalOverlay(els.authModal); }
   function showAuthError(msg) { showError(els.authError, msg); }
   function currentAuthDomainLabel() {
     return window.location.hostname || t('auth.noDomain');
@@ -5869,7 +6092,7 @@
     runAuth(function (api) { return api.signUp(els.authEmail.value.trim(), els.authPassword.value); });
   });
   els.syncNowBtn.addEventListener('click', function () {
-    pushCloudNow().then(function (ok) { if (ok) showToast(t('sync.nowToast')); });
+    pushCloudNow().then(function (ok) { if (ok) showToast(t('sync.nowToast'), 'success'); });
   });
   els.signOutBtn.addEventListener('click', function () {
     var api = cloudApi();
@@ -6084,10 +6307,19 @@
     return PAYMENT_METHOD_OPTIONS.some(function (option) { return option.value === normalized; });
   }
 
+  var wasOverspent = false;
+  var wasCareful = false;
   function setPill(text, bg, fg) {
     els.statusPill.textContent = text;
     els.statusPill.style.background = bg;
     els.statusPill.style.color = fg;
+  }
+  function shakeStatusPill() {
+    if (!els.statusPill) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    els.statusPill.classList.remove('is-shaking');
+    void els.statusPill.offsetWidth;
+    els.statusPill.classList.add('is-shaking');
   }
 
   function renderLastWeekBalance() {
@@ -6149,16 +6381,30 @@
     els.progressSpentLabel.textContent = t('rem.spentLabel', { amount: fmt(spent) });
     els.progressPct.textContent = t('rem.pctOfIncome', { pct: pctShown });
 
+    var isCareful = !(income <= 0 && spent === 0) && rem >= 0 && pct >= 80;
+    if (els.statusPill) {
+      if (isCareful && !wasCareful && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        els.statusPill.classList.remove('is-shaking', 'is-pulsing');
+        void els.statusPill.offsetWidth;
+        els.statusPill.classList.add('is-pulsing');
+      } else if (!isCareful) { els.statusPill.classList.remove('is-pulsing'); }
+    }
+    wasCareful = isCareful;
     if (income <= 0 && spent === 0) {
+      wasOverspent = false;
       setPill(t('status.getStarted'), 'rgba(100,116,139,.15)', isDark() ? '#cbd5e1' : '#475569');
       els.remainingHint.textContent = t(monthly ? 'hint.setIncomeMonthly' : 'hint.setIncome');
     } else if (rem < 0) {
       setPill(t('status.overspent'), 'rgba(239,68,68,.14)', '#dc2626');
       els.remainingHint.textContent = t(monthly ? 'hint.overMonthly' : 'hint.over', { amount: fmt(Math.abs(rem)) });
+      if (!wasOverspent) shakeStatusPill();
+      wasOverspent = true;
     } else if (pct >= 80) {
+      wasOverspent = false;
       setPill(t('status.careful'), 'rgba(245,158,11,.16)', '#d97706');
       els.remainingHint.textContent = t('hint.left', { pct: Math.round(100 - pct) });
     } else {
+      wasOverspent = false;
       setPill(t('status.onTrack'), 'rgba(16,185,129,.14)', '#059669');
       els.remainingHint.textContent = t('hint.left', { pct: Math.round(100 - pct) });
     }
@@ -6274,35 +6520,36 @@
     updateTransactionEditCategoryUI(false);
     transactionEditPreviousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    els.transactionEditModal.classList.remove('hidden');
+    openModalOverlay(els.transactionEditModal);
     if (els.transactionEditAmount) els.transactionEditAmount.focus();
     if (label) els.transactionEditModal.setAttribute('data-edit-label', label);
   }
   function closeTransactionEdit(restoreFocus) {
     if (!els.transactionEditModal) return;
-    els.transactionEditModal.classList.add('hidden');
-    document.body.style.overflow = transactionEditPreviousOverflow;
-    transactionEditPreviousOverflow = '';
-    if (els.transactionEditCustom) els.transactionEditCustom.value = '';
-    if (els.transactionEditError) clearError(els.transactionEditError);
     var stateBeforeClose = editingTransaction;
     editingTransaction = null;
-    if (restoreFocus === false) { transactionEditReturnFocus = null; return; }
-    var target = transactionEditReturnFocus;
-    transactionEditReturnFocus = null;
-    if (target && target.isConnected) { target.focus(); return; }
-    if (stateBeforeClose && stateBeforeClose.fromCalendar && els.dayTxExistingTitle) {
-      els.dayTxExistingTitle.focus(); return;
-    }
-    if (stateBeforeClose) {
-      var selector = stateBeforeClose.type === 'income' ? '[data-edit-income-id]' : '[data-edit-expense-id]';
-      var buttons = document.querySelectorAll(selector);
-      for (var i = 0; i < buttons.length; i++) {
-        if (buttons[i].getAttribute(stateBeforeClose.type === 'income' ? 'data-edit-income-id' : 'data-edit-expense-id') === stateBeforeClose.id) {
-          buttons[i].focus(); return;
+    closeModalOverlay(els.transactionEditModal, function() {
+      document.body.style.overflow = transactionEditPreviousOverflow;
+      transactionEditPreviousOverflow = '';
+      if (els.transactionEditCustom) els.transactionEditCustom.value = '';
+      if (els.transactionEditError) clearError(els.transactionEditError);
+      if (restoreFocus === false) { transactionEditReturnFocus = null; return; }
+      var target = transactionEditReturnFocus;
+      transactionEditReturnFocus = null;
+      if (target && target.isConnected) { target.focus(); return; }
+      if (stateBeforeClose && stateBeforeClose.fromCalendar && els.dayTxExistingTitle) {
+        els.dayTxExistingTitle.focus(); return;
+      }
+      if (stateBeforeClose) {
+        var selector = stateBeforeClose.type === 'income' ? '[data-edit-income-id]' : '[data-edit-expense-id]';
+        var buttons = document.querySelectorAll(selector);
+        for (var i = 0; i < buttons.length; i++) {
+          if (buttons[i].getAttribute(stateBeforeClose.type === 'income' ? 'data-edit-income-id' : 'data-edit-expense-id') === stateBeforeClose.id) {
+            buttons[i].focus(); return;
+          }
         }
       }
-    }
+    });
   }
   function submitTransactionEdit() {
     if (!editingTransaction) return;
@@ -6383,7 +6630,7 @@
     state.demoSeed = false;
     save(); render();
     closeTransactionEdit(true);
-    showToast(t('txedit.saved'));
+    showToast(t('txedit.saved'), 'success');
   }
 
   function renderLegend(data, spent) {
@@ -7148,7 +7395,7 @@
     }
     if (els.dayTxError) clearError(els.dayTxError);
     syncDayTxModal();
-    els.dayTxModal.classList.remove('hidden');
+    openModalOverlay(els.dayTxModal);
     document.body.style.overflow = 'hidden';
     var modalCard = els.dayTxModal.querySelector('.day-tx-modal');
     if (modalCard) modalCard.scrollTop = 0;
@@ -7161,16 +7408,17 @@
   function closeDayTxModal() {
     if (!els.dayTxModal || els.dayTxModal.classList.contains('hidden')) return;
     cancelCalendarSwapAnimation();
-    els.dayTxModal.classList.add('hidden');
-    resetExpenseCalculator();
-    document.body.style.overflow = '';
-    var target = dayTxReturnFocus;
-    if (!target || !target.isConnected) target = document.querySelector('[data-cal-date="' + dayTxDateISO + '"]');
-    if (!target) target = els.openDayTxBtn;
-    if (target) {
-      try { target.focus({ preventScroll: true }); }
-      catch (e) { target.focus(); }
-    }
+    closeModalOverlay(els.dayTxModal, function() {
+      resetExpenseCalculator();
+      document.body.style.overflow = '';
+      var target = dayTxReturnFocus;
+      if (!target || !target.isConnected) target = document.querySelector('[data-cal-date="' + dayTxDateISO + '"]');
+      if (!target) target = els.openDayTxBtn;
+      if (target) {
+        try { target.focus({ preventScroll: true }); }
+        catch (e) { target.focus(); }
+      }
+    });
   }
 
   function renderInsights(snapshot) {
@@ -7350,8 +7598,19 @@
      6. UI FEEDBACK (toast + errors + two-step confirm)
   ============================================================ */
   var toastTimer = null;
-  function showToast(msg) {
-    els.toast.textContent = msg;
+  var toastIcons = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" opacity=".45"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>',
+    danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5v.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" opacity=".45"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg>'
+  };
+  function showToast(msg, type) {
+    var toastType = (type === 'success' || type === 'danger') ? type : 'info';
+    var textEl = els.toast.querySelector('.toast-text');
+    var iconEl = els.toast.querySelector('.toast-icon');
+    if (textEl) textEl.textContent = msg; else els.toast.textContent = msg;
+    if (iconEl) { iconEl.innerHTML = toastIcons[toastType]; iconEl.style.animation = 'none'; void iconEl.offsetWidth; iconEl.style.animation = ''; }
+    els.toast.classList.remove('success', 'danger', 'info');
+    els.toast.classList.add(toastType);
     els.toast.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 2600);
@@ -7366,17 +7625,18 @@
     var previousFocus = document.activeElement;
     document.getElementById('confirmActionMessage').textContent = message;
     accept.textContent = t('dashboard.confirm');
-    overlay.classList.remove('hidden');
+    openModalOverlay(overlay);
     accept.focus();
     return new Promise(function (resolve) {
       function finish(result) {
-        overlay.classList.add('hidden');
         accept.removeEventListener('click', yes);
         cancel.removeEventListener('click', no);
         overlay.removeEventListener('click', outside);
         document.removeEventListener('keydown', escape);
-        if (previousFocus && previousFocus.isConnected) previousFocus.focus();
-        resolve(result);
+        closeModalOverlay(overlay, function() {
+          if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+          resolve(result);
+        });
       }
       function yes() { finish(true); }
       function no() { finish(false); }
@@ -7428,7 +7688,7 @@
     else state.budgets.weeklyDate = isValidISODate(dateValue) ? dateValue : mondayISO();
     syncIncomeInputs();
     save(); render();
-    if (announce) showToast(t(key === 'monthly' ? 'budget.toastMonthly' : 'budget.toastWeekly', { amount: fmt(amount) }));
+    if (announce) showToast(t(key === 'monthly' ? 'budget.toastMonthly' : 'budget.toastWeekly', { amount: fmt(amount) }), 'success');
   }
   function addIncome(amount, description, source, date) {
     var entry = {
@@ -7679,7 +7939,7 @@
     clearError(els.expenseError);
 
     var entry = addExpense(amount, els.expDesc.value, selectedCategory, date, paymentMethodFromSelection(els.expPaymentMethod, els.expPaymentCustom));
-    showToast(t('exp.toastAdded', { amount: fmt(entry.amount), remaining: fmt(periodRemaining()) }));
+    showToast(t('exp.toastAdded', { amount: fmt(entry.amount), remaining: fmt(periodRemaining()) }), 'success');
 
     els.expAmount.value = ''; els.expDesc.value = ''; els.expCustomCategory.value = '';
     els.expCategory.value = 'Other'; updateCustomCategoryField(); renderCategoryButtons(els.expCategory);
@@ -7728,8 +7988,8 @@
     if (!tx) tx = (savings.transactions || []).filter(function (x) {
       return String(x.goalId) === String(entry.savingsGoalId || '') && x.type === 'deposit' && round2(x.amount) === round2(entry.amount) && x.date === entry.date && x.source === 'manual';
     }).sort(function(a,b) { return Math.abs((Number(a.createdAt)||0)-(Number(entry.createdAt)||0)) - Math.abs((Number(b.createdAt)||0)-(Number(entry.createdAt)||0)); })[0];
-    if (!goal || !tx) { showToast(t('txedit.linkMissing')); return false; }
-    if (round2(goal.balance) < round2(tx.amount)) { showToast(t('chart.savingsDeleteInsufficient')); return false; }
+    if (!goal || !tx) { showToast(t('txedit.linkMissing'), 'danger'); return false; }
+    if (round2(goal.balance) < round2(tx.amount)) { showToast(t('chart.savingsDeleteInsufficient'), 'danger'); return false; }
     return true;
   }
   function canRemoveSavingsWithdrawal(entry) {
@@ -7739,7 +7999,7 @@
     if (!tx) tx = (savings.transactions || []).filter(function (x) {
       return String(x.goalId) === String(entry.savingsGoalId || '') && x.type === 'withdraw' && round2(x.amount) === round2(entry.amount) && x.date === entry.date && x.source === 'manual';
     }).sort(function(a,b) { return Math.abs((Number(a.createdAt)||0)-(Number(entry.createdAt)||0)) - Math.abs((Number(b.createdAt)||0)-(Number(entry.createdAt)||0)); })[0];
-    if (!goal || !tx) { showToast(t('txedit.linkMissing')); return false; }
+    if (!goal || !tx) { showToast(t('txedit.linkMissing'), 'danger'); return false; }
     return true;
   }
   function removeLinkedSavingsMovement(entry, recordType) {
@@ -8118,7 +8378,7 @@
     try { openPrintReport(data); }
     catch (err) {
       console.warn('PDF report failed:', err);
-      showToast(t('report.failed'));
+      showToast(t('report.failed'), 'danger');
     }
   }
 
@@ -8671,7 +8931,7 @@
         amount: fmt(incomeEntry.amount),
         date: displayDate(incomeEntry.date),
         remaining: fmt(periodRemaining())
-      }));
+      }), 'success');
     } else {
       var expenseEntry = addExpense(amount, description, categoryOrSource, date, paymentMethodFromSelection(els.dayTxPaymentMethod, els.dayTxPaymentCustom));
       closeDayTxModal();
@@ -8679,7 +8939,7 @@
         amount: fmt(expenseEntry.amount),
         date: displayDate(expenseEntry.date),
         remaining: fmt(periodRemaining())
-      }));
+      }), 'success');
     }
     els.dayTxAmount.value = '';
     els.dayTxDesc.value = '';
@@ -8807,14 +9067,14 @@
     if (!savingsTargetCalc.finish()) return;
     var name = String(els.savingsGoalName.value || '').trim().slice(0, 48);
     var target = round2(Number(els.savingsGoalTarget.value) || 0);
-    if (!name || target < 0) { showToast(t('savings.invalid')); return; }
+    if (!name || target < 0) { showToast(t('savings.invalid'), 'danger'); return; }
     if (!state.savings) state.savings = normalizeSavings({});
     var newGoal = { id: uid(), name: name, target: target, balance: 0, createdAt: Date.now(), order: state.savings.goals.length };
     state.savings.goals.push(newGoal);
     state.savings.goalOrderUpdatedAt = Date.now();
     if (!state.savings.rollover.defaultGoalId) state.savings.rollover.defaultGoalId = newGoal.id;
     els.savingsGoalName.value = ''; els.savingsGoalTarget.value = '';
-    save(); render(); showToast(t('savings.createdToast'));
+    save(); render(); showToast(t('savings.createdToast'), 'success');
   });
   if (els.savingsTransactionForm) els.savingsTransactionForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -8822,18 +9082,18 @@
     var amount = round2(Number(els.savingsAmount.value));
     var goalId = els.savingsGoalSelect.value;
     var type = els.savingsAction.value === 'withdraw' ? 'withdraw' : 'deposit';
-    if (!goalId) { showToast(t('savings.noGoalSelected')); return; }
-    if (!isFinite(amount) || amount <= 0) { showToast(t('savings.invalid')); return; }
+    if (!goalId) { showToast(t('savings.noGoalSelected'), 'danger'); return; }
+    if (!isFinite(amount) || amount <= 0) { showToast(t('savings.invalid'), 'danger'); return; }
     var goal = state.savings.goals.filter(function (g) { return g.id === goalId; })[0];
-    if (type === 'withdraw' && (!goal || amount > goal.balance)) { showToast(t('savings.insufficient')); return; }
+    if (type === 'withdraw' && (!goal || amount > goal.balance)) { showToast(t('savings.insufficient'), 'danger'); return; }
     var oldGoalBalance = goal ? goal.balance : 0, oldGoalTarget = goal ? goal.target : 0;
-    if (!recordSavingsMovement(goalId, type, amount, 'manual')) { showToast(t('savings.noGoalSelected')); return; }
+    if (!recordSavingsMovement(goalId, type, amount, 'manual')) { showToast(t('savings.noGoalSelected'), 'danger'); return; }
     pendingSavingsJarAnimation = { id:goalId, oldBalance:oldGoalBalance };
     els.savingsAmount.value = '';
     save(); render();
     pendingSavingsJarAnimation = null;
     playSavingsJarAnimation(goalId, oldGoalBalance, oldGoalTarget, type);
-    showToast(t(type === 'deposit' ? 'savings.depositToast' : 'savings.withdrawToast', { amount: fmt(amount) }));
+    showToast(t(type === 'deposit' ? 'savings.depositToast' : 'savings.withdrawToast', { amount: fmt(amount) }), 'success');
   });
   if (els.rolloverDepositBtn) els.rolloverDepositBtn.addEventListener('click', function () { completePendingRollover(true); });
   if (els.rolloverSkipBtn) els.rolloverSkipBtn.addEventListener('click', function () { completePendingRollover(false); });
@@ -9289,6 +9549,6 @@
 })();
 
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63bdfbccf70a61c',t:'MTc5NjIzMDY4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63bdfbccf70a61c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
