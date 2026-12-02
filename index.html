@@ -1322,6 +1322,14 @@
     #glassSettings > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:none; }
   }
 
+
+  /* Keep the live result line reserved while a keypad is open so typing an
+     operator or correcting an expression cannot shift the keys under a tap. */
+  .expense-calc-preview.calc-preview-reserved { display:block; height:1.2rem; line-height:1.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+  .expense-calc-preview.calc-preview-reserved.hidden { display:block !important; visibility:hidden; }
+  html.calculator-open, html.calculator-open body, html.calculator-open .day-tx-modal { overflow-anchor:none; }
+  .expense-calc button { touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+
 </style>
 </head>
 
@@ -8326,46 +8334,12 @@
       if (active && active !== input && typeof active.blur === 'function') active.blur();
     });
   });
-  // The calculator is part of a scrollable modal or page, not a fixed overlay.
-  // Bring the amount and the whole keypad into view when it opens, keeping the
-  // existing five-button bottom navigation unchanged.
-  function fitTouchCalculator(input, panel) {
-    if (!calculatorUsesTouchKeypad() || !input || !panel || panel.classList.contains('hidden')) return;
-    var card = input.closest('.modal-card');
-    var viewport = window.visualViewport;
-    var top = viewport ? viewport.offsetTop : 0;
-    var bottom = top + (viewport ? viewport.height : window.innerHeight);
-    if (card) {
-      var cr = card.getBoundingClientRect();
-      top = Math.max(top, cr.top) + 10;
-      bottom = Math.min(bottom, cr.bottom) - 10;
-    } else {
-      var nav = document.querySelector('.bottom-nav');
-      if (nav) {
-        var nr = nav.getBoundingClientRect();
-        if (nr.height && nr.top > top && nr.top < bottom) bottom = nr.top - 8;
-      }
-      top += 10; bottom -= 10;
-    }
-    var ir = input.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-    var delta = pr.bottom - bottom;
-    if (ir.top - Math.max(0, delta) < top) delta = ir.top - top;
-    if (Math.abs(delta) < 1) return;
-    if (card) card.scrollTop += delta;
-    else window.scrollBy(0, delta);
+  // Do not auto-scroll after opening or while typing: the previous delayed
+  // viewport-fit timer could fire after a key tap and move the page or modal.
+  // Users can still scroll the modal/page themselves whenever necessary.
+  function updateCalculatorScrollAnchor() {
+    document.documentElement.classList.toggle('calculator-open', !!document.querySelector('.expense-calc:not(.hidden)'));
   }
-  function scheduleTouchCalculatorFit(input, panel) {
-    if (!calculatorUsesTouchKeypad()) return;
-    requestAnimationFrame(function() { requestAnimationFrame(function() { fitTouchCalculator(input, panel); }); });
-    // iOS may update the visual viewport after dismissing a prior keyboard.
-    setTimeout(function() { fitTouchCalculator(input, panel); }, 250);
-  }
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', function() {
-    if (!calculatorUsesTouchKeypad()) return;
-    var active = document.activeElement;
-    if (active === els.dayTxAmount) scheduleTouchCalculatorFit(active, document.getElementById('expenseCalculator'));
-    else if (active === els.savingsGoalTarget || active === els.savingsAmount) scheduleTouchCalculatorFit(active, document.getElementById(active.id + 'Calculator'));
-  });
   /* Amount expressions are parsed, never evaluated as JavaScript. */
   var calcPanel = document.getElementById('expenseCalculator');
   var calcPreview = document.getElementById('expenseCalcPreview');
@@ -8373,15 +8347,13 @@
   function resetExpenseCalculator() {
     if (!calcPanel) return;
     calcActive = false; calcPanel.classList.add('hidden');
-    calcPreview.textContent = ''; calcPreview.classList.add('hidden');
+    calcPreview.textContent = ''; calcPreview.classList.add('hidden'); calcPreview.classList.remove('calc-preview-reserved'); updateCalculatorScrollAnchor();
     if (els.dayTxAmount) els.dayTxAmount.setAttribute('aria-expanded', 'false');
   }
   function showExpenseCalculator() {
-    var opening = !calcActive;
-    calcActive = true; calcPanel.classList.remove('hidden');
+    calcActive = true; calcPreview.classList.add('calc-preview-reserved'); calcPanel.classList.remove('hidden');
     els.dayTxAmount.setAttribute('aria-expanded', 'true');
-    updateExpensePreview();
-    if (opening) scheduleTouchCalculatorFit(els.dayTxAmount, calcPanel);
+    updateExpensePreview(); updateCalculatorScrollAnchor();
   }
   function expenseCalcResult(text) {
     text = String(text || '').replace(/\s+/g,'').replace(/,/g,'.').replace(/×/g,'*').replace(/[÷]/g,'/').replace(/−/g,'-');
@@ -8404,10 +8376,8 @@
   function updateExpensePreview() {
     var text = els.dayTxAmount.value, result = expenseCalcResult(text);
     var show = result !== null && /[+*\/−×÷-]/.test(text);
-    var wasHidden = calcPreview.classList.contains('hidden');
     calcPreview.textContent = show ? '= ' + fmt(result) : '';
     calcPreview.classList.toggle('hidden', !show);
-    if (show && wasHidden && calcActive) scheduleTouchCalculatorFit(els.dayTxAmount, calcPanel);
   }
   function finishExpenseCalculation(moveFocus, allowEmpty) {
     var text = els.dayTxAmount.value.trim();
@@ -8469,8 +8439,18 @@
       if (start === end && start > 0) start--;
       input.setRangeText('', start, end, 'end'); input.dispatchEvent(new Event('input', {bubbles:true}));
     } else if (k === 'clear') { input.value = ''; input.setSelectionRange(0,0); input.dispatchEvent(new Event('input', {bubbles:true})); }
-    else if (k === 'equals') { if (finishExpenseCalculation(false, false)) { showExpenseCalculator(); input.focus(); input.setSelectionRange(input.value.length,input.value.length); } }
-    else if (k === 'done') finishExpenseCalculation(true, false);
+    else if (k === 'equals') {
+      var result = expenseCalcResult(input.value.trim());
+      if (result === null) { showError(els.dayTxError, t('calc.invalid')); return; }
+      input.value = String(result); clearError(els.dayTxError); input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.setSelectionRange(input.value.length,input.value.length);
+    }
+    else if (k === 'done') {
+      // Done intentionally closes the keypad. Preserve keyboard users' focus
+      // without triggering a browser scroll or opening a native touch keyboard.
+      if (calcPanel.contains(document.activeElement)) input.focus({preventScroll:true});
+      finishExpenseCalculation(false, false);
+    }
   });
   function createSavingsCalculator(input, options) {
     configureCalculatorInput(input);
@@ -8482,15 +8462,13 @@
     input.insertAdjacentElement('afterend', preview); preview.insertAdjacentElement('afterend', panel); panel.insertAdjacentElement('afterend', error);
     input.setAttribute('aria-controls', panel.id); input.setAttribute('aria-describedby', preview.id + ' ' + error.id); input.setAttribute('aria-expanded','false');
     var active = false;
-    function show() { var opening = !active; active = true; panel.classList.remove('hidden'); input.setAttribute('aria-expanded','true'); update(); if (opening) scheduleTouchCalculatorFit(input, panel); }
+    function show() { active = true; preview.classList.add('calc-preview-reserved'); panel.classList.remove('hidden'); input.setAttribute('aria-expanded','true'); update(); updateCalculatorScrollAnchor(); }
     function update() {
       var text = input.value, result = expenseCalcResult(text);
       var visible = result !== null && /[+*\/−×÷-]/.test(text);
-      var wasHidden = preview.classList.contains('hidden');
       preview.textContent = visible ? '= ' + fmt(result) : ''; preview.classList.toggle('hidden', !visible);
-      if (visible && wasHidden && active) scheduleTouchCalculatorFit(input, panel);
     }
-    function reset() { active = false; panel.classList.add('hidden'); preview.classList.add('hidden'); preview.textContent = ''; input.setAttribute('aria-expanded','false'); }
+    function reset() { active = false; panel.classList.add('hidden'); preview.classList.add('hidden'); preview.classList.remove('calc-preview-reserved'); preview.textContent = ''; input.setAttribute('aria-expanded','false'); updateCalculatorScrollAnchor(); }
     function finish(allowEmpty, moveFocus) {
       var text = input.value.trim();
       if (!text && allowEmpty) { clearError(error); reset(); if (moveFocus) input.blur(); return true; }
@@ -8524,8 +8502,12 @@
       if (/^(?:[0-9]|00|\.)$/.test(k)) insert(k);
       else if (k === 'back') { var a=input.selectionStart, b=input.selectionEnd; if (a === b && a > 0) a--; input.setRangeText('',a,b,'end'); input.dispatchEvent(new Event('input',{bubbles:true})); }
       else if (k === 'clear') { input.value=''; input.setSelectionRange(0,0); input.dispatchEvent(new Event('input',{bubbles:true})); }
-      else if (k === 'equals') { if (finish(options.optional, false)) { show(); input.focus(); input.setSelectionRange(input.value.length,input.value.length); } }
-      else if (k === 'done') finish(options.optional, true);
+      else if (k === 'equals') {
+        var result=expenseCalcResult(input.value.trim());
+        if (result === null) { showError(error,t('calc.invalid')); return; }
+        input.value=String(result); input.dispatchEvent(new Event('input',{bubbles:true})); input.setSelectionRange(input.value.length,input.value.length);
+      }
+      else if (k === 'done') { if (panel.contains(document.activeElement)) input.focus({preventScroll:true}); finish(options.optional, false); }
     });
     return { finish: function() { return finish(options.optional, false); }, reset:reset };
   }
@@ -9228,5 +9210,6 @@
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a62b10e38d411067',t:'MTc5NjA1NDQzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a62b10e38d411067',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
