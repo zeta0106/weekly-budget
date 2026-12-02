@@ -1165,9 +1165,12 @@
   .glass-sync-status { font-size:.76rem; line-height:1.45; color:var(--muted); margin:0; }
   .glass-actions button[disabled], .glass-actions label:has(input:disabled) { opacity:.55; cursor:not-allowed; }
   @media (max-width:640px) {
-    [data-active-view="charts"] .chart-period-navigation { flex-wrap:wrap; }
-    [data-active-view="charts"] .chart-period-capsule { flex:1 1 100%; }
-    [data-active-view="charts"] .chart-period-label { white-space:normal; line-height:1.25; }
+    /* Keep the current-period badge alongside the date capsule on phones. */
+    [data-active-view="charts"] .chart-period-navigation { flex-wrap:nowrap; gap:.35rem; min-width:0; }
+    [data-active-view="charts"] #chartPeriodNavigation .chart-period-capsule { flex:1 1 0; min-width:0; }
+    [data-active-view="charts"] #chartPeriodRangeLabel { white-space:normal; line-height:1.2; overflow-wrap:normal; font-size:clamp(.7rem,3.1vw,.84rem); padding:0 .15rem; }
+    [data-active-view="charts"] #chartPeriodNavigation .chart-period-arrow { width:36px; }
+    [data-active-view="charts"] #chartPeriodCurrent { padding-inline:.55rem; font-size:.74rem; }
   }
   .glass-preview-label { margin:0; font-size:.75rem; font-weight:700; color:var(--muted); }
   .glass-preview { position:relative; isolation:isolate; min-height:170px; overflow:hidden; border-radius:14px; border:1px solid var(--border); background-size:cover; background-position:center; display:grid; place-items:center; padding:1.1rem; }
@@ -1336,6 +1339,25 @@
   .expense-calc.calculator-reveal::after { content:""; position:absolute; inset:0; z-index:2; border-radius:inherit; background:var(--card); pointer-events:none; animation:calculator-reveal-mask 600ms cubic-bezier(.22,.7,.2,1) both; }
   @keyframes calculator-reveal-mask { from { clip-path:inset(0 0 0 0); } to { clip-path:inset(100% 0 0 0); } }
   @media (prefers-reduced-motion:reduce) { .expense-calc.calculator-reveal::after { animation:none; display:none; } }
+
+
+  /* Annual overview uses the existing three charts, independent of budget mode. */
+  #annualOverviewEntry { grid-column:1 / -1; padding:0; }
+  #annualOverviewEntry button { width:100%; min-height:76px; border:0; background:transparent; color:var(--text); padding:.9rem 1rem; font:inherit; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:1rem; cursor:pointer; border-radius:inherit; touch-action:manipulation; }
+  #annualOverviewEntry button:focus-visible, #annualOverviewHeader button:focus-visible { outline:3px solid #10b981; outline-offset:2px; }
+  #annualOverviewEntry button:hover { background:var(--row-hover); }
+  .annual-entry-title { display:block; font-weight:800; font-size:1rem; }
+  .annual-entry-hint { display:block; color:var(--muted); font-size:.78rem; line-height:1.35; margin-top:.18rem; }
+  .annual-entry-arrow { width:19px; height:19px; flex:none; color:var(--muted); }
+  #annualOverviewHeader { grid-column:1 / -1; }
+  .annual-header-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; }
+  .annual-year-navigation { display:flex; align-items:center; margin-top:.8rem; }
+  .annual-year-navigation .chart-period-capsule { flex:1; }
+  .annual-year-navigation .chart-period-label { flex:1; min-width:0; }
+  .annual-caption { color:var(--muted); font-size:.78rem; line-height:1.4; margin:.7rem 0 0; }
+  #appMain[data-active-view="charts"].annual-chart-mode > .glass-page-heading { display:none; }
+  #appMain[data-active-view="charts"].annual-chart-mode #annualOverviewEntry,
+  #appMain[data-active-view="charts"].annual-chart-mode #chartInsightsCard { display:none; }
 
 </style>
 </head>
@@ -1817,6 +1839,11 @@
 
     <!-- ============ RIGHT COLUMN ============ -->
     <aside class="wb-col wb-col-right" id="rightCol">
+      <section class="card view-card hidden" data-view="charts" id="annualOverviewHeader" aria-labelledby="annualOverviewTitle">
+        <div class="annual-header-top"><div><h2 class="card-title" id="annualOverviewTitle" data-i18n="annual.title">Annual overview</h2><p class="card-sub" data-i18n="annual.subtitle">A full calendar year of charts</p></div><button class="chip" id="annualOverviewBack" type="button" data-i18n="annual.back">← Back to charts</button></div>
+        <div class="annual-year-navigation" role="group" data-i18n-aria="annual.navigate" aria-label="Navigate year"><div class="chart-period-capsule"><button class="chart-period-arrow" id="annualPreviousYear" type="button" data-i18n-aria="annual.previous" aria-label="Previous year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span class="chart-period-label" id="annualYearLabel" role="status" aria-live="polite"></span><button class="chart-period-arrow" id="annualNextYear" type="button" data-i18n-aria="annual.next" aria-label="Next year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+        <p class="annual-caption" data-i18n="annual.note">Shows recorded transactions from January 1 to December 31. Savings withdrawals offset transfers within the selected year; payment methods show original transaction amounts.</p>
+      </section>
 
       <!-- Card 5: Weekly Spending Breakdown -->
       <section class="card view-card" data-view="charts" aria-labelledby="chartTitle">
@@ -1918,8 +1945,12 @@
         </section>
       </section>
 
+      <section class="card view-card" data-view="charts" id="annualOverviewEntry">
+        <button type="button" id="annualOverviewOpen"><span><span class="annual-entry-title" data-i18n="annual.title">Annual overview</span><span class="annual-entry-hint" data-i18n="annual.entryHint">View yearly spending, payment methods and income</span></span><svg class="annual-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </section>
+
       <!-- Bonus: quick insights (balances the right column) -->
-      <section class="card view-card" data-view="charts" aria-labelledby="insightsTitle">
+      <section class="card view-card" data-view="charts" id="chartInsightsCard" aria-labelledby="insightsTitle">
         <h2 class="card-title" id="insightsTitle" data-i18n="ins.title">Weekly Insights</h2>
         <div style="margin-top:.4rem;">
           <div class="insight-row"><span class="k" data-i18n="ins.top">Top category</span><span class="v" id="insTopCat">—</span></div>
@@ -3554,6 +3585,9 @@
       'cat.customPlaceholder': '例如：宠物护理', 'cat.customRequired': '请输入自定义类别名称。'
     }
   };
+  Object.assign(TRANSLATIONS.en, {'annual.title':'Annual overview','annual.entryHint':'View yearly spending, payment methods and income','annual.subtitle':'A full calendar year of charts','annual.back':'← Back to charts','annual.navigate':'Navigate year','annual.previous':'Previous year','annual.next':'Next year','annual.note':'Shows recorded transactions from January 1 to December 31. Savings withdrawals offset transfers within the selected year; payment methods show original transaction amounts.','annual.spendingTitle':'Annual Spending Breakdown','annual.yearLabel':'{year}'});
+  Object.assign(TRANSLATIONS['zh-Hant'], {'annual.title':'年度總覽','annual.entryHint':'查看全年支出、付款方式及收入分佈','annual.subtitle':'查看完整曆年嘅圖表','annual.back':'← 返回圖表','annual.navigate':'切換年份','annual.previous':'上一年','annual.next':'下一年','annual.note':'顯示1月1日至12月31日已記錄嘅交易。儲蓄提款會抵銷所選年份內嘅儲蓄轉帳；付款方式圖顯示交易原額。','annual.spendingTitle':'年度支出分佈','annual.yearLabel':'{year}年'});
+  Object.assign(TRANSLATIONS['zh-Hans'], {'annual.title':'年度总览','annual.entryHint':'查看全年支出、付款方式及收入分布','annual.subtitle':'查看完整日历年的图表','annual.back':'← 返回图表','annual.navigate':'切换年份','annual.previous':'上一年','annual.next':'下一年','annual.note':'显示1月1日至12月31日已记录的交易。储蓄取款会抵销所选年份内的储蓄转账；付款方式图显示交易原额。','annual.spendingTitle':'年度支出分布','annual.yearLabel':'{year}年'});
   var currentLang = storage.get(LANG_KEY);
   if (!TRANSLATIONS[currentLang]) currentLang = 'en';
   function LOCALE() { return LOCALES[currentLang] || 'en-US'; }
@@ -4289,6 +4323,8 @@
      already used by the Calendar's monthly income summary). */
   var periodMode = storage.get(PERIOD_KEY) === 'monthly' ? 'monthly' : 'weekly';
   var chartPeriodOffset = 0;
+  var annualChartMode = false;
+  var annualChartYear = new Date().getFullYear();
 
   function makePeriodRange(start, end, mode) {
     return { mode: mode, start: start, end: end, startISO: toLocalISO(start), endISO: toLocalISO(end) };
@@ -4453,10 +4489,10 @@
     return periodRangeText(range);
   }
   function chartPeriodSnapshot() {
-    var range = chartPeriodRange();
+    var range = annualChartMode ? makePeriodRange(new Date(annualChartYear, 0, 1), new Date(annualChartYear, 11, 31), 'annual') : chartPeriodRange();
     var snapshot = snapshotForRange(range);
-    snapshot.mode = periodMode;
-    snapshot.rangeLabel = chartPeriodDisplayLabel(range);
+    snapshot.mode = annualChartMode ? 'annual' : periodMode;
+    snapshot.rangeLabel = annualChartMode ? t('annual.yearLabel', {year:annualChartYear}) : chartPeriodDisplayLabel(range);
     snapshot.daysLeft = daysLeftInRange(range);
     return snapshot;
   }
@@ -5354,6 +5390,7 @@
     if (!VIEW_META[name]) name = 'dashboard';
     if (!initial && els.appMain.dataset.activeView !== name) cancelAllSwapAnimations();
     if (name !== 'savings' && els.appMain.dataset.activeView === 'savings') settleSavingsJarAnimations();
+    if (name !== 'charts' && annualChartMode) leaveAnnualCharts(false);
     els.appMain.dataset.activeView = name;
     if (!initial) animateMainViewEntry();
     els.viewTitle.textContent = t(VIEW_META[name].titleKey);
@@ -5371,6 +5408,28 @@
     if (name === 'calendar') requestAnimationFrame(function () { renderCalendar(); renderDayDetail(); });
   }
 
+  function closeAllChartDetails() { closeCategoryDetail(); closePaymentMethodDetail(); closeIncomeSourceDetail(); }
+  function syncAnnualChartsUI() {
+    els.appMain.classList.toggle('annual-chart-mode', annualChartMode);
+    document.getElementById('annualOverviewHeader').classList.toggle('hidden', !annualChartMode);
+    document.getElementById('annualYearLabel').textContent = t('annual.yearLabel', {year:annualChartYear});
+    document.getElementById('annualPreviousYear').disabled = annualChartYear <= 1900;
+    document.getElementById('annualNextYear').disabled = annualChartYear >= 9999;
+  }
+  function leaveAnnualCharts(restorePosition) {
+    annualChartMode = false; closeAllChartDetails(); syncAnnualChartsUI(); render();
+    if (restorePosition) { var trigger=document.getElementById('annualOverviewOpen'); trigger.focus({preventScroll:true}); trigger.scrollIntoView({block:'nearest',behavior:'auto'}); }
+  }
+  document.getElementById('annualOverviewOpen').addEventListener('click', function() {
+    annualChartYear = new Date().getFullYear(); annualChartMode = true; closeAllChartDetails(); syncAnnualChartsUI(); render();
+    document.getElementById('annualOverviewBack').focus({preventScroll:true}); window.scrollTo({top:0,behavior:'auto'});
+  });
+  document.getElementById('annualOverviewBack').addEventListener('click', function() { leaveAnnualCharts(true); });
+  function shiftAnnualYear(delta) {
+    annualChartYear=Math.max(1900,Math.min(9999,annualChartYear+delta)); closeAllChartDetails(); syncAnnualChartsUI(); render();
+  }
+  document.getElementById('annualPreviousYear').addEventListener('click', function() { shiftAnnualYear(-1); });
+  document.getElementById('annualNextYear').addEventListener('click', function() { shiftAnnualYear(1); });
   document.querySelectorAll('[data-view-target]').forEach(function (btn) {
     btn.addEventListener('click', function () { switchView(btn.getAttribute('data-view-target')); });
   });
@@ -6548,7 +6607,7 @@
     var data = aggregateByCategory(snapshot.expenses, savingsWithdrawals);
     var spent = round2(data.reduce(function (sum, item) { return sum + item.total; }, 0));
     if (els.chartTotal) els.chartTotal.textContent = fmt(spent);
-    if (els.chartTitle) els.chartTitle.textContent = t(snapshot.mode === 'monthly' ? 'chart.titleMonthly' : 'chart.title');
+    if (els.chartTitle) els.chartTitle.textContent = t(snapshot.mode === 'annual' ? 'annual.spendingTitle' : snapshot.mode === 'monthly' ? 'chart.titleMonthly' : 'chart.title');
     if (els.chartSub) {
       els.chartSub.textContent = t('chart.subPeriod', { range: snapshot.rangeLabel }) +
         (savingsWithdrawals.length ? ' · ' + t('chart.netSavingsNote') : '');
@@ -7212,6 +7271,7 @@
     renderCategoryOrderLists();
     var snapshot = selectedPeriodSnapshot();
     var chartsSnapshot = chartPeriodSnapshot();
+    syncAnnualChartsUI();
     syncPeriodControls(snapshot);
     renderSummary(snapshot);
     renderLog();
@@ -9229,6 +9289,6 @@
 })();
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a639b8246dba9b42',t:'MTc5NjIwODA4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a639b8246dba9b42',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
