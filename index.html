@@ -1724,6 +1724,10 @@ section[aria-labelledby="logTitle"]{container-type:inline-size;container-name:re
 #expenseTbody>tr>td:nth-child(2)>div{font-size:inherit;font-weight:600!important;line-height:1.45;margin-bottom:5px}
 #expenseTbody>tr>td.amt{font-size:var(--recent-amount);font-weight:650;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}
 #expenseTbody .badge,#expenseTbody .payment-method-badge{font-size:var(--recent-tag);font-weight:500;line-height:1.4}
+
+/* Keep search entry at readable native-control size on phones and desktop. */
+#searchPanel #sQuery{font-size:1rem;line-height:1.5;font-weight:400}
+#searchPanel #sQuery::placeholder{font-size:inherit;font-weight:400;opacity:1}
 </style>
 </head>
 
@@ -8759,11 +8763,12 @@ section[aria-labelledby="logTitle"]{container-type:inline-size;container-name:re
     if (!els.pdfReport) throw new Error('Print report container unavailable');
     els.pdfReport.innerHTML = buildPrintReportHtml(data);
     document.body.classList.add('report-printing');
-    showToast(t('report.printReady'));
-    setTimeout(function () {
-      window.print();
-      setTimeout(function () { document.body.classList.remove('report-printing'); }, 500);
-    }, 60);
+    // Keep print in the original click gesture for mobile browser compatibility.
+    // The report is inline with system fonts: no asynchronous assets are needed.
+    void els.pdfReport.offsetHeight;
+    try { window.print(); }
+    catch(error){document.body.classList.remove('report-printing');throw error;}
+    // Do not use a timer to tear down print layout: iOS may prepare it asynchronously.
   }
   window.addEventListener('afterprint', function () { document.body.classList.remove('report-printing'); });
 
@@ -10057,5 +10062,5 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
 </script>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65b651e6d0c0455',t:'MTc5NjU2MTIwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65b651e6d0c0455',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
