@@ -213,6 +213,9 @@
   .field:focus{ outline:none; border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.25); }
   .field::placeholder{ color:var(--muted); opacity:.75; }
   .receipt-scan-tools{ margin:.75rem 0 .25rem; } .receipt-privacy-note{font-size:.76rem;line-height:1.45;max-width:42rem;}
+  .account-summary{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border)}.account-summary-toggle{display:inline-flex;align-items:center;gap:.45rem;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.account-summary-chevron{display:inline-block;color:var(--muted);transition:transform .24s ease}.account-summary-toggle[aria-expanded="true"] .account-summary-chevron{transform:rotate(180deg)}.account-summary-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}.account-summary-panel-inner{min-height:0;overflow:hidden}.account-summary.is-collapsed .account-summary-panel{grid-template-rows:0fr}.account-summary-actions{align-items:center;gap:.55rem;margin-top:.65rem}.account-opening-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.7rem 0}.account-opening-grid label{display:grid;gap:.35rem;font-size:.8rem;font-weight:700}.account-manager-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.account-list-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem 0;border-bottom:1px solid var(--border)}#accountTransfersHeading{margin-top:1.2rem}.account-transfer-list{list-style:none;padding:0;margin:.3rem 0}.account-transfer-list li{display:flex;justify-content:space-between;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.84rem}.account-type-badge{color:var(--muted);font-size:.72rem}.accounts-modal-card{max-height:88dvh;overflow:auto}.account-select-wrap{margin-top:.7rem}.account-balance-total{font-weight:800;border-top:1px solid var(--border);padding-top:.45rem}
+  @media(prefers-reduced-motion:reduce){.account-summary-panel,.account-summary-chevron{transition:none}}
+  @media(max-width:520px){.account-opening-grid{grid-template-columns:1fr}.accounts-modal-card{padding:1rem}}
   .receipt-scan-tools .helper{ margin:.5rem 0 0; }
   .receipt-scan-tools .helper.error{ color:#dc2626; }
   #receiptScanButton:disabled, #dayTxReceiptScanButton:disabled{ opacity:.65; cursor:wait; }
@@ -1912,6 +1915,11 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
         </div>
         <p class="last-week-auto-note hidden" id="lastWeekAutoNote" data-i18n="lastWeek.autoNote">Auto-sweep is on; eligible leftover funds are transferred to savings.</p>
             <button type="button" class="btn-secondary" data-goto-view="settings" data-i18n="rem.adjust">Adjust income in Budget Settings</button>
+            <section class="account-summary" aria-labelledby="accountSummaryTitle">
+              <div class="row between"><button type="button" class="account-summary-toggle" id="accountSummaryToggle" aria-expanded="true" aria-controls="accountSummaryPanel"><strong id="accountSummaryTitle" data-i18n="account.title">Account balances</strong><span class="account-summary-chevron" aria-hidden="true">⌄</span></button><button type="button" class="chip" id="manageAccountsBtn" data-i18n="account.manage">Manage accounts</button></div>
+              <div class="account-summary-panel" id="accountSummaryPanel"><div class="account-summary-panel-inner"><div id="accountSummaryRows"></div><p class="helper" id="accountSummaryHint" data-i18n="account.setupHint">Set up starting balances to begin tracking from today.</p>
+              <div class="row wrap-flex account-summary-actions"><button type="button" class="chip" id="accountTransferBtn" data-i18n="account.transfer">Transfer / top up</button><span class="helper" data-i18n="account.savingsSeparate">Savings goals are shown separately.</span></div></div></div>
+            </section>
           </div>
         </details>
       </section><section class="card view-card" data-view="dashboard" id="rSummary" aria-label="到期提醒"></section>
@@ -2168,6 +2176,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
                 <label class="label" for="expPaymentCustom" data-i18n="pay.customLabel">Custom payment method</label>
                 <input class="field" id="expPaymentCustom" type="text" maxlength="40" data-i18n-ph="pay.customPlaceholder" autocomplete="off" />
               </div>
+              <div class="account-select-wrap" id="expAccountWrap"><label class="label" for="expAccount" data-i18n="account.from">Paid from</label><select class="field" id="expAccount"></select></div>
             </div>
           </div>
 
@@ -2481,6 +2490,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
             <button type="button" class="tx-type-btn active" data-savings-action="deposit" aria-pressed="true" data-i18n="savings.deposit">Deposit</button>
             <button type="button" class="tx-type-btn" data-savings-action="withdraw" aria-pressed="false" data-i18n="savings.withdraw">Withdraw</button>
           </div>
+          <div class="account-select-wrap" id="savingsAccountWrap" style="margin-top:.85rem;"><label class="label" id="savingsAccountLabel" for="savingsAccountSelect" data-i18n="account.savingsFrom">From account</label><select class="field" id="savingsAccountSelect"></select></div>
           <div class="savings-quick-amounts" role="group" data-i18n-aria="savings.quickAmountAria" aria-label="Add to amount">
             <button type="button" data-savings-quick="100">+$100</button>
             <button type="button" data-savings-quick="500">+$500</button>
@@ -2546,6 +2556,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     <p class="card-sub" id="rolloverModalMessage">You have $0.00 remaining.</p>
     <label class="label" for="rolloverPromptGoal" style="text-align:left; margin-top:1rem;" data-i18n="rollover.promptGoal">Save this balance to</label>
     <select class="field" id="rolloverPromptGoal"></select>
+    <label class="label" for="rolloverSourceAccount" style="margin-top:.85rem;" data-i18n="account.savingsFrom">From account</label><select class="field" id="rolloverSourceAccount"></select>
     <div class="rollover-modal-actions">
       <button type="button" class="btn-primary" id="rolloverDepositBtn" data-i18n="rollover.depositAll">Deposit All</button>
       <button type="button" class="btn-secondary" id="rolloverSkipBtn" data-i18n="rollover.skip">Skip / Keep</button>
@@ -2674,6 +2685,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           <span class="category-order-status" id="dayTxCategoryOrderStatus" role="status" aria-live="polite"></span>
         </details>
       </div>
+      <div class="account-select-wrap" id="dayTxAccountWrap" style="margin-top:.85rem;"><label class="label" id="dayTxAccountLabel" for="dayTxAccount" data-i18n="account.from">Paid from</label><select class="field" id="dayTxAccount"></select></div>
       <div id="dayTxPaymentWrap" style="margin-top:.85rem;">
         <label class="label" for="dayTxPaymentMethod" data-i18n="common.paymentMethod">Payment Method</label>
         <select class="field" id="dayTxPaymentMethod">
@@ -2718,6 +2730,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   </div>
 </div>
 
+<div class="modal-overlay hidden" id="accountsModal" role="dialog" aria-modal="true" aria-labelledby="accountsModalTitle"><div class="card modal-card accounts-modal-card"><div class="row between"><h2 class="card-title" id="accountsModalTitle" data-i18n="account.title">Account balances</h2><button type="button" class="icon-btn" id="accountsClose" aria-label="Close" data-i18n-aria="auth.close">×</button></div><p class="helper" id="accountsStartCopy" data-i18n="account.startCopy">Balances you enter are opening balances from today. This does not change budget income or spending.</p><div id="accountsList"></div><form id="accountSetupForm" class="hidden"><h3 class="subhead" data-i18n="account.setupTitle">Set up starting balances</h3><p class="helper" data-i18n="account.setupBody">Enter each current balance once. Your values stay in your browser and sync to your signed-in account.</p><div class="account-opening-grid"><label><span data-i18n="account.bank">Bank</span><input class="field" type="number" min="0" step="0.01" name="bank" value="8100" required inputmode="decimal"></label></div><p class="form-error hidden" id="accountSetupError" role="alert"></p><button class="btn-primary" type="submit" data-i18n="account.saveSetup">Save starting balances</button></form><div class="account-manager-actions"><button class="btn-secondary" type="button" id="accountAddBtn" data-i18n="account.add">+ Add account</button><button class="chip" type="button" id="accountNewTransferBtn" data-i18n="account.transfer">Transfer / top up</button></div><form id="accountEditForm" class="hidden"><h3 class="subhead" id="accountEditTitle" data-i18n="account.addTitle">Add account</h3><input type="hidden" name="id"><label class="label" for="accountName" data-i18n="account.name">Account name</label><input class="field" id="accountName" name="name" maxlength="48" required><label class="label" for="accountType" style="margin-top:.7rem" data-i18n="account.type">Account type</label><select class="field" id="accountType" name="type"><option value="bank" data-i18n="account.bank">Bank</option><option value="cash" data-i18n="account.cash">Cash</option><option value="payme" data-i18n="account.payme">PayMe</option><option value="octopus" data-i18n="account.octopus">Octopus</option><option value="other" data-i18n="account.other">Other</option></select><label class="label" for="accountOpening" style="margin-top:.7rem" data-i18n="account.opening">Opening balance (today)</label><input class="field" id="accountOpening" name="openingBalance" type="number" min="0" step="0.01" required inputmode="decimal"><div class="day-tx-actions" style="margin-top:.8rem"><button class="btn-primary" type="submit" data-i18n="account.save">Save account</button><button class="btn-secondary" type="button" id="accountEditCancel" data-i18n="common.cancel">Cancel</button></div></form><form id="accountTransferForm" class="hidden"><h3 class="subhead" data-i18n="account.transferTitle">Transfer / top up</h3><p class="helper" data-i18n="account.transferHint">Moves money between your accounts; it is not a budget expense.</p><div class="r-form-grid"><label><span data-i18n="account.from">From account</span><select class="field" name="from"></select></label><label><span data-i18n="account.to">To account</span><select class="field" name="to"></select></label></div><label class="label" for="accountTransferAmount" style="margin-top:.7rem" data-i18n="common.amountReq">Amount *</label><input class="field" id="accountTransferAmount" name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"><label class="label" for="accountTransferDescription" style="margin-top:.7rem" data-i18n="common.description">Description</label><input class="field" id="accountTransferDescription" name="description" maxlength="80"><p class="form-error hidden" id="accountTransferError" role="alert"></p><div class="day-tx-actions" style="margin-top:.8rem"><button class="btn-primary" type="submit" data-i18n="account.saveTransfer">Save transfer</button><button class="btn-secondary" type="button" id="accountTransferCancel" data-i18n="common.cancel">Cancel</button></div></form><h3 class="subhead" id="accountTransfersHeading" data-i18n="account.recentTransfers">Recent transfers</h3><ul class="account-transfer-list" id="accountTransfersList"></ul></div></div>
 <!-- A shared custom date picker for the calendar transaction form -->
 <div id="datePickerOverlay" class="custom-picker-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
   <div class="custom-picker-card">
@@ -2769,6 +2782,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           <input class="field" id="transactionEditCustom" type="text" maxlength="40" data-i18n-ph="cat.customPlaceholder" autocomplete="off" />
         </div>
       </div>
+      <div class="account-select-wrap hidden" id="transactionEditAccountWrap" style="margin-top:.85rem;"><label class="label" id="transactionEditAccountLabel" for="transactionEditAccount" data-i18n="account.from">Paid from</label><select class="field" id="transactionEditAccount"></select></div>
       <div id="transactionEditPaymentWrap" style="margin-top:.85rem;">
         <label class="label" for="transactionEditPaymentMethod" data-i18n="common.paymentMethod">Payment Method</label>
         <select class="field" id="transactionEditPaymentMethod">
@@ -4129,6 +4143,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       date: isValidISODate(e.date) ? e.date : mondayISO(),
       createdAt: Number(e.createdAt) || 0
     };
+    if (e.accountId) clean.accountId = String(e.accountId).slice(0, 100);
     if (e.kind === 'savings-withdrawal' && e.savingsGoalId) {
       clean.kind = 'savings-withdrawal';
       clean.savingsGoalId = String(e.savingsGoalId);
@@ -4219,6 +4234,9 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           categoryOrder: normalizeCategoryOrder(parsed.categoryOrder), categoryColors:normalizeCategoryColors(parsed.categoryColors),
           expenses: loadedExpenses,
           savings: normalizeSavings(parsed),
+          accounts: normalizeAccounts(parsed.accounts), accountTransfers: normalizeAccountTransfers(parsed.accountTransfers),
+          accountTrackingStartDate: isValidISODate(parsed.accountTrackingStartDate) ? parsed.accountTrackingStartDate : '',
+          accountTrackingStartedAt: Number(parsed.accountTrackingStartedAt) || 0, accountDefaultId: String(parsed.accountDefaultId || ''),
           demoSeed: parsed.demoSeed === true
         };
       } catch (e) { /* corrupted data — fall through to seed */ }
@@ -4237,7 +4255,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       paymentMethods: [],
       categoryOrder: normalizeCategoryOrder(null), categoryColors:{},
       expenses: sampleExpenses(),
-      savings: normalizeSavings({}),
+      savings: normalizeSavings({}), accounts:[], accountTransfers:[], accountTrackingStartDate:'', accountTrackingStartedAt:0, accountDefaultId:'',
       demoSeed: true
     };
   }
@@ -4279,6 +4297,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       if (!isFinite(amount) || amount <= 0 || (x.type !== 'deposit' && x.type !== 'withdraw')) return null;
       var transaction = { id: String(x.id || uid()), goalId: String(x.goalId), type: x.type, amount: amount,
         date: isValidISODate(x.date) ? x.date : toLocalISO(new Date()), source: String(x.source || 'manual'), createdAt: Number(x.createdAt) || 0 };
+      if (x.accountId) transaction.accountId=String(x.accountId).slice(0,100);
       if (transaction.source === 'rollover') {
         var rolloverMode = x.rolloverMode === 'monthly' ? 'monthly' : (x.rolloverMode === 'weekly' ? 'weekly' : '');
         var rolloverKeyPattern = rolloverMode === 'monthly' ? /^\d{4}-\d{2}$/ : /^\d{4}-\d{2}-\d{2}$/;
@@ -4322,11 +4341,41 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     };
   }
 
+  function normalizeAccounts(rows) {
+    var ids = Object.create(null);
+    return (Array.isArray(rows) ? rows : []).map(function (a) {
+      if (!a || typeof a !== 'object') return null;
+      var id = String(a.id || '').slice(0, 100), name = String(a.name || '').trim().slice(0, 48);
+      if (!id || !name || ids[id]) return null;
+      ids[id] = true;
+      return { id:id, name:name, type:['bank','cash','payme','octopus','other'].indexOf(a.type)>=0?a.type:'other',
+        openingBalance:round2(Math.max(0,Number(a.openingBalance)||0)), createdAt:Number(a.createdAt)||0,
+        updatedAt:Number(a.updatedAt)||Number(a.createdAt)||0, archived:a.archived===true };
+    }).filter(Boolean);
+  }
+  function normalizeAccountTransfers(rows) {
+    return (Array.isArray(rows) ? rows : []).map(function (x) {
+      if (!x || typeof x !== 'object') return null;
+      var id=String(x.id||'').slice(0,100), from=String(x.fromAccountId||''), to=String(x.toAccountId||''), amount=round2(x.amount);
+      if (!id || !from || !to || from===to || !isFinite(amount) || amount<=0) return null;
+      return {id:id,fromAccountId:from,toAccountId:to,amount:amount,date:isValidISODate(x.date)?x.date:toLocalISO(new Date()),
+        description:String(x.description||'').trim().slice(0,80),createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt)||Number(x.createdAt)||0,deleted:x.deleted===true};
+    }).filter(Boolean);
+  }
+  function normalizeAccountTracking(data) {
+    data=data&&typeof data==='object'?data:{};
+    return {accounts:normalizeAccounts(data.accounts),accountTransfers:normalizeAccountTransfers(data.accountTransfers),
+      accountTrackingStartDate:isValidISODate(data.accountTrackingStartDate)?data.accountTrackingStartDate:'',
+      accountTrackingStartedAt:Number(data.accountTrackingStartedAt)||0,
+      accountDefaultId:String(data.accountDefaultId||'').slice(0,100)};
+  }
+
   var state = loadState();
   state.savings = normalizeSavings(state);
+  var accountMeta = normalizeAccountTracking(state);
   function save() {
     syncLegacyIncomeFields();
-    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: state.expenses, savings: normalizeSavings(state), demoSeed: state.demoSeed === true }));
+    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: state.expenses, savings: normalizeSavings(state), accounts:normalizeAccounts(state.accounts), accountTransfers:normalizeAccountTransfers(state.accountTransfers), accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStartedAt:Number(state.accountTrackingStartedAt)||0, accountDefaultId:state.accountDefaultId||'', demoSeed: state.demoSeed === true }));
     scheduleCloudSave(); // no-op unless signed in (localStorage stays the fallback)
   }
 
@@ -4571,7 +4620,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     state.savings.rollover.defaultGoalId = goal.id;
     return goal;
   }
-  function recordSavingsMovement(goalId, type, amount, source, rolloverPeriod) {
+  function recordSavingsMovement(goalId, type, amount, source, rolloverPeriod, accountId) {
     var savings = state.savings || (state.savings = normalizeSavings({}));
     var goal = savings.goals.filter(function (g) { return g.id === String(goalId); })[0];
     amount = round2(amount);
@@ -4580,6 +4629,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     goal.balance = round2(goal.balance + (type === 'deposit' ? amount : -amount));
     var date = source === 'rollover' && rolloverPeriod && isValidISODate(rolloverPeriod.date) ? rolloverPeriod.date : toLocalISO(new Date());
     var savingsTransaction = { id: uid(), goalId: goal.id, type: type, amount: amount, date: date, source: source || 'manual', createdAt: Date.now() };
+    var savingsAccount=accountIdForDate(accountId,date);if(savingsAccount)savingsTransaction.accountId=savingsAccount;
     if (source === 'rollover' && rolloverPeriod && (rolloverPeriod.mode === 'weekly' || rolloverPeriod.mode === 'monthly')) {
       savingsTransaction.rolloverMode = rolloverPeriod.mode;
       savingsTransaction.rolloverPeriodKey = String(rolloverPeriod.periodKey || '');
@@ -5071,7 +5121,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       var goal = ensureSavingsGoal(rollover.defaultGoalId);
       var oldAutoBalance = goal.balance, autoTarget = goal.target;
       if (els.appMain && els.appMain.dataset.activeView === 'savings') pendingSavingsJarAnimation = { id:goal.id, oldBalance:oldAutoBalance };
-      recordSavingsMovement(goal.id, 'deposit', leftover, 'rollover', { mode: mode, periodKey: previousKey, date: previousRange.endISO });
+      recordSavingsMovement(goal.id, 'deposit', leftover, 'rollover', { mode: mode, periodKey: previousKey, date: previousRange.endISO }, state.accountDefaultId);
       markPeriodSwept(mode, previousKey);
       save(); render();
       pendingSavingsJarAnimation = null;
@@ -5141,7 +5191,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       var goal = ensureSavingsGoal(els.rolloverPromptGoal ? els.rolloverPromptGoal.value : rollover.defaultGoalId);
       animationGoalId = goal.id; animationOldBalance = goal.balance; animationTarget = goal.target;
       if (els.appMain && els.appMain.dataset.activeView === 'savings') pendingSavingsJarAnimation = { id:goal.id, oldBalance:goal.balance };
-      recordSavingsMovement(goal.id, 'deposit', amount, pending.kind === 'current' ? 'manual' : 'rollover', pending.kind === 'current' ? null : { mode: pending.mode, periodKey: pending.fromKey, date: isValidISODate(rolloverTransactionDate) ? rolloverTransactionDate : previousPeriodBalance(pending.mode).range.endISO });
+      recordSavingsMovement(goal.id, 'deposit', amount, pending.kind === 'current' ? 'manual' : 'rollover', pending.kind === 'current' ? null : { mode: pending.mode, periodKey: pending.fromKey, date: isValidISODate(rolloverTransactionDate) ? rolloverTransactionDate : previousPeriodBalance(pending.mode).range.endISO }, document.getElementById('rolloverSourceAccount')&&document.getElementById('rolloverSourceAccount').value||state.accountDefaultId);
       if (pending.kind !== 'current') markPeriodSwept(pending.mode, pending.fromKey);
     }
     rollover.pending = null;
@@ -5181,7 +5231,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     incomeForm: $('incomeForm'), incomeInput: $('incomeInput'), incomeDateInput: $('incomeDateInput'), incomeError: $('incomeError'),
     resetBtn: $('resetBtn'),
     expenseForm: $('expenseForm'), expAmount: $('expAmount'), expDate: $('expDate'),
-    expDesc: $('expDesc'), expCategory: $('expCategory'), expCustomCategoryWrap: $('expCustomCategoryWrap'), expCustomCategory: $('expCustomCategory'), expPaymentMethod: $('expPaymentMethod'), expPaymentCustomWrap: $('expPaymentCustomWrap'), expPaymentCustom: $('expPaymentCustom'), expenseError: $('expenseError'),
+    expDesc: $('expDesc'), expCategory: $('expCategory'), expCustomCategoryWrap: $('expCustomCategoryWrap'), expCustomCategory: $('expCustomCategory'), expPaymentMethod: $('expPaymentMethod'), expPaymentCustomWrap: $('expPaymentCustomWrap'), expPaymentCustom: $('expPaymentCustom'), expAccount:$('expAccount'), expAccountWrap:$('expAccountWrap'), expenseError: $('expenseError'),
     expenseTbody: $('expenseTbody'), emptyState: $('emptyState'), sampleBtn: $('sampleBtn'),
     logCount: $('logCount'), logTotal: $('logTotal'), clearBtn: $('clearBtn'), exportBtn: $('exportBtn'), pdfExportBtn: $('pdfExportBtn'),
     chartTitle: $('chartTitle'), chartSub: $('chartSub'), insightsTitle: $('insightsTitle'),
@@ -5206,7 +5256,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     savingsTotal: $('savingsTotal'), savingsGoalCount: $('savingsGoalCount'), savingsGoalsList: $('savingsGoalsList'), savingsGoalsEmpty: $('savingsGoalsEmpty'),
     savingsHistory: $('savingsHistory'), savingsHistoryEmpty: $('savingsHistoryEmpty'),
     savingsGoalForm: $('savingsGoalForm'), savingsGoalName: $('savingsGoalName'), savingsGoalTarget: $('savingsGoalTarget'),
-    savingsTransactionForm: $('savingsTransactionForm'), savingsGoalSelect: $('savingsGoalSelect'), savingsAction: $('savingsAction'), savingsAmount: $('savingsAmount'),
+    savingsTransactionForm: $('savingsTransactionForm'), savingsGoalSelect: $('savingsGoalSelect'), savingsAction: $('savingsAction'), savingsAmount: $('savingsAmount'), savingsAccountSelect:$('savingsAccountSelect'),
     rolloverModal: $('rolloverModal'), rolloverModalTitle: $('rolloverModalTitle'), rolloverModalMessage: $('rolloverModalMessage'), rolloverDepositBtn: $('rolloverDepositBtn'), rolloverSkipBtn: $('rolloverSkipBtn'), manualRolloverBtn: $('manualRolloverBtn'), saveCurrentFundsBtn: $('saveCurrentFundsBtn'), saveCurrentFundsHint: $('saveCurrentFundsHint'), manualRolloverHint: $('manualRolloverHint'),
     calTitle: $('calTitle'), calGrid: $('calGrid'), calPrev: $('calPrev'), calNext: $('calNext'), calToday: $('calToday'),
     calMonthIncome: $('calMonthIncome'), calMonthExpenses: $('calMonthExpenses'), calMonthNet: $('calMonthNet'),
@@ -5219,14 +5269,14 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     dayTxExistingList: $('dayTxExistingList'), dayTxExistingEmpty: $('dayTxExistingEmpty'),
     dayTxForm: $('dayTxForm'), dayTxAmount: $('dayTxAmount'), dayTxDesc: $('dayTxDesc'),
     dayTxCategoryLabel: $('dayTxCategoryLabel'), dayTxCategory: $('dayTxCategory'), dayTxCustomCategoryWrap: $('dayTxCustomCategoryWrap'), dayTxCustomCategory: $('dayTxCustomCategory'),
-    dayTxPaymentWrap: $('dayTxPaymentWrap'), dayTxPaymentMethod: $('dayTxPaymentMethod'), dayTxPaymentCustomWrap: $('dayTxPaymentCustomWrap'), dayTxPaymentCustom: $('dayTxPaymentCustom'),
+    dayTxPaymentWrap: $('dayTxPaymentWrap'), dayTxPaymentMethod: $('dayTxPaymentMethod'), dayTxPaymentCustomWrap: $('dayTxPaymentCustomWrap'), dayTxPaymentCustom: $('dayTxPaymentCustom'), dayTxAccount:$('dayTxAccount'), dayTxAccountWrap:$('dayTxAccountWrap'),
     dayTxError: $('dayTxError'), dayTxSubmit: $('dayTxSubmit'), dayTxSubmitLabel: $('dayTxSubmitLabel'),
     transactionEditModal: $('transactionEditModal'), transactionEditClose: $('transactionEditClose'), transactionEditCancel: $('transactionEditCancel'),
     transactionEditForm: $('transactionEditForm'), transactionEditTitle: $('transactionEditTitle'), transactionEditTypeLabel: $('transactionEditTypeLabel'),
     transactionEditAmount: $('transactionEditAmount'), transactionEditDescription: $('transactionEditDescription'), transactionEditCategory: $('transactionEditCategory'), transactionEditCategoryLabel: $('transactionEditCategoryLabel'),
     transactionEditCustomWrap: $('transactionEditCustomWrap'), transactionEditCustom: $('transactionEditCustom'),
     transactionEditPaymentWrap: $('transactionEditPaymentWrap'), transactionEditPaymentMethod: $('transactionEditPaymentMethod'),
-    transactionEditPaymentCustomWrap: $('transactionEditPaymentCustomWrap'), transactionEditPaymentCustom: $('transactionEditPaymentCustom'), transactionEditError: $('transactionEditError')
+    transactionEditPaymentCustomWrap: $('transactionEditPaymentCustomWrap'), transactionEditPaymentCustom: $('transactionEditPaymentCustom'), transactionEditAccount:$('transactionEditAccount'), transactionEditAccountWrap:$('transactionEditAccountWrap'), transactionEditError: $('transactionEditError')
   };
 
   /* ============================================================
@@ -5289,6 +5339,10 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   Object.assign(TRANSLATIONS['zh-Hant'], {'reminder.cardShort':'信用卡還款','reminder.expenseShort':'定期支出'});
   Object.assign(TRANSLATIONS["en"], {"amountRange.title": "Amount range", "amountRange.all": "Any", "amountRange.custom": "Custom", "amountRange.to": "to", "amountRange.reset": "Clear custom", "amountRange.help": "Tap an amount to calculate. Blank means no limit; custom ranges include both endpoints.", "amountRange.error": "Enter valid non-negative amounts with minimum no higher than maximum. Results remain at the last valid filter."});
   Object.assign(TRANSLATIONS["zh-Hant"], {"amountRange.title": "金額範圍", "amountRange.all": "不限", "amountRange.custom": "自訂", "amountRange.to": "至", "amountRange.reset": "清除自訂", "amountRange.help": "按金額開啟計算機；留空代表不限，自訂範圍包含兩端。", "amountRange.error": "請輸入有效非負金額，最低不可高於最高。結果暫時保留上次有效篩選狀態。"});
+
+  Object.assign(TRANSLATIONS.en, {'account.title':'Account balances','account.manage':'Manage accounts','account.transfer':'Transfer / top up','account.setupHint':'Set up starting balances to begin tracking from today.','account.savingsSeparate':'Savings goals are shown separately.','account.startCopy':'Balances you enter are opening balances from today. This does not change budget income or spending.','account.setupTitle':'Set up starting balances','account.setupBody':'Enter your current bank balance. Add other accounts whenever you want. Your values stay in this browser and sync when you sign in.','account.bank':'Bank','account.cash':'Cash','account.payme':'PayMe','account.octopus':'Octopus','account.other':'Other','account.total':'Tracked account total','account.from':'Paid from','account.to':'Deposit to','account.savingsFrom':'From account','account.savingsTo':'To account','account.none':'No accounts set up','account.startDate':'Tracking from {date}; earlier transactions do not change these balances.','account.saveSetup':'Save starting balances','account.add':'+ Add account','account.addTitle':'Add account','account.editTitle':'Edit account','account.name':'Account name','account.type':'Account type','account.opening':'Opening balance (today)','account.save':'Save account','account.edit':'Edit','account.transferTitle':'Transfer / top up','account.transferHint':'Moves money between your accounts; it is not a budget expense.','account.saveTransfer':'Save transfer','account.recentTransfers':'Recent transfers','account.deleteTransfer':'Delete transfer','account.unknown':'Account','account.invalidBalance':'Enter valid non-negative balances.','account.invalidTransfer':'Choose two different accounts and enter a positive amount.','account.setupSaved':'Starting balances saved.','account.saved':'Account saved.','account.transferSaved':'Transfer saved.'});
+  Object.assign(TRANSLATIONS['zh-Hant'], {'account.title':'戶口結餘','account.manage':'管理戶口','account.transfer':'轉帳／增值','account.setupHint':'輸入起始結餘，即可由今天開始追蹤。','account.savingsSeparate':'儲蓄目標會分開顯示。','account.startCopy':'輸入金額會視為今日的起始結餘，不會改動預算收入或支出。','account.setupTitle':'設定起始結餘','account.setupBody':'輸入目前銀行結餘即可；其他戶口可按需要自行新增。資料會保存在此瀏覽器，登入後會同步。','account.bank':'銀行','account.cash':'現金','account.payme':'PayMe','account.octopus':'八達通','account.other':'其他','account.total':'戶口結餘總額','account.from':'付款戶口','account.to':'存入戶口','account.savingsFrom':'由哪個戶口存入','account.savingsTo':'提取至哪個戶口','account.none':'未設定戶口','account.startDate':'由 {date} 開始追蹤；更早的交易不會改變結餘。','account.saveSetup':'儲存起始結餘','account.add':'＋ 新增戶口','account.addTitle':'新增戶口','account.editTitle':'編輯戶口','account.name':'戶口名稱','account.type':'戶口類型','account.opening':'今日起始結餘','account.save':'儲存戶口','account.edit':'編輯','account.transferTitle':'轉帳／增值','account.transferHint':'只會在戶口之間轉錢，不會算作預算支出。','account.saveTransfer':'儲存轉帳','account.recentTransfers':'最近轉帳','account.deleteTransfer':'刪除轉帳','account.unknown':'戶口','account.invalidBalance':'請輸入有效的非負結餘。','account.invalidTransfer':'請選擇兩個不同戶口，並輸入大於零的金額。','account.setupSaved':'起始結餘已儲存。','account.saved':'戶口已儲存。','account.transferSaved':'轉帳已儲存。'});
+
   function applyLanguage(lang) {
     if (!TRANSLATIONS[lang]) lang = 'en';
     currentLang = lang;
@@ -5305,6 +5359,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
 
     // Payment options are localized above; refresh their button labels too.
     refreshPaymentMethodOptions();
+    syncAccountSelectors(); renderAccountSummary();
     // Category dropdowns: translate visible text only; option values stay canonical
     refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other');
 
@@ -5577,6 +5632,8 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors),
       expenses: state.expenses,
       savings: normalizeSavings(state),
+      accounts:normalizeAccounts(state.accounts), accountTransfers:normalizeAccountTransfers(state.accountTransfers),
+      accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStartedAt:Number(state.accountTrackingStartedAt)||0, accountDefaultId:state.accountDefaultId||'',
       lang: currentLang,
       theme: isDark() ? 'dark' : 'light',
       chartColorTheme: chartColorTheme
@@ -5592,6 +5649,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       createdAt: Number(e && e.createdAt) || 0
     };
     if (e && Object.prototype.hasOwnProperty.call(e, 'paymentMethod')) clean.paymentMethod = normalizePaymentMethod(e.paymentMethod);
+    if (e && e.accountId) clean.accountId = String(e.accountId).slice(0, 100);
     if (e && e.kind === 'savings-transfer' && e.savingsGoalId) {
       clean.kind = 'savings-transfer';
       clean.savingsGoalId = String(e.savingsGoalId);
@@ -5618,6 +5676,9 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categoryOrder: normalizeCategoryOrder(data.categoryOrder), categoryColors:normalizeCategoryColors(data.categoryColors),
       expenses: normalizedExpenses,
       savings: savings,
+      accounts:normalizeAccounts(data.accounts), accountTransfers:normalizeAccountTransfers(data.accountTransfers),
+      accountTrackingStartDate:isValidISODate(data.accountTrackingStartDate)?data.accountTrackingStartDate:'', accountTrackingStartedAt:Number(data.accountTrackingStartedAt)||0,
+      accountDefaultId:String(data.accountDefaultId||''),
       lang: TRANSLATIONS[data.lang] ? data.lang : currentLang,
       theme: (data.theme === 'dark' || data.theme === 'light') ? data.theme : (isDark() ? 'dark' : 'light'),
       chartColorTheme: normalizeChartColorTheme(data.chartColorTheme)
@@ -5627,19 +5688,19 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var n = normalizeSnapshot(data);
     if (!n) return '';
     return JSON.stringify({
-      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, pm: n.paymentMethods, co: n.categoryOrder, cc:n.categoryColors, s: n.savings, l: n.lang, th: n.theme, ct: n.chartColorTheme,
-      inc: n.incomes.map(function (e) { return [e.id, e.amount, e.description, e.source, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; }),
-      e: n.expenses.map(function (e) { return [e.id, e.amount, e.description, e.category, e.paymentMethod, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; })
+      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, pm: n.paymentMethods, co: n.categoryOrder, cc:n.categoryColors, s: n.savings, ac:n.accounts, at:n.accountTransfers, asd:n.accountTrackingStartDate, ast:n.accountTrackingStartedAt, ad:n.accountDefaultId, l: n.lang, th: n.theme, ct: n.chartColorTheme,
+      inc: n.incomes.map(function (e) { return [e.id, e.amount, e.description, e.source, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId,e.accountId]; }),
+      e: n.expenses.map(function (e) { return [e.id, e.amount, e.description, e.category, e.paymentMethod, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId,e.accountId]; })
     });
   }
   function isMeaningfulRemote(data) {
-    return !!data && (normalizeChartColorTheme(data.chartColorTheme) !== DEFAULT_CHART_COLOR_THEME || data.budgets != null || (Array.isArray(data.categories) && data.categories.length > 0) || (Array.isArray(data.incomeCategories) && data.incomeCategories.length > 0) || (Array.isArray(data.paymentMethods) && data.paymentMethods.length > 0) || (data.categoryOrder && (normalizeCategoryOrder(data.categoryOrder).expense.updatedAt || normalizeCategoryOrder(data.categoryOrder).income.updatedAt || normalizeCategoryOrder(data.categoryOrder).payment.updatedAt)) || round2(data.income) > 0 || (Array.isArray(data.incomes) && data.incomes.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0) || isValidISODate(data.incomeDate) || (data.savings && ((data.savings.goals || []).length || (data.savings.transactions || []).length || (data.savings.deletedGoals || []).length || (data.savings.deletedRecords || []).length || (data.savings.rollover && data.savings.rollover.enabled))));
+    return !!data && (normalizeChartColorTheme(data.chartColorTheme) !== DEFAULT_CHART_COLOR_THEME || data.budgets != null || (Array.isArray(data.categories) && data.categories.length > 0) || (Array.isArray(data.incomeCategories) && data.incomeCategories.length > 0) || (Array.isArray(data.paymentMethods) && data.paymentMethods.length > 0) || (data.categoryOrder && (normalizeCategoryOrder(data.categoryOrder).expense.updatedAt || normalizeCategoryOrder(data.categoryOrder).income.updatedAt || normalizeCategoryOrder(data.categoryOrder).payment.updatedAt)) || round2(data.income) > 0 || (Array.isArray(data.incomes) && data.incomes.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0) || isValidISODate(data.incomeDate) || (data.savings && ((data.savings.goals || []).length || (data.savings.transactions || []).length || (data.savings.deletedGoals || []).length || (data.savings.deletedRecords || []).length || (data.savings.rollover && data.savings.rollover.enabled))) || (Array.isArray(data.accounts)&&data.accounts.length) || (Array.isArray(data.accountTransfers)&&data.accountTransfers.length));
   }
   function hasMeaningfulLocalData() {
     if (!state || state.demoSeed) return false;
     var budgets = state.budgets || {};
     return !!(chartColorTheme !== DEFAULT_CHART_COLOR_THEME || incomeEntries().length || state.expenses.length || (state.categories && state.categories.length) || (state.incomeCategories && state.incomeCategories.length) || (state.paymentMethods && state.paymentMethods.length) || (state.categoryOrder && (state.categoryOrder.expense.updatedAt || state.categoryOrder.income.updatedAt || state.categoryOrder.payment.updatedAt)) ||
-      (state.savings && ((state.savings.goals || []).length || (state.savings.transactions || []).length || (state.savings.deletedGoals || []).length || (state.savings.deletedRecords || []).length || state.savings.rollover.enabled)) ||
+      (state.savings && ((state.savings.goals || []).length || (state.savings.transactions || []).length || (state.savings.deletedGoals || []).length || (state.savings.deletedRecords || []).length || state.savings.rollover.enabled)) || (state.accounts&&state.accounts.length) || (state.accountTransfers&&state.accountTransfers.length) ||
       (budgets.weeklyConfigured && Number(budgets.weekly) >= 0) || (budgets.monthlyConfigured && Number(budgets.monthly) >= 0));
   }
   function mergeRecordsById(remoteRows, localRows) {
@@ -5650,6 +5711,9 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       var previous = map[id];
       if (previous && !Object.prototype.hasOwnProperty.call(entry, 'paymentMethod') && Object.prototype.hasOwnProperty.call(previous, 'paymentMethod')) {
         entry = Object.assign({}, entry, { paymentMethod: previous.paymentMethod });
+      }
+      if (previous && !Object.prototype.hasOwnProperty.call(entry, 'accountId') && Object.prototype.hasOwnProperty.call(previous, 'accountId')) {
+        entry = Object.assign({}, entry, { accountId: previous.accountId });
       }
       map[id] = entry;
     });
@@ -5713,6 +5777,11 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     };
   }
 
+  function mergeLatestRecords(remoteRows,localRows) {
+    var map=Object.create(null);
+    (Array.isArray(remoteRows)?remoteRows:[]).concat(Array.isArray(localRows)?localRows:[]).forEach(function(row){if(!row||!row.id)return;var old=map[row.id];if(!old||Number(row.updatedAt||row.createdAt||0)>=Number(old.updatedAt||old.createdAt||0))map[row.id]=row;});
+    return Object.keys(map).map(function(id){return map[id]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
+  }
   function mergeCloudSnapshots(localData, remoteData) {
     var local = normalizeSnapshot(localData), remote = normalizeSnapshot(remoteData);
     if (!local) return remote;
@@ -5747,6 +5816,10 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categoryOrder: mergeCategoryOrders(local.categoryOrder, remote.categoryOrder), categoryColors:normalizeCategoryColors(Object.assign({},local.categoryColors,remote.categoryColors)),
       budgets: budgets,
       savings: savings,
+      accounts:mergeLatestRecords(remote.accounts,local.accounts), accountTransfers:mergeLatestRecords(remote.accountTransfers,local.accountTransfers),
+      accountTrackingStartDate:local.accountTrackingStartDate||remote.accountTrackingStartDate,
+      accountTrackingStartedAt:Math.max(local.accountTrackingStartedAt||0,remote.accountTrackingStartedAt||0),
+      accountDefaultId:local.accountDefaultId||remote.accountDefaultId,
       lang: local.lang || remote.lang,
       theme: local.theme || remote.theme,
       chartColorTheme: local.chartColorTheme !== DEFAULT_CHART_COLOR_THEME ? local.chartColorTheme : remote.chartColorTheme
@@ -5799,7 +5872,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     }
     var receivedFingerprint = fingerprint(remote);
     suppressCloud = true;
-    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, paymentMethods: remote.paymentMethods, categoryOrder: remote.categoryOrder, categoryColors:normalizeCategoryColors(remote.categoryColors), expenses: remote.expenses, savings: remote.savings, demoSeed: false };
+    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, paymentMethods: remote.paymentMethods, categoryOrder: remote.categoryOrder, categoryColors:normalizeCategoryColors(remote.categoryColors), expenses: remote.expenses, savings: remote.savings, accounts:remote.accounts, accountTransfers:remote.accountTransfers, accountTrackingStartDate:remote.accountTrackingStartDate, accountTrackingStartedAt:remote.accountTrackingStartedAt, accountDefaultId:remote.accountDefaultId, demoSeed: false };
     document.documentElement.classList.toggle('dark', remote.theme === 'dark');
     storage.set(THEME_KEY, remote.theme);
     chartColorTheme = normalizeChartColorTheme(remote.chartColorTheme);
@@ -6456,6 +6529,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var knownPayment = paymentMethodNames().filter(function(name) { return name.toLocaleLowerCase() === savedPaymentMethod.toLocaleLowerCase(); })[0];
     var savedPaymentIsKnown = !!knownPayment || savedPaymentMethod === 'Other';
     if (els.transactionEditPaymentMethod) els.transactionEditPaymentMethod.value = !savedPaymentMethod ? '' : (savedPaymentIsKnown ? (knownPayment || 'Other') : 'Other');
+    if(els.transactionEditAccount){fillAccountSelect(els.transactionEditAccount,entry.accountId,entry.paymentMethod);if(els.transactionEditAccountWrap)els.transactionEditAccountWrap.classList.toggle('hidden',!entry.accountId||!accountTrackingActive());}
     if (els.transactionEditPaymentCustom) els.transactionEditPaymentCustom.value = savedPaymentMethod && !savedPaymentIsKnown ? savedPaymentMethod : '';
     syncPaymentCustomUI(els.transactionEditPaymentMethod, els.transactionEditPaymentCustomWrap, els.transactionEditPaymentCustom, false);
     if (els.transactionEditPaymentWrap) els.transactionEditPaymentWrap.classList.toggle('hidden', isIncome);
@@ -6530,6 +6604,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     if (els.dayTxPaymentCustom) els.dayTxPaymentCustom.value = '';
     syncPaymentCustomUI(els.dayTxPaymentMethod, els.dayTxPaymentCustomWrap, els.dayTxPaymentCustom, false);
     renderCategoryButtons(els.dayTxPaymentMethod);
+    if(els.dayTxAccount)fillAccountSelect(els.dayTxAccount,entry.accountId||suggestedAccountId(payment),payment);
     document.getElementById('duplicateExpenseNote').classList.remove('hidden');
     if (duplicateMissingCategory || duplicateMissingPayment) showError(els.dayTxError, t('duplicate.chooseMissing'));
     // Focus the informational title without opening the amount calculator automatically.
@@ -6548,7 +6623,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       entry = findTransactionForEdit('expense', id);
       if (!canDuplicateExpense(entry)) return;
       if (fromEditor && (!editingTransaction || editingTransaction.id !== id)) return;
-      var template = {amount:entry.amount, description:entry.description, category:entry.category, paymentMethod:entry.paymentMethod};
+      var template = {amount:entry.amount, description:entry.description, category:entry.category, paymentMethod:entry.paymentMethod, accountId:entry.accountId};
       var returnTarget = fromEditor ? transactionEditReturnFocus : trigger;
       if (fromEditor) await new Promise(function(resolve) { closeTransactionEdit(false, resolve); });
       if (draftOpen) await new Promise(function(resolve) { closeDayTxModal(resolve); });
@@ -6601,6 +6676,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       entry.amount = amount;
       entry.description = description;
       entry.source = addUserIncomeSource(source);
+      if(entry.accountId&&els.transactionEditAccount)entry.accountId=accountIdForDate(els.transactionEditAccount.value,entry.date)||entry.accountId;
       if (String(entry.id) === PRIMARY_INCOME_ID) { state.budgets.weekly = amount; state.budgets.weeklyConfigured = true; }
       if (String(entry.id) === MONTHLY_BUDGET_INCOME_ID) { state.budgets.monthly = amount; state.budgets.monthlyConfigured = true; }
       syncLegacyIncomeFields(); syncIncomeInputs();
@@ -6632,6 +6708,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       entry.description = description;
       entry.category = category;
       entry.paymentMethod = addUserPaymentMethod(paymentMethodFromSelection(els.transactionEditPaymentMethod, els.transactionEditPaymentCustom));
+      if(entry.accountId&&els.transactionEditAccount)entry.accountId=accountIdForDate(els.transactionEditAccount.value,entry.date)||entry.accountId;
     }
     if (editingTransaction.type === 'expense') {
       refreshExpenseCategoryOptions(els.expCategory ? els.expCategory.value : 'Other');
@@ -7345,6 +7422,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     if (els.dayTxPaymentWrap) els.dayTxPaymentWrap.classList.toggle('hidden', isIncome);
     if (els.dayTxReceiptTools) els.dayTxReceiptTools.classList.toggle('hidden', isIncome);
     if (els.dayTxPaymentCustomWrap) els.dayTxPaymentCustomWrap.classList.toggle('hidden', isIncome || !els.dayTxPaymentMethod || els.dayTxPaymentMethod.value !== 'Other');
+    syncAccountSelectors();
     if (els.dayTxCategoryLabel) els.dayTxCategoryLabel.textContent = t(isIncome ? 'daytx.source' : 'common.category');
     if (els.dayTxDesc) els.dayTxDesc.placeholder = t(isIncome ? 'daytx.incomeDescPh' : 'day.descPh');
     if (els.dayTxSubmitLabel) els.dayTxSubmitLabel.textContent = t(isIncome ? 'daytx.addIncome' : 'common.addExpense');
@@ -7545,8 +7623,110 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   var swapMotionPreference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   if (swapMotionPreference && swapMotionPreference.addEventListener) swapMotionPreference.addEventListener('change', function(e) { if (e.matches) cancelAllSwapAnimations(); });
 
+  function accountRows(){return normalizeAccounts(state.accounts);}
+  function getAccount(id){return accountRows().find(function(a){return a.id===String(id||'')&&!a.archived})||null;}
+  function accountBalances(){
+    var accounts=accountRows().filter(function(a){return !a.archived;}), totals=Object.create(null), start=Number(state.accountTrackingStartedAt)||0;
+    accounts.forEach(function(a){totals[a.id]=round2(a.openingBalance);});
+    function add(id,amount){if(totals[id]!=null)totals[id]=round2(totals[id]+amount);}
+    (state.expenses||[]).forEach(function(e){if(e&&e.accountId&&Number(e.createdAt)>=start&&e.kind!=='savings-transfer')add(e.accountId,-Number(e.amount||0));});
+    incomeEntries().forEach(function(e){if(e&&e.accountId&&Number(e.createdAt)>=start&&e.kind!=='savings-withdrawal')add(e.accountId,Number(e.amount||0));});
+    (state.accountTransfers||[]).forEach(function(x){if(!x.deleted&&Number(x.createdAt)>=start){add(x.fromAccountId,-Number(x.amount||0));add(x.toAccountId,Number(x.amount||0));}});
+    var sv=state.savings||normalizeSavings({});
+    (sv.transactions||[]).forEach(function(x){if(x.accountId&&Number(x.createdAt)>=start){add(x.accountId,x.type==='deposit'?-Number(x.amount||0):Number(x.amount||0));}});
+    return totals;
+  }
+  function accountTotal(){var b=accountBalances();return round2(Object.keys(b).reduce(function(sum,id){return sum+Number(b[id]||0);},0));}
+  function accountTrackingActive(){return !!(state.accountTrackingStartedAt&&accountRows().length);}
+  function suggestedAccountId(method){
+    var rows=accountRows().filter(function(a){return !a.archived;}),m=String(method||'').toLowerCase();
+    var type=m==='cash'?'cash':m==='octopus'?'octopus':m==='payme'?'payme':null;
+    var match=type&&rows.find(function(a){return a.type===type;});
+    return (match||getAccount(state.accountDefaultId)||rows.find(function(a){return a.type==='bank';})||rows[0]||{}).id||'';
+  }
+  function accountIdForDate(id,date){
+    if(!accountTrackingActive()||!id||!getAccount(id))return '';
+    if(isValidISODate(date)&&isValidISODate(state.accountTrackingStartDate)&&date<state.accountTrackingStartDate)return '';
+    return String(id);
+  }
+  function fillAccountSelect(select,selectedId,method){
+    if(!select)return;
+    var rows=accountRows().filter(function(a){return !a.archived;}),current=selectedId||select.value||suggestedAccountId(method);
+    select.innerHTML=rows.length?rows.map(function(a){return '<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.name)+'</option>';}).join(''):'<option value="">'+escapeHtml(t('account.none'))+'</option>';
+    select.disabled=!rows.length;
+    select.value=rows.some(function(a){return a.id===current;})?current:(rows[0]?rows[0].id:'');
+  }
+  function syncAccountSelectors(){
+    var active=accountTrackingActive();
+    if(els.expAccountWrap)els.expAccountWrap.classList.toggle('hidden',!active);
+    if(els.dayTxAccountWrap)els.dayTxAccountWrap.classList.toggle('hidden',!active);
+    if(els.transactionEditAccountWrap){var entry=editingTransaction&&findTransactionForEdit(editingTransaction.type,editingTransaction.id);els.transactionEditAccountWrap.classList.toggle('hidden',!active||!entry||!entry.accountId);}
+    if(els.expAccount)fillAccountSelect(els.expAccount,els.expAccount.value,paymentMethodFromSelection(els.expPaymentMethod,els.expPaymentCustom));
+    if(els.dayTxAccount)fillAccountSelect(els.dayTxAccount,els.dayTxAccount.value,paymentMethodFromSelection(els.dayTxPaymentMethod,els.dayTxPaymentCustom));
+    if(els.transactionEditAccount){var e=editingTransaction&&findTransactionForEdit(editingTransaction.type,editingTransaction.id);fillAccountSelect(els.transactionEditAccount,e&&e.accountId,e&&e.paymentMethod);}
+    if(els.savingsAccountSelect)fillAccountSelect(els.savingsAccountSelect,els.savingsAccountSelect.value,'');
+    var rolloverSource=document.getElementById('rolloverSourceAccount');if(rolloverSource)fillAccountSelect(rolloverSource,state.accountDefaultId,'');
+    var dayLabel=document.getElementById('dayTxAccountLabel');if(dayLabel)dayLabel.textContent=t(dayTxType==='income'?'account.to':'account.from');
+    var editLabel=document.getElementById('transactionEditAccountLabel');if(editLabel)editLabel.textContent=t(editingTransaction&&editingTransaction.type==='income'?'account.to':'account.from');
+    var savingsLabel=document.getElementById('savingsAccountLabel');if(savingsLabel)savingsLabel.textContent=t(els.savingsAction&&els.savingsAction.value==='withdraw'?'account.savingsTo':'account.savingsFrom');
+  }
+  function renderAccountSummary(){
+    var host=document.getElementById('accountSummaryRows'),hint=document.getElementById('accountSummaryHint');if(!host)return;
+    var rows=accountRows().filter(function(a){return !a.archived;}),balances=accountBalances();
+    if(!rows.length){host.innerHTML='';if(hint){hint.textContent=t('account.setupHint');hint.classList.remove('hidden');}return;}
+    host.innerHTML=rows.map(function(a){return '<div class="mini-row"><span>'+escapeHtml(a.name)+'</span><strong>'+escapeHtml(fmt(balances[a.id]||0))+'</strong></div>';}).join('')+'<div class="mini-row account-balance-total"><span>'+escapeHtml(t('account.total'))+'</span><strong>'+escapeHtml(fmt(accountTotal()))+'</strong></div>';
+    if(hint){hint.textContent=t('account.startDate',{date:displayDate(state.accountTrackingStartDate)});hint.classList.remove('hidden');}
+  }
+  function renderAccountManager(){
+    var modal=document.getElementById('accountsModal');if(!modal)return;
+    var rows=accountRows().filter(function(a){return !a.archived;}),balances=accountBalances(),list=document.getElementById('accountsList');
+    document.getElementById('accountSetupForm').classList.toggle('hidden',rows.length>0);
+    document.getElementById('accountAddBtn').classList.toggle('hidden',!rows.length);
+    document.getElementById('accountNewTransferBtn').classList.toggle('hidden',!rows.length);
+    document.getElementById('accountTransferForm').classList.add('hidden');
+    document.getElementById('accountEditForm').classList.add('hidden');
+    document.getElementById('accountTransfersHeading').classList.toggle('hidden',!rows.length);
+    list.innerHTML=rows.map(function(a){return '<div class="account-list-row"><span><strong>'+escapeHtml(a.name)+'</strong><br><small class="account-type-badge">'+escapeHtml(t('account.'+a.type))+'</small></span><span><strong>'+escapeHtml(fmt(balances[a.id]||0))+'</strong> <button class="chip" type="button" data-account-edit="'+escapeHtml(a.id)+'">'+escapeHtml(t('account.edit'))+'</button></span></div>';}).join('');
+    var activeTransfers=(state.accountTransfers||[]).filter(function(x){return !x.deleted;}).slice().sort(function(a,b){return b.createdAt-a.createdAt;}).slice(0,8),transferList=document.getElementById('accountTransfersList');
+    transferList.innerHTML=activeTransfers.map(function(x){var from=getAccount(x.fromAccountId),to=getAccount(x.toAccountId);return '<li><span>'+escapeHtml(displayDate(x.date))+' · '+escapeHtml(from?from.name:t('account.unknown'))+' → '+escapeHtml(to?to.name:t('account.unknown'))+(x.description?' · '+escapeHtml(x.description):'')+'</span><strong>'+escapeHtml(fmt(x.amount))+'</strong><button type="button" class="chip" data-transfer-delete="'+escapeHtml(x.id)+'" aria-label="'+escapeHtml(t('account.deleteTransfer'))+'">×</button></li>';}).join('');
+    var from=document.querySelector('#accountTransferForm [name="from"]'),to=document.querySelector('#accountTransferForm [name="to"]');
+    if(from)fillAccountSelect(from,state.accountDefaultId,'');if(to)fillAccountSelect(to,rows.find(function(a){return a.type==='octopus';})?.id||rows[1]?.id||'', '');
+    syncAccountSelectors();
+  }
+  function openAccountsModal(showTransfer){
+    renderAccountManager();openModalOverlay(document.getElementById('accountsModal'));
+    if(showTransfer&&accountTrackingActive())openAccountTransferForm();
+    else if(!accountTrackingActive())document.querySelector('#accountSetupForm input[name="bank"]').focus();
+  }
+  function closeAccountsModal(){closeModalOverlay(document.getElementById('accountsModal'));}
+  function openAccountTransferForm(){document.getElementById('accountEditForm').classList.add('hidden');document.getElementById('accountTransferForm').classList.remove('hidden');renderAccountManager();document.getElementById('accountTransferForm').classList.remove('hidden');document.querySelector('#accountTransferForm [name="amount"]').focus();}
+  function editAccount(id){var a=getAccount(id);if(!a)return;var f=document.getElementById('accountEditForm');f.elements.namedItem('id').value=a.id;f.elements.namedItem('name').value=a.name;f.elements.namedItem('type').value=a.type;f.elements.namedItem('openingBalance').value=String(a.openingBalance);document.getElementById('accountEditTitle').textContent=t('account.editTitle');f.classList.remove('hidden');document.getElementById('accountTransferForm').classList.add('hidden');document.getElementById('accountName').focus();}
+  var accountSummaryToggle=document.getElementById('accountSummaryToggle');if(accountSummaryToggle)accountSummaryToggle.addEventListener('click',function(){var expanded=this.getAttribute('aria-expanded')==='true',panel=document.getElementById('accountSummaryPanel');this.setAttribute('aria-expanded',String(!expanded));document.querySelector('.account-summary').classList.toggle('is-collapsed',expanded);if(panel){panel.setAttribute('aria-hidden',String(expanded));panel.inert=expanded;}});
+  var manageAccountsBtn=document.getElementById('manageAccountsBtn');if(manageAccountsBtn)manageAccountsBtn.addEventListener('click',function(){openAccountsModal(false);});
+  var accTransferBtn=document.getElementById('accountTransferBtn');if(accTransferBtn)accTransferBtn.addEventListener('click',function(){openAccountsModal(true);});
+  var accClose=document.getElementById('accountsClose');if(accClose)accClose.addEventListener('click',closeAccountsModal);
+  document.getElementById('accountsModal').addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();closeAccountsModal();}});
+  document.getElementById('accountsModal').addEventListener('click',function(e){if(e.target===this)closeAccountsModal();});
+  document.getElementById('accountAddBtn').addEventListener('click',function(){var f=document.getElementById('accountEditForm');f.reset();f.elements.namedItem('id').value='';document.getElementById('accountEditTitle').textContent=t('account.addTitle');f.classList.remove('hidden');document.getElementById('accountTransferForm').classList.add('hidden');document.getElementById('accountName').focus();});
+  document.getElementById('accountEditCancel').addEventListener('click',function(){document.getElementById('accountEditForm').classList.add('hidden');});
+  document.getElementById('accountNewTransferBtn').addEventListener('click',openAccountTransferForm);
+  document.getElementById('accountTransferCancel').addEventListener('click',function(){document.getElementById('accountTransferForm').classList.add('hidden');});
+  document.getElementById('accountsList').addEventListener('click',function(e){var edit=e.target.closest('[data-account-edit]');if(edit){editAccount(edit.dataset.accountEdit);return;}var del=e.target.closest('[data-transfer-delete]');if(del){var tx=(state.accountTransfers||[]).find(function(x){return x.id===del.dataset.transferDelete;});if(tx){tx.deleted=true;tx.updatedAt=Date.now();save();render();renderAccountManager();}}});
+  document.getElementById('accountSetupForm').addEventListener('submit',function(e){
+    e.preventDefault();var f=this,raw=f.elements.namedItem('bank').value,n=Number(raw),values=[];if(raw===''||!isFinite(n)||n<0){showError(document.getElementById('accountSetupError'),t('account.invalidBalance'));return;}values.push(round2(n));
+    clearError(document.getElementById('accountSetupError'));var now=Date.now(),date=toLocalISO(new Date()),type='bank';state.accounts=[{id:uid(),name:t('account.bank'),type:type,openingBalance:values[0],createdAt:now,updatedAt:now,archived:false}];state.accountTransfers=[];state.accountTrackingStartedAt=now;state.accountTrackingStartDate=date;state.accountDefaultId=state.accounts[0].id;state.demoSeed=false;save();render();renderAccountManager();showToast(t('account.setupSaved'),'success');
+  });
+  document.getElementById('accountEditForm').addEventListener('submit',function(e){
+    e.preventDefault();var f=this,id=String(f.elements.namedItem('id').value||''),name=String(f.elements.namedItem('name').value||'').trim().slice(0,48),type=f.elements.namedItem('type').value,raw=f.elements.namedItem('openingBalance').value,opening=Number(raw);if(!name||raw===''||!isFinite(opening)||opening<0){showToast(t('account.invalidBalance'),'danger');return;}var now=Date.now(),list=accountRows(),old=list.find(function(a){return a.id===id;});if(old){old.name=name;old.type=type;old.openingBalance=round2(opening);old.updatedAt=now;}else{var created={id:uid(),name:name,type:type,openingBalance:round2(opening),createdAt:now,updatedAt:now,archived:false};list.push(created);state.accountTrackingStartedAt=state.accountTrackingStartedAt||now;state.accountTrackingStartDate=state.accountTrackingStartDate||toLocalISO(new Date());if(!state.accountDefaultId)state.accountDefaultId=created.id;}state.accounts=list;state.demoSeed=false;save();render();renderAccountManager();showToast(t('account.saved'),'success');
+  });
+  document.getElementById('accountTransferForm').addEventListener('submit',function(e){e.preventDefault();var f=this,from=f.elements.namedItem('from').value,to=f.elements.namedItem('to').value,raw=f.elements.namedItem('amount').value,amount=round2(Number(raw)),description=String(f.elements.namedItem('description').value||'').trim().slice(0,80);if(!getAccount(from)||!getAccount(to)||from===to||raw===''||!isFinite(amount)||amount<=0){showError(document.getElementById('accountTransferError'),t('account.invalidTransfer'));return;}state.accountTransfers=normalizeAccountTransfers(state.accountTransfers).concat({id:uid(),fromAccountId:from,toAccountId:to,amount:amount,description:description,date:toLocalISO(new Date()),createdAt:Date.now(),updatedAt:Date.now(),deleted:false});state.demoSeed=false;save();render();renderAccountManager();f.reset();document.getElementById('accountTransferForm').classList.add('hidden');showToast(t('account.transferSaved'),'success');});
+  document.querySelectorAll('[data-account-payment]').forEach(function(select){select.addEventListener('change',function(){var dest=select.dataset.accountPayment==='expense'?els.expAccount:els.dayTxAccount;if(dest)fillAccountSelect(dest,suggestedAccountId(select===els.expPaymentMethod?paymentMethodFromSelection(els.expPaymentMethod,els.expPaymentCustom):paymentMethodFromSelection(els.dayTxPaymentMethod,els.dayTxPaymentCustom)),paymentMethodFromSelection(select,select===els.expPaymentMethod?els.expPaymentCustom:els.dayTxPaymentCustom));});});
+  if(els.expPaymentMethod)els.expPaymentMethod.dataset.accountPayment='expense';if(els.dayTxPaymentMethod)els.dayTxPaymentMethod.dataset.accountPayment='day';
+  function showAccountTransfer(){openAccountsModal(true);}
+
   function render() {
     refreshPaymentMethodOptions();
+    syncAccountSelectors(); renderAccountSummary();
     renderCategoryOrderLists();
     var snapshot = selectedPeriodSnapshot();
     var chartsSnapshot = chartPeriodSnapshot();
@@ -7735,7 +7915,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     save(); render();
     if (announce) showToast(t(key === 'monthly' ? 'budget.toastMonthly' : 'budget.toastWeekly', { amount: fmt(amount) }), 'success');
   }
-  function addIncome(amount, description, source, date) {
+  function addIncome(amount, description, source, date, accountId) {
     var entry = {
       id: uid(),
       amount: round2(amount),
@@ -7744,6 +7924,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       date: isValidISODate(date) ? date : toLocalISO(new Date()),
       createdAt: Date.now()
     };
+    var targetAccount=accountIdForDate(accountId,entry.date);if(targetAccount)entry.accountId=targetAccount;
     state.incomes = incomeEntries().concat(entry);
     state.demoSeed = false;
     selectedDateISO = entry.date;
@@ -7771,7 +7952,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     (function () {
       var linkedSavingsIncomes = incomeEntries().filter(function (entry) { return entry.kind === 'savings-withdrawal'; });
       var linkedSavingsExpenses = state.expenses.filter(function (entry) { return entry.kind === 'savings-transfer'; });
-      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), demoSeed: false };
+      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), accounts:state.accounts||[], accountTransfers:state.accountTransfers||[], accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStartedAt:state.accountTrackingStartedAt||0, accountDefaultId:state.accountDefaultId||'', demoSeed: false };
         syncIncomeInputs();
       save(); render();
       showToast(t('inc.resetToast'));
@@ -7954,7 +8135,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   /* ============================================================
      8. EVENTS — Expenses
   ============================================================ */
-  function addExpense(amount, description, category, date, paymentMethod) {
+  function addExpense(amount, description, category, date, paymentMethod, accountId) {
     var finalCategory = addUserCategory(category || 'Other') || 'Other';
     var entry = {
       id: uid(), amount: round2(amount), description: (description || '').trim(),
@@ -7962,6 +8143,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       date: isValidISODate(date) ? date : toLocalISO(new Date()),
       createdAt: Date.now()
     };
+    var linkedAccount=accountIdForDate(accountId,entry.date);if(linkedAccount)entry.accountId=linkedAccount;
     state.expenses.push(entry);
     state.demoSeed = false;
     refreshExpenseCategoryOptions(entry.category);
@@ -7983,7 +8165,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     else if (selectedCategory === ADD_CUSTOM_CATEGORY) selectedCategory = 'Other';
     clearError(els.expenseError);
 
-    var entry = addExpense(amount, els.expDesc.value, selectedCategory, date, paymentMethodFromSelection(els.expPaymentMethod, els.expPaymentCustom));
+    var entry = addExpense(amount, els.expDesc.value, selectedCategory, date, paymentMethodFromSelection(els.expPaymentMethod, els.expPaymentCustom), els.expAccount&&els.expAccount.value);
     showToast(t('exp.toastAdded', { amount: fmt(entry.amount), remaining: fmt(periodRemaining()) }), 'success');
 
     els.expAmount.value = ''; els.expDesc.value = ''; els.expCustomCategory.value = '';
@@ -8004,8 +8186,10 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   });
   if (els.expPaymentMethod) els.expPaymentMethod.addEventListener('change', function () {
     syncPaymentCustomUI(els.expPaymentMethod, els.expPaymentCustomWrap, els.expPaymentCustom, true);
+    if(els.expAccount)fillAccountSelect(els.expAccount,suggestedAccountId(paymentMethodFromSelection(els.expPaymentMethod,els.expPaymentCustom)),paymentMethodFromSelection(els.expPaymentMethod,els.expPaymentCustom));
   });
   syncPaymentCustomUI(els.expPaymentMethod, els.expPaymentCustomWrap, els.expPaymentCustom, false);
+  if (els.dayTxPaymentMethod) els.dayTxPaymentMethod.addEventListener('change',function(){if(els.dayTxAccount)fillAccountSelect(els.dayTxAccount,suggestedAccountId(paymentMethodFromSelection(els.dayTxPaymentMethod,els.dayTxPaymentCustom)),paymentMethodFromSelection(els.dayTxPaymentMethod,els.dayTxPaymentCustom));});
   if (els.dayTxCategory) els.dayTxCategory.addEventListener('change', function () {
     var showCustom = dayTxType === 'income' ? els.dayTxCategory.value === 'Other Income' : (els.dayTxCategory.value === 'Other' || els.dayTxCategory.value === ADD_CUSTOM_CATEGORY);
     if (els.dayTxCustomCategoryWrap) els.dayTxCustomCategoryWrap.classList.toggle('hidden', !showCustom);
@@ -9105,7 +9289,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
         if (reservedIncomeSource(modalCustom)) { showError(els.dayTxError, t('src.reserved')); els.dayTxCustomCategory.focus(); return; }
         categoryOrSource = modalCustom;
       }
-      var incomeEntry = addIncome(amount, description, categoryOrSource, date);
+      var incomeEntry = addIncome(amount, description, categoryOrSource, date, els.dayTxAccount&&els.dayTxAccount.value);
       closeDayTxModal();
       showToast(t('daytx.incomeAddedOn', {
         amount: fmt(incomeEntry.amount),
@@ -9113,7 +9297,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
         remaining: fmt(periodRemaining())
       }), 'success');
     } else {
-      var expenseEntry = addExpense(amount, description, categoryOrSource, date, paymentMethodFromSelection(els.dayTxPaymentMethod, els.dayTxPaymentCustom));
+      var expenseEntry = addExpense(amount, description, categoryOrSource, date, paymentMethodFromSelection(els.dayTxPaymentMethod, els.dayTxPaymentCustom), els.dayTxAccount&&els.dayTxAccount.value);
       if (reminderDraft) { rComplete(reminderDraft.id, 'recorded', reminderDraft.due); reminderDraft = null; }
       closeDayTxModal();
       showToast(t('exp.toastAddedOn', {
@@ -9265,10 +9449,11 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var type = els.savingsAction.value === 'withdraw' ? 'withdraw' : 'deposit';
     if (!goalId) { showToast(t('savings.noGoalSelected'), 'danger'); return; }
     if (!isFinite(amount) || amount <= 0) { showToast(t('savings.invalid'), 'danger'); return; }
+    if(accountTrackingActive()&&!getAccount(els.savingsAccountSelect&&els.savingsAccountSelect.value)){showToast(t('account.invalidTransfer'),'danger');return;}
     var goal = state.savings.goals.filter(function (g) { return g.id === goalId; })[0];
     if (type === 'withdraw' && (!goal || amount > goal.balance)) { showToast(t('savings.insufficient'), 'danger'); return; }
     var oldGoalBalance = goal ? goal.balance : 0, oldGoalTarget = goal ? goal.target : 0;
-    if (!recordSavingsMovement(goalId, type, amount, 'manual')) { showToast(t('savings.noGoalSelected'), 'danger'); return; }
+    if (!recordSavingsMovement(goalId, type, amount, 'manual', null, els.savingsAccountSelect&&els.savingsAccountSelect.value)) { showToast(t('savings.noGoalSelected'), 'danger'); return; }
     pendingSavingsJarAnimation = { id:goalId, oldBalance:oldGoalBalance };
     els.savingsAmount.value = '';
     save(); render();
@@ -9300,6 +9485,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   els.weekLabel.textContent = weekRangeLabel();
   syncIncomeInputs();
   els.expDate.value = selectedDateISO;
+  syncAccountSelectors(); renderAccountSummary();
   rSetup();
   applyLanguage(currentLang); // restore saved language (also syncs theme + renders)
   switchView(storage.get(VIEW_KEY) || 'dashboard', true); // restore last view
@@ -9876,5 +10062,6 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65e9152bf6d2b25',t:'MTc5NjU5NDQ3MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65e9152bf6d2b25',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
