@@ -22,7 +22,8 @@
       document.documentElement.classList.add('dark');
     }
     var l = localStorage.getItem('weeklyBudget.lang');
-    if (l) document.documentElement.lang = l;
+    if (l === 'zh-Hans') l = 'zh-Hant';
+    if (l === 'en' || l === 'zh-Hant') document.documentElement.lang = l;
   } catch (e) { /* storage unavailable — fall back to light */ }
 </script>
 
@@ -211,7 +212,7 @@
   }
   .field:focus{ outline:none; border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.25); }
   .field::placeholder{ color:var(--muted); opacity:.75; }
-  .receipt-scan-tools{ margin:.75rem 0 .25rem; }
+  .receipt-scan-tools{ margin:.75rem 0 .25rem; } .receipt-privacy-note{font-size:.76rem;line-height:1.45;max-width:42rem;}
   .receipt-scan-tools .helper{ margin:.5rem 0 0; }
   .receipt-scan-tools .helper.error{ color:#dc2626; }
   #receiptScanButton:disabled, #dayTxReceiptScanButton:disabled{ opacity:.65; cursor:wait; }
@@ -1809,10 +1810,6 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           <svg class="lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           <span>繁體中文</span>
         </button>
-        <button type="button" class="lang-option" role="menuitemradio" aria-checked="false" data-lang="zh-Hans">
-          <svg class="lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          <span>简体中文</span>
-        </button>
       </div>
     </div>
     <button id="themeToggle" type="button" class="theme-switch" aria-label="Toggle colour theme" aria-pressed="false">
@@ -1985,7 +1982,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
             <details><summary><span class="disclosure-label" data-i18n="order.payment">Payment methods</span></summary><p class="payment-order-hint" data-i18n="order.paymentHint">The first six are your quick choices. Other is always shown.</p><ol id="paymentCategoryOrderList" class="category-order-list"></ol></details>
             <span class="category-order-status" id="categoryOrderStatus" role="status" aria-live="polite"></span>
           </div><div class="setting-row">
-            <span><span class="s-label" data-i18n="receipt.serverTitle">AI receipt scanning</span><span class="s-hint" data-i18n="receipt.serverHint">Securely provided after sign-in, with a daily usage limit.</span></span>
+            <span><span class="s-label" data-i18n="receipt.serverTitle">AI receipt scanning</span><span class="s-hint" data-i18n="receipt.serverHint">Receipt images and expense categories are sent to a service that uses an AI provider.</span></span>
           </div><h3 class="settings-group-title" data-i18n="settings.visual">Appearance</h3><div class="setting-row">
             <span><span class="s-label" data-i18n="set.appearance">Appearance</span><span class="s-hint" id="settingsThemeLabel">Light mode is on</span></span>
             <button type="button" class="chip" id="settingsThemeBtn" data-i18n="set.themeBtn">Toggle theme</button>
@@ -2178,6 +2175,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           <div class="receipt-scan-tools">
             <input class="hidden" id="receiptImageInput" type="file" accept="image/*" />
             <button type="button" class="btn-secondary" id="receiptScanButton" data-receipt-target="dashboard" data-i18n="receipt.scanButton">Scan receipt with AI</button>
+            <p class="helper receipt-privacy-note" data-i18n="receipt.privacy">Scanning sends the receipt image and expense categories to WeeklyBudget’s receipt-scanning service for processing by an AI provider. Avoid receipts with details you don’t want processed. Results fill a draft; review before adding.</p>
             <p class="helper hidden" id="receiptScanStatus" role="status" aria-live="polite"></p>
           </div>
 
@@ -2709,6 +2707,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       <div class="receipt-scan-tools hidden" id="dayTxReceiptTools">
         <input class="hidden" id="dayTxReceiptImageInput" type="file" accept="image/*" />
         <button type="button" class="btn-secondary" id="dayTxReceiptScanButton" data-receipt-target="calendar" data-i18n="receipt.scanButton">Scan receipt with AI</button>
+        <p class="helper receipt-privacy-note" data-i18n="receipt.privacy">Scanning sends the receipt image and expense categories to WeeklyBudget’s receipt-scanning service for processing by an AI provider. Avoid receipts with details you don’t want processed. Results fill a draft; review before adding.</p>
         <p class="helper hidden" id="dayTxReceiptScanStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="day-tx-actions">
@@ -2847,8 +2846,8 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   /* ---------- i18n: language state + dictionary ----------
      UI language only — stored data (category keys, descriptions) is
      never translated, so budgets stay identical across languages. */
-  var LOCALES = { 'en': 'en-US', 'zh-Hant': 'zh-Hant-HK', 'zh-Hans': 'zh-Hans-CN' };
-  var LANG_SHORT = { 'en': 'EN', 'zh-Hant': '繁體', 'zh-Hans': '简体' };
+  var LOCALES = { 'en': 'en-US', 'zh-Hant': 'zh-Hant-HK' };
+  var LANG_SHORT = { 'en': 'EN', 'zh-Hant': '繁體' };
   var TRANSLATIONS = {
     en: {
       'doc.title': 'WeeklyBudget — Weekly Budget Tracker',
@@ -3025,7 +3024,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       'exp.descPh': 'e.g. Grocery run at the market',
       'exp.error': 'Please enter an amount greater than 0.',
       'receipt.scanButton': 'Scan receipt with AI',
-      'receipt.serverTitle': 'AI receipt scanning', 'receipt.serverHint': 'Securely provided after sign-in, with a daily usage limit.',
+      'receipt.serverTitle': 'AI receipt scanning', 'receipt.serverHint': 'Receipt images and expense categories are sent to a service that uses an AI provider.', 'receipt.privacy': 'Scanning sends the receipt image and expense categories to WeeklyBudget’s receipt-scanning service for processing by an AI provider. Avoid receipts with details you don’t want processed. Results fill a draft; review before adding.',
       'receipt.authRequired': 'Sign in to your WeeklyBudget account to scan receipts.',
       'receipt.authUnavailable': 'Receipt scanning is temporarily unavailable. Please try again shortly.',
       'receipt.rateLimit': 'Daily receipt-scan limit reached. Try again tomorrow.',
@@ -3405,7 +3404,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       'exp.descPh': '例如：在市場買菜',
       'exp.error': '請輸入大於 0 的金額。',
       'receipt.scanButton': 'AI 掃描收據',
-      'receipt.serverTitle': 'AI 收據掃描', 'receipt.serverHint': '登入後可安全使用，並設有每日使用上限。',
+      'receipt.serverTitle': 'AI 收據掃描', 'receipt.serverHint': '收據圖片及支出分類會交由 WeeklyBudget 收據掃描服務及 AI 服務供應商處理。', 'receipt.privacy': '掃描時，收據圖片及支出分類會傳送至 WeeklyBudget 收據掃描服務，並交由 AI 服務供應商處理。請勿上載含有你不想交由服務處理的資料。結果只會填入草稿；新增前請先核對。',
       'receipt.authRequired': '請登入 WeeklyBudget 帳戶以掃描收據。',
       'receipt.authUnavailable': '收據掃描暫時無法使用，請稍後再試。',
       'receipt.rateLimit': '已達每日收據掃描上限，請明天再試。',
@@ -3609,392 +3608,13 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       'cat.other': '其他', 'cat.savingsTransfer': '儲蓄轉帳',
       'cat.addCustom': '＋新增自訂類別…', 'cat.customLabel': '自訂類別名稱',
       'cat.customPlaceholder': '例如：寵物護理', 'cat.customRequired': '請輸入自訂類別名稱。'
-    },
-    'zh-Hans': {
-      'doc.title': 'WeeklyBudget — 每周预算追踪',
-      'week.range': '{year} 年 {start} – {end}',
-      'date.today': '今天',
-      'date.yesterday': '昨天',
-      'theme.dark': '深色',
-      'theme.light': '浅色',
-      'theme.toLight': '切换至浅色模式',
-      'theme.toDark': '切换至深色模式',
-      'theme.hintDark': '深色模式已开启',
-      'theme.hintLight': '浅色模式已开启',
-      'lang.aria': '选择语言',
-      'nav.aria': '主要页面',
-      'nav.dashboard': '主页',
-      'nav.charts': '图表',
-      'nav.calendar': '日历',
-      'nav.settings': '设置',
-      'nav.dashboardAria': '主页及新增支出',
-      'nav.chartsAria': '图表与分析',
-      'nav.calendarAria': '支出日历',
-      'nav.settingsAria': '预算设置',
-      'nav.savings': '储蓄', 'nav.savingsAria': '储蓄目标',
-      'view.savings.title': '储蓄目标',
-      'view.savings.sub': '建立储蓄目标、追踪进度，并管理存入或取款。',
-      'rollover.title': '自动将剩余资金转入储蓄',
-      'rollover.hint': '在所选每周或每月期间开始时执行',
-      'rollover.preference': '结转偏好设置', 'rollover.prompt': '结转时询问我',
-      'rollover.automated': '完全自动', 'rollover.modeHint': '按照上方当前选择的每周或每月模式。',
-      'rollover.defaultGoal': '默认储蓄目标', 'rollover.promptGoal': '将这笔结余存入',
-      'rollover.noGoals': '一般储蓄（需要时会自动创建）',
-      'rollover.modalTitle': '新周期开始了，顺便存下一笔！',
-      'savings.currentModalTitle': '存入本期剩余资金',
-      'savings.currentModalMessage': '本期还剩 {amount}。请选择要存入的储蓄目标。',
-      'rollover.message': '上期还剩 {amount}。请选择要存入的储蓄目标。',
-      'rollover.depositAll': '全部存入', 'rollover.skip': '跳过／保留',
-      'rollover.autoToast': '结转完成：已将 {amount} 存入储蓄。',
-      'rollover.goalName': '一般储蓄',
-      'savings.total': '储蓄总额', 'savings.goals': '你的储蓄目标',
-      'savings.currentSweepWeekly': '转入本周剩余 ({amount})',
-      'savings.currentSweepMonthly': '转入本月剩余 ({amount})',
-      'savings.manualSweepWeekly': '结算上周剩余 ({amount})',
-      'savings.manualSweepMonthly': '结算上月剩余 ({amount})',
-      'savings.currentSweepHintWeekly': '会从本周可用余额扣除',
-      'savings.currentSweepHintMonthly': '会从本月可用余额扣除',
-      'savings.manualSweepHintWeekly': '不影响本周可用余额',
-      'savings.manualSweepHintMonthly': '不影响本月可用余额',
-      'savings.alreadySwept': '上个周期的结余已转入储蓄。',
-      'savings.nothingToSweep': '上个周期没有可转入储蓄的正数结余。',
-      'savings.deleteGoalAria': '删除储蓄目标 {goal}',
-      'savings.moveGoalUpAria': '将{goal}上移', 'savings.moveGoalDownAria': '将{goal}下移',
-      'savings.confirmDelete': '删除“{goal}”及其 {amount} 余额和活动记录？此操作无法撤销。',
-      'savings.confirmDeleteButton': '确认删除？',
-      'savings.deletedToast': '已删除储蓄目标。',
-      'savings.noGoals': '尚未创建储蓄目标。创建一个目标开始存钱吧。',
-      'savings.createTitle': '创建储蓄目标', 'savings.goalName': '目标名称',
-      'savings.goalPlaceholder': '例如：应急备用金', 'savings.goalTarget': '目标金额（选填）',
-      'savings.addGoal': '+ 新增储蓄目标', 'savings.create': '创建目标', 'savings.transactionTitle': '存入或取款',
-      'savings.chooseGoal': '储蓄目标', 'savings.action': '操作',
-      'glass.presets':'玻璃款式', 'glass.frosted':'磨砂', 'glass.clear':'通透', 'glass.milky':'奶雾', 'glass.dark':'深色', 'background.desktop':'电脑版 Desktop', 'background.mobile':'手机版 Mobile', 'background.device':'编辑背景设备', 'background.hint':'预览显示所选设备。画面小于 768 CSS 像素时使用手机版，否则使用电脑版。', 'background.fit':'照片显示方式', 'background.cover':'填满', 'background.contain':'完整显示 · 模糊填边', 'background.position':'照片对齐位置', 'background.topLeft':'左上', 'background.topCenter':'上中', 'background.topRight':'右上', 'background.centerLeft':'左中', 'background.center':'正中', 'background.centerRight':'右中', 'background.bottomLeft':'左下', 'background.bottomCenter':'下中', 'background.bottomRight':'右下', 'framing.label':'拖动照片调整构图', 'framing.hint':'拖动照片调整构图；也可使用方向键。放大后可移动更多。', 'framing.zoom':'缩放', 'framing.reset':'重设构图', 'framing.solid':'选择照片与玻璃后，即可调整照片构图。', 'wallpaper.title':'已保存壁纸 · 5 个位置', 'wallpaper.hint':'照片和构图会同步到账户；电脑和手机的选择只保留在此浏览器。', 'wallpaper.retry':'重试同步壁纸','wallpaper.confirm':'确认','wallpaper.resolve':'放弃冲突的本地构图', 'savings.quickAmountAria': '增加金额', 'savings.deposit': '存入', 'savings.withdraw': '取款', 'savings.amount': '金额',
-      'savings.saveTransaction': '保存交易', 'savings.history': '最近活动',
-      'savings.noHistory': '存入和取款记录会显示在这里。',
-      'savings.replayJar':'重播“{goal}”的存钱动画', 'savings.reducedMotion':'因已启用减少动态效果，动画已停用。',
-      'savings.viewRecords':'查看所有记录', 'savings.hideRecords':'收起记录', 'savings.noTargetJar':'未设置目标金额', 'savings.jarStart':'储蓄罐从空开始，随着存款逐渐填满。',
-      'savings.goalCount': '{n} 个目标', 'savings.targetProgress': '已达目标 {pct}%',
-      'savings.createdToast': '已创建储蓄目标。', 'savings.goalLimit': '最多可创建 100 个储蓄目标。', 'savings.depositToast': '已存入 {amount}。',
-      'savings.withdrawToast': '已取款 {amount}。',
-      'savings.depositExpenseDescription': '存入储蓄：{goal}', 'savings.withdrawIncomeDescription': '储蓄取款：{goal}',
-      'savings.invalid': '请输入大于零的有效金额。',
-      'savings.noGoalSelected': '请先创建或选择储蓄目标。',
-      'savings.insufficient': '取款金额超过此目标的储蓄余额。',
-      'savings.historyDeposit': '存入', 'savings.historyWithdraw': '取款',
-      'savings.historyRollover': '结转存入',
-      'view.dashboard.title': '主页',
-      'view.dashboard.sub': '新增支出、追踪剩余资金，并查看你的记录。',
-      'view.charts.title': '图表与分析',
-      'view.charts.sub': '查看你本周的金钱流向。',
-      'view.calendar.title': '支出日历',
-      'view.calendar.sub': '按日浏览收入与支出。选择日期以查看或新增交易。',
-      'view.settings.title': '预算设置',
-      'view.settings.sub': '设置你的每周收入并管理数据。',
-      'rem.title': '剩余资金',
-      'rem.progressAria': '已支出收入百分比',
-      'rem.spentLabel': '已支出 {amount}',
-      'rem.pctOfIncome': '占收入 {pct}%',
-      'rem.income': '每周总预算',
-      'rem.spent': '总支出',
-      'rem.safePerDay': '每日可用金额',
-      'rem.daysLeft': '本周剩余天数',
-      'rem.adjust': '在预算设置中调整收入',
-      'period.label': '预算期间',
-      'period.aria': '选择每周或每月预算期间',
-      'period.weekly': '每周',
-      'period.monthly': '每月',
-      'period.navigationAria': '切换图表期间', 'period.previousWeek': '上周', 'period.nextWeek': '下周',
-      'period.previousMonth': '上月', 'period.nextMonth': '下月', 'period.currentWeek': '本周', 'period.currentMonth': '本月',
-      'budget.titleWeekly': '新增每周预算', 'budget.titleMonthly': '新增每月预算',
-      'budget.subWeekly': '设置本周的起始预算。', 'budget.subMonthly': '设置所选月份的预算。',
-      'budget.labelWeekly': '每周预算金额', 'budget.labelMonthly': '每月预算金额',
-      'budget.dateWeekly': '开始周预算日期', 'budget.dateMonthly': '目标月份',
-      'budget.updateWeekly': '更新每周预算', 'budget.updateMonthly': '更新每月预算',
-      'budget.toastWeekly': '每周预算已设为 {amount}。', 'budget.toastMonthly': '每月预算已设为 {amount}。',
-      'period.monthRange': '{year} 年 {start} – {end}',
-      'rem.titleMonthly': '本月剩余结余',
-      'rem.incomeMonthly': '本月总预算',
-      'rem.spentWeekly': '本周总支出',
-      'rem.spentMonthly': '本月总支出',
-      'rem.daysLeftMonth': '本月剩余天数',
-      'compare.title': '{current} 对比 {previous}',
-      'compare.vsLastMonth': '较上月 {difference}（{pct}）',
-      'compare.newVsLastMonth': '较上月 {difference}（新增）',
-      'hint.setIncomeMonthly': '设定日期在本月的收入以开始使用。',
-      'hint.overMonthly': '你本月已超支 {amount}。',
-      'chart.titleMonthly': '每月支出分布',
-      'chart.subPeriod': '{range} · 按类别',
-      'chart.netSavingsNote': '“储蓄转账”已扣除本期取款。',
-      'ins.titleMonthly': '每月概览',
-      'view.charts.subMonthly': '查看你本月的金钱流向。',
-      'status.getStarted': '开始设置',
-      'status.onTrack': '进度良好',
-      'status.careful': '请注意',
-      'status.overspent': '已超支',
-      'hint.setIncome': '设置你的每周收入以开始使用。',
-      'hint.over': '你本周已超支 {amount}。',
-      'hint.left': '你仍有 {pct}% 的收入可用。',
-      'days.one': '{n} 天',
-      'days.many': '{n} 天',
-      'inc.title': '新增每周收入',
-      'inc.sub': '你本周的起始预算。',
-      'inc.label': '每周收入',
-      'inc.dateLabel': '收入日期',
-      'inc.dateHint': '（会显示在日历上）',
-      'inc.update': '更新收入',
-      'inc.reset': '重置本周（清除收入与支出）',
-      'inc.helper': '已自动保存在你的浏览器 — 刷新后数据仍会保留。',
-      'inc.error': '请输入有效的收入（0 或以上）。',
-      'inc.toastSet': '每周收入已设置为 {amount}（日期：{date}）。',
-      'inc.toastCleared': '已清除每周收入。',
-      'inc.resetToast': '本周已重置。请新增收入重新开始。',
-      'inc.confirmReset': '再按一次以重置全部',
-      'set.title': '数据与偏好设置',
-      'set.sub': '所有数据都会自动保存在此浏览器。',
-      'set.appearance': '外观',
-      'set.chartTheme': '图表配色主题', 'set.chartThemeHint': '选择图表、图例及类别的配色。',
-      'set.chartThemeClassic': '经典鲜明', 'set.chartThemePastel': '柔和马卡龙', 'set.chartThemeMorandi': '莫兰迪奶茶', 'set.chartThemeOcean': '海洋珊瑚',
-      'set.themeBtn': '切换主题',
-      'set.export': '导出与报告',
-      'set.exportHint': '下载 CSV 文件或格式化的 PDF 摘要',
-      'set.exportBtn': '下载 CSV',
-      'set.sample': '示例数据',
-      'set.sampleHint': '以演示交易替换当前记录',
-      'set.sampleBtn': '加载示例',
-      'set.clear': '清除支出',
-      'set.clearHint': '移除所有支出（保留收入）',
-      'set.note': '与先前版本使用相同的 localStorage 键（weeklyBudget.v1）存储，因此现有预算会原封不动保留。使用收入卡片中的“重置本周”可同时清除收入与支出。',
-      'common.clearAll': '全部清除',
-      'common.amountReq': '金额 *',
-      'common.date': '日期',
-      'common.description': '说明',
-      'common.optional': '（选填）',
-      'common.category': '类别',
-      'common.paymentMethod': '付款方式',
-      'pay.none': '未指定', 'pay.cash': '现金', 'pay.octopus': '八达通', 'pay.visa': 'Visa',
-      'pay.mastercard': 'Mastercard', 'pay.eps': '易办事', 'pay.unionpay': '银联',
-      'pay.alipayhk': '支付宝香港', 'pay.wechat': '微信支付', 'pay.payme': 'PayMe',
-      'pay.fps': '转数快', 'pay.other': '其他',
-      'pay.customLabel': '自定义付款方式', 'pay.customPlaceholder': '例如：银行转账',
-      'common.addExpense': '新增支出',
-      'common.delete': '删除',
-      'common.amount': '金额',
-      'common.confirm': '再按一次以确认',
-      'exp.title': '新增支出',
-      'exp.sub': '金额为必填 — 说明可选填。',
-      'exp.descPh': '例如：在市场买菜',
-      'exp.error': '请输入大于 0 的金额。',
-      'receipt.scanButton': 'AI 扫描收据',
-      'receipt.serverTitle': 'AI 收据扫描', 'receipt.serverHint': '登录后可安全使用，并设有每日使用上限。',
-      'receipt.authRequired': '请登录 WeeklyBudget 账户以扫描收据。',
-      'receipt.authUnavailable': '收据扫描暂时无法使用，请稍后再试。',
-      'receipt.rateLimit': '已达每日收据扫描上限，请明天再试。',
-      'receipt.scanning': '正在读取收据…',
-      'receipt.success': '已填入收据资料，请检查后再新增支出。',
-      'receipt.failed': '收据扫描失败。请检查图片及网络连接后再试。',
-      'receipt.invalidFile': '请选择图片文件。',
-      'exp.toastAdded': '已新增 {amount} — 剩余 {remaining}。',
-      'exp.toastAddedOn': '已在 {date} 新增 {amount} — 剩余 {remaining}。',
-      'log.title': '支出记录',
-      'log.itemsOne': '{n} 笔',
-      'log.itemsMany': '{n} 笔',
-      'log.csvTitle': '将支出下载为 CSV',
-      'log.tableAria': '支出',
-      'log.actions': '操作',
-      'log.emptyTitle': '尚无支出',
-      'log.emptyText': '在上方新增你的第一笔支出，或加载示例数据查看运作方式。',
-      'log.sampleBtn': '加载示例数据',
-      'log.total': '支出总额',
-      'log.deleteAria': '删除{name}',
-      'txedit.title': '编辑交易',
-      'txedit.titleExpense': '编辑支出', 'txedit.titleIncome': '编辑收入',
-      'txedit.save': '保存更改', 'txedit.saved': '交易已更新。',
-      'txedit.linkMissing': '找不到关联的储蓄记录，因此金额未更改。',
-      'txedit.editAria': '编辑{name}',
-      'log.toastDeleted': '已删除 {amount} 的支出。',
-      'log.noClear': '没有可清除的支出。',
-      'log.cleared': '已清除所有支出。',
-      'log.sampleToast': '已加载示例数据。',
-      'log.noExport': '尚无支出可导出。',
-      'log.exported': '支出已导出为 CSV。',
-      'chart.title': '每周支出分布',
-      'chart.sub': '按类别',
-      'chart.aria': '按类别显示支出的圆环图',
-      'chart.empty': '尚无数据可显示 — 新增支出后，分布图会显示在这里。',
-      'chart.clickHint': '选择类别以查看相关支出。',
-      'chart.backToChart': '返回图表',
-      'chart.sortDate': '时间', 'chart.sortAmount': '金额', 'chart.sortControlsAria': '排序分类支出',
-      'chart.sortDateDescAria': '按日期排序，最新在前', 'chart.sortDateAscAria': '按日期排序，最早在前',
-      'chart.sortAmountDescAria': '按金额排序，从高到低', 'chart.sortAmountAscAria': '按金额排序，从低到高',
-      'chart.categoryTitle': '支出 — {category}',
-      'chart.categorySub': '{count} 笔支出 · {range}',
-      'chart.categoryEmpty': '此期间此类别暂无支出。',
-      'chart.categoryAria': '查看{category}的支出',
-      'lastWeek.label': '上周剩余资金（{range}）',
-      'lastWeek.autoNote': '自动结余转存已开启；符合条件的上周余额会转入储蓄。',
-      'chart.paymentTitle': '支付方式分布', 'chart.paymentEmpty': '此期间尚无付款方式数据。',
-      'chart.incomeTitle': '收入分布', 'chart.incomeSub': '按来源',
-      'chart.incomeSubPeriod': '{range} · 按来源',
-      'chart.incomeAria': '按来源显示收入的圆环图',
-      'chart.incomeEmpty': '此期间暂无收入来源数据。',
-      'chart.incomeExcludeSavingsNote': '储蓄取款会先抵销“储蓄转账”；超出部分会计作储蓄取款收入。',
-      'chart.incomeCenter': '总收入',
-      'chart.incomeSavingsWithdrawal': '储蓄取款', 'chart.savingsOffset': '同期间储蓄转账抵销',
-      'chart.incomeDetailTitle': '收入 — {source}',
-      'chart.incomeDetailSub': '{count} 笔交易 · {range}',
-      'chart.incomeDetailEmpty': '此期间此来源暂无收入交易。',
-      'chart.incomeSourceAria': '查看来自{source}的收入交易',
-      'chart.paymentDetailTitle': '使用{method}支付的支出',
-      'chart.paymentDetailSub': '{count} 笔支出 · {range}',
-      'chart.paymentDetailEmpty': '此期间没有使用此付款方式的支出。',
-      'chart.paymentMethodAria': '查看使用{method}支付的支出',
-      'chart.paymentAria': '按付款方式显示支出的圆环图', 'chart.paymentCenter': '总支出',
-      'chart.noSpending': '尚无支出',
-      'chart.center': '总支出',
-      'ins.title': '每周概览',
-      'ins.top': '最高支出类别',
-      'ins.largest': '最大笔支出',
-      'ins.avg': '平均支出',
-      'ins.count': '交易笔数',
-      'cal.sub': '每日收入与支出总额 — 选择任何日期。',
-      'cal.prev': '上一个月',
-      'cal.next': '下一个月',
-      'cal.monthIncome': '本月收入',
-      'cal.monthExpenses': '本月支出',
-      'cal.monthNet': '本月结余',
-      'cal.daysAria': '日历日期',
-      'cal.wordIncome': '收入',
-      'cal.wordExpenses': '支出',
-      'cal.legendIncome': '当日收入',
-      'cal.legendExpense': '当日支出',
-      'cal.legendHint': '点击任何日期以新增收入或支出。',
-      'cal.itemsMany': '{n} 笔',
-      'wd.sun': '周日',
-      'wd.mon': '周一',
-      'wd.tue': '周二',
-      'wd.wed': '周三',
-      'wd.thu': '周四',
-      'wd.fri': '周五',
-      'wd.sat': '周六',
-      'day.eyebrow': '已选日期',
-      'day.income': '收入',
-      'day.expenses': '支出',
-      'day.net': '当日结余',
-      'day.tx': '交易记录',
-      'day.empty': '此日期尚无交易。',
-      'day.incomeName': '每周预算',
-      'day.incomeCat': '收入 · 于预算设置中设置',
-      'day.addTitle': '为此日新增支出',
-      'day.descPh': '例如：咖啡',
-      'day.incTitle': '此日的每周收入',
-      'day.incLabel': '收入金额',
-      'day.incBtn': '将收入保存于此日期',
-      'day.incHelper': '设置你的每周收入总额，并将其放在所选日期（与预算设置相同）。',
-      'day.addTransaction': '为此日新增交易',
-      'day.addTransactionHint': '选择收入或支出，并保存至所选日期。',
-      'day.incomeDeleted': '已删除 {amount} 收入。',
-      'cal.addTxAria': '点击以新增交易',
-      'daytx.eyebrow': '日历交易',
-      'daytx.subtitle': '为 {date} 新增收入或支出。',
-      'daytx.type': '交易类型',
-      'daytx.expense': '支出',
-      'daytx.income': '收入',
-      'daytx.source': '收入来源',
-      'daytx.incomeDescPh': '例如：十月薪金',
-      'daytx.addIncome': '新增收入',
-      'daytx.incomeAddedOn': '已在 {date} 新增 {amount} 收入 — 剩余 {remaining}。',
-      'common.cancel': '取消',
-      'src.salary': '薪金',
-      'src.allowance': '津贴',
-      'src.partTime': '兼职工作',
-      'src.refund': '退款',
-      'src.gift': '礼物',
-      'pay.showMore': '显示全部付款方式', 'pay.showLess': '显示较少付款方式',
-      'category.showMore': '显示全部类别', 'category.showLess': '显示较少类别',
-      'order.payment': '付款方式', 'order.paymentAdjust': '调整付款方式顺序', 'order.paymentHint': '前六个是常用选项，「其他」会一直显示。', 'order.quick': '常用',
-      'glass.preview':'实时预览 · 示例卡片', 'glass.previewAria':'背景与卡片预览', 'glass.example':'示例卡片', 'glass.useDevice':'使用本机照片', 'glass.retry':'重试同步背景', 'samples.title':'示范背景', 'samples.mountains':'群山', 'samples.ocean':'海洋', 'samples.space':'太空', 'samples.blossoms':'樱花', 'samples.desert':'沙漠', 'appearance.mode':'背景风格', 'appearance.glass':'照片与玻璃效果', 'appearance.solid':'纯色', 'appearance.palette':'背景颜色', 'appearance.custom':'自定义颜色', 'appearance.sage':'鼠尾草绿', 'appearance.sand':'沙色', 'appearance.sky':'天空蓝', 'appearance.rose':'玫瑰色', 'appearance.mist':'雾灰', 'appearance.forest':'森林绿', 'appearance.navy':'深蓝', 'appearance.charcoal':'炭灰', 'glass.settings':'背景与玻璃效果', 'glass.hint':'选择风格并实时预览。登录后外观设置会同步至账户；否则只保存在此设备。', 'glass.choose':'选择照片', 'glass.reset':'使用示范背景', 'glass.dim':'调暗背景', 'glass.saved':'背景已保存在此设备。', 'glass.sample':'已恢复示范背景。', 'glass.error':'无法保存这张照片。请尝试另一张照片或释放设备存储空间。', 'order.settingsTitle': '类别及付款顺序', 'order.title': '类别排序', 'order.adjust': '调整类别次序', 'order.hint': '调整类别和付款方式的顺序，不会改变图表。', 'order.expense': '支出类别', 'order.income': '收入类别', 'order.up': '将{name}上移', 'order.down': '将{name}下移', 'order.moved': '{name}已移至第{position}位，共{total}项。',
-      'src.other': '其他收入', 'src.reserved': '此名称留给储蓄提款使用，请选择其他名称。',
-      'welcome.toast': '欢迎 — 已加载示例数据供你探索。使用“重置本周”即可重新开始。',
-      'sync.pulled': '已从云端加载预算。',
-      'sync.nowToast': '已同步至云端。',
-      'auth.login': '登录',
-      'auth.logout': '退出登录',
-      'auth.title': '同步你的预算',
-      'auth.sub': '登录以备份并在不同设备同步你的预算。未登录时，所有数据只保留在此浏览器。',
-      'auth.google': '使用 Google 继续',
-      'auth.or': '或',
-      'auth.email': '电子邮箱',
-      'auth.password': '密码',
-      'auth.passPh': '密码',
-      'auth.signin': '登录',
-      'auth.signup': '创建账户',
-      'auth.signedInAs': '已登录账户',
-      'auth.syncNow': '立即同步',
-      'auth.close': '关闭',
-      'auth.welcome': '欢迎回来，{name}。你的预算正在同步。',
-      'auth.signedOut': '已退出登录。你的数据会保留在此浏览器。',
-      'auth.unavailable': '目前无法使用云端登录（请检查网络连接）。你的数据仍保存在本地。',
-      'auth.errInvalid': '邮箱或密码不正确。',
-      'auth.errInUse': '此邮箱已注册账户，请尝试登录。',
-      'auth.errWeak': '密码须至少 6 个字符。',
-      'auth.errEmail': '请输入有效的电子邮箱。',
-      'auth.errPopup': '登录弹窗在完成前已关闭。',
-      'auth.errDomain': '此地址尚未获得 Firebase 登录授权：{domain}。请在 Firebase Console > Authentication > Settings > Authorized domains 中新增主机名（不要加 https:// 或端口）。',
-      'auth.errGeneric': '登录失败，请再试一次。',
-      'auth.domainHint': 'Google 登录需要先在 Firebase Authentication 中授权此地址：{domain}',
-      'auth.noDomain': '下载的文件或嵌入式预览（没有网站主机名）',
-      'auth.errProviderDisabled': '此登录方式尚未在 Firebase 中启用。请到 Firebase Console > Authentication > Sign-in method 启用 Google（或 Email/Password）。',
-      'auth.errPopupBlocked': '浏览器阻止了 Google 登录弹窗。请允许此网站的弹窗，或等待重定向登录开启。',
-      'auth.errEnvironment': '云端登录无法在下载的文件或嵌入式预览中运行。请直接在浏览器以 localhost 或 HTTPS 地址打开 WeeklyBudget。',
-      'auth.errConfig': 'Firebase 拒绝了此应用配置。请从 Firebase Console 重新复制 Web app config，并确认 API 密钥可用于 Identity Toolkit 和此网站。',
-      'auth.errNetwork': '登录时发生网络错误。请检查互联网连接后再试一次。',
-      'auth.errInternal': 'Firebase 登录发生内部错误。请确认已启用 Google、此域名已获得授权，且 Web app config 完全正确。',
-      'auth.errCredentialConflict': '此邮箱已绑定另一种登录方式。请先使用原登录方式。',
-      'auth.errTooMany': '登录尝试次数过多。请稍候再试。',
-      'auth.errUserDisabled': '此账户已被停用。',
-      'auth.profileAria': '账户与同步',
-      'auth.accountFallback': '账户',
-      'report.downloadBtn': '下载 PDF 报告',
-      'report.downloadTitle': '下载 PDF 报告',
-      'report.title': 'WeeklyBudget Summary',
-      'report.subtitle': '每周预算报告',
-      'report.subtitleMonthly': '每月预算报告',
-      'report.generated': '生成日期',
-      'report.week': '星期',
-      'report.month': '月份',
-      'report.currency': '货币',
-      'report.currencyValue': '港元 (HK$)',
-      'report.overview': '预算概览',
-      'report.totalIncome': '总收入',
-      'report.totalSpent': '总支出',
-      'report.remaining': '剩余结余',
-      'report.transactions': '{n} 笔交易',
-      'report.amountHkd': '金额 (HK$)',
-      'report.total': '总计',
-      'report.noExpenses': '本周尚无支出记录。',
-      'report.noExpensesMonthly': '本月尚无支出记录。',
-      'report.percentSpent': '已支出收入的 {pct}%',
-      'report.footer': '由 WeeklyBudget 生成',
-      'report.page': '第 {page} 页，共 {pages} 页',
-      'report.downloaded': 'PDF 报告已下载。',
-      'report.printReady': '请在打印对话框中选择“另存为 PDF”以下载报告。',
-      'report.failed': '无法生成 PDF 报告，请再试一次。',
-      'cat.food': '餐饮',
-      'cat.groceries': '食品杂货',
-      'cat.transport': '交通',
-      'cat.bills': '账单与公用事业',
-      'cat.shopping': '购物',
-      'cat.entertainment': '娱乐',
-      'cat.health': '健康',
-      'cat.other': '其他', 'cat.savingsTransfer': '储蓄转账',
-      'cat.addCustom': '＋新增自定义类别…', 'cat.customLabel': '自定义类别名称',
-      'cat.customPlaceholder': '例如：宠物护理', 'cat.customRequired': '请输入自定义类别名称。'
     }
   };
   Object.assign(TRANSLATIONS.en, {'annual.title':'Annual overview','annual.entryHint':'View yearly spending, payment methods and income','annual.subtitle':'A full calendar year of charts','annual.back':'← Back to charts','annual.navigate':'Navigate year','annual.previous':'Previous year','annual.next':'Next year','annual.note':'Shows recorded transactions from January 1 to December 31. Savings withdrawals offset transfers within the selected year; payment methods show original transaction amounts.','annual.spendingTitle':'Annual Spending Breakdown','annual.yearLabel':'{year}'});
   Object.assign(TRANSLATIONS['zh-Hant'], {'annual.title':'年度總覽','annual.entryHint':'查看全年支出、付款方式及收入分佈','annual.subtitle':'查看完整曆年嘅圖表','annual.back':'← 返回圖表','annual.navigate':'切換年份','annual.previous':'上一年','annual.next':'下一年','annual.note':'顯示1月1日至12月31日已記錄嘅交易。儲蓄提款會抵銷所選年份內嘅儲蓄轉帳；付款方式圖顯示交易原額。','annual.spendingTitle':'年度支出分佈','annual.yearLabel':'{year}年'});
-  Object.assign(TRANSLATIONS['zh-Hans'], {'annual.title':'年度总览','annual.entryHint':'查看全年支出、付款方式及收入分布','annual.subtitle':'查看完整日历年的图表','annual.back':'← 返回图表','annual.navigate':'切换年份','annual.previous':'上一年','annual.next':'下一年','annual.note':'显示1月1日至12月31日已记录的交易。储蓄取款会抵销所选年份内的储蓄转账；付款方式图显示交易原额。','annual.spendingTitle':'年度支出分布','annual.yearLabel':'{year}年'});
   var currentLang = storage.get(LANG_KEY);
+  // Migrate the retired Simplified Chinese preference to Traditional Chinese.
+  if (currentLang === 'zh-Hans') { currentLang = 'zh-Hant'; storage.set(LANG_KEY, currentLang); }
   if (!TRANSLATIONS[currentLang]) currentLang = 'en';
   function LOCALE() { return LOCALES[currentLang] || 'en-US'; }
   function t(key, params) {
@@ -4042,24 +3662,6 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     'dashboard.empty': '新增第一筆支出，或載入示範資料。', 'dashboard.deleteConfirm': '刪除此交易？此操作無法復原。',
     'dashboard.resetConfirm': '重置預算並清除支出？此操作無法復原。', 'dashboard.clearConfirm': '清除所有支出？此操作無法復原。',
     'dashboard.confirm': '確認', 'dashboard.syncProblem': '此網站暫時無法使用 Google 登入。請嘗試電郵登入或聯絡網站管理員。'
-  });
-  Object.assign(TRANSLATIONS['zh-Hans'], {
-    'picker.kicker': '日历', 'picker.title': '选择日期', 'picker.chooseYear': '选择年份', 'picker.chooseMonth': '选择月份',
-    'picker.chooseMonthYear': '选择月份及年份', 'picker.back': '← 返回日历',
-    'calc.calculate':'计算结果', 'calc.label':'金额计算器', 'calc.done':'完成', 'calc.backspace':'删除一位', 'calc.operations':'选择运算', 'calc.clear':'清除', 'calc.add':'加', 'calc.subtract':'减', 'calc.multiply':'乘', 'calc.divide':'除', 'calc.hint':'选择运算方式；点击完成应用结果。', 'calc.invalid':'请完成计算并输入有效的非负金额。', 'calc.zeroError':'请输入 0 或以上的金额。',
-    'picker.previousYears': '前 12 年', 'picker.nextYears': '后 12 年', 'picker.previousYear': '上一年', 'picker.nextYear': '下一年',
-    'chart.editSavingsNote': '此操作会编辑整笔储蓄交易，包括在其他图表显示的部分。',
-    'chart.savingsDeleteConfirm': '删除整笔储蓄交易？储蓄余额及所有页面都会更新，此操作无法撤销。',
-    'chart.savingsDeleteInsufficient': '无法删除此存款，因为部分储蓄已经提取。请先调整或删除提款。',
-    'chart.savingsPartialNote': '此为储蓄交易的部分金额；操作会影响整笔交易。',
-    'dashboard.addExpense': '＋新增支出', 'dashboard.more': '预算详情', 'dashboard.recent': '最近支出',
-    'dashboard.periodTotalWeek': '支出总额 · 本周', 'dashboard.periodTotalMonth': '支出总额 · 本月',
-    'dashboard.netSavingsNote': '支出记录合计 {gross}。储蓄提款抵销 {offset} 储蓄转入，因此支出总额为 {net}。',
-    'dashboard.periodEmptyWeek': '本周没有支出', 'dashboard.periodEmptyMonth': '本月没有支出', 'dashboard.periodEmptyHelp': '新增支出后便会在此显示。',
-    'dashboard.allTime': '支出总额 · 所有时间', 'dashboard.seeAll': '查看所有支出', 'dashboard.showLess': '只显示最近支出',
-    'dashboard.empty': '新增第一笔支出，或载入示范数据。', 'dashboard.deleteConfirm': '删除此交易？此操作无法撤销。',
-    'dashboard.resetConfirm': '重置预算并清除支出？此操作无法撤销。', 'dashboard.clearConfirm': '清除所有支出？此操作无法撤销。',
-    'dashboard.confirm': '确认', 'dashboard.syncProblem': '此网站暂时无法使用 Google 登录。请尝试邮箱登录或联系网站管理员。'
   });
   var CAT_I18N = {
     'Food & Dining': 'cat.food', 'Groceries': 'cat.groceries', 'Transport': 'cat.transport',
@@ -5668,34 +5270,25 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   // Settings organization and accurate operation descriptions.
   Object.assign(TRANSLATIONS["en"], {"settings.operations": "Usage preferences", "settings.visual": "Appearance", "settings.reports": "Exports & reports", "settings.data": "Data operations", "settings.savings": "Savings rollover", "settings.backup": "Export a backup before replacing or clearing records.", "settings.resetTitle": "Clear general income & expenses", "settings.resetHint": "All dates, not just this week. Keeps linked savings transactions, savings, budget settings and categories.", "inc.reset": "Clear general income & expenses", "inc.resetToast": "General income and expenses cleared; savings and budget settings kept.", "dashboard.resetConfirm": "Clear general income and expenses across ALL dates, not just this week? Linked savings withdrawals/transfers, savings data, budget settings and categories are kept. This cannot be undone. Export a backup first.", "set.sampleHint": "Replaces general expenses across all dates. Export a backup first.", "settings.sampleConfirm": "Load sample data? Export a backup first.\n\nREPLACED: All general expense records, across all dates, with demo expenses.\n\nKEPT: Savings-linked transfers, income (including savings withdrawals), savings goals/balances/history, categories and payment methods.\n\nBUDGET: If total general income (excluding savings withdrawals) is zero or below, the weekly budget is set to 1,250, marked configured, and its starting date is set to this week. Otherwise budgets stay unchanged.\n\nExisting general expenses cannot be restored by this action. Continue?", "set.clearHint": "Clears general expenses across all dates; keeps income and savings-linked transfers."});
   Object.assign(TRANSLATIONS["zh-Hant"], {"settings.operations": "操作偏好", "settings.visual": "外觀", "settings.reports": "匯出與報表", "settings.data": "資料操作", "settings.savings": "儲蓄自動轉存", "settings.backup": "取代或清除紀錄前，請先匯出備份。", "settings.resetTitle": "清除一般收入與支出", "settings.resetHint": "涵蓋所有日期，唔止本週；保留儲蓄連動交易、儲蓄資料、預算設定及分類。", "inc.reset": "清除一般收入與支出", "inc.resetToast": "已清除一般收入與支出；儲蓄及預算設定已保留。", "dashboard.resetConfirm": "清除所有日期嘅一般收入與支出（唔止本週）？儲蓄提款／轉存連動交易、儲蓄資料、預算設定及分類會保留。此操作無法復原，請先匯出備份。", "set.sampleHint": "取代所有日期嘅一般支出；請先匯出備份。", "settings.sampleConfirm": "載入示範資料？請先匯出備份。\n\n會取代：所有日期嘅一般支出，改為示範支出。\n\n會保留：儲蓄轉存連動交易、收入（包括儲蓄提款）、儲蓄目標／餘額／紀錄、分類及付款方式。\n\n預算影響：若一般收入總額（不包括儲蓄提款）為零或以下，本週預算會設為 1,250、標記為已設定，開始日期改為本週；否則預算保持不變。\n\n原有一般支出無法透過此操作還原。是否繼續？", "set.clearHint": "清除所有日期嘅一般支出；保留收入及儲蓄轉存連動交易。"});
-  Object.assign(TRANSLATIONS["zh-Hans"], {"settings.operations": "操作偏好", "settings.visual": "外观", "settings.reports": "导出与报表", "settings.data": "数据操作", "settings.savings": "储蓄自动转存", "settings.backup": "替换或清除记录前，请先导出备份。", "settings.resetTitle": "清除一般收入与支出", "settings.resetHint": "涵盖所有日期，不仅本周；保留储蓄关联交易、储蓄数据、预算设置及分类。", "inc.reset": "清除一般收入与支出", "inc.resetToast": "已清除一般收入与支出；储蓄及预算设置已保留。", "dashboard.resetConfirm": "清除所有日期的一般收入与支出（不仅本周）？储蓄提款／转存关联交易、储蓄数据、预算设置及分类会保留。此操作无法撤销，请先导出备份。", "set.sampleHint": "替换所有日期的一般支出；请先导出备份。", "settings.sampleConfirm": "加载示例数据？请先导出备份。\n\n会替换：所有日期的一般支出，改为示例支出。\n\n会保留：储蓄转存关联交易、收入（包括储蓄提款）、储蓄目标／余额／记录、分类及付款方式。\n\n预算影响：若一般收入总额（不包括储蓄提款）为零或以下，本周预算会设为 1,250、标记为已设置，开始日期改为本周；否则预算保持不变。\n\n原有一般支出无法通过此操作还原。是否继续？", "set.clearHint": "清除所有日期的一般支出；保留收入及储蓄转存关联交易。"});
 
 
   Object.assign(TRANSLATIONS.en, {'budget.currentMonth':'This month','budget.backMonths':'← Back to months'});
   Object.assign(TRANSLATIONS['zh-Hant'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
-  Object.assign(TRANSLATIONS['zh-Hans'], {'budget.currentMonth':'本月','budget.backMonths':'← 返回月份'});
   Object.assign(TRANSLATIONS["en"], {"duplicate.action": "Duplicate transaction", "duplicate.note": "Prefilled from the saved expense, not unsaved edits. Date defaults to today. Review and add as a new transaction.", "duplicate.chooseMissing": "The original category or payment method is no longer available. Please choose again before adding.", "duplicate.chooseCategory": "Choose a category", "duplicate.choosePayment": "Choose a payment method", "duplicate.replaceDraft": "Replace the unsaved content in the add-transaction form? The current draft will be discarded. No saved transaction will be changed."});
   Object.assign(TRANSLATIONS["zh-Hant"], {"duplicate.action": "複製交易", "duplicate.note": "已從已儲存支出預填（不包括未儲存編輯），日期預設今日。確認後先新增為另一筆交易。", "duplicate.chooseMissing": "原有分類或付款方式已不可用，請重新選擇後再新增。", "duplicate.chooseCategory": "請選擇分類", "duplicate.choosePayment": "請選擇付款方式", "duplicate.replaceDraft": "取代新增交易表單中未儲存嘅內容？目前草稿會被捨棄，已儲存交易不受影響。"});
-  Object.assign(TRANSLATIONS["zh-Hans"], {"duplicate.action": "复制交易", "duplicate.note": "已从已保存支出预填（不包括未保存编辑），日期默认为今天。确认后再新增为另一笔交易。", "duplicate.chooseMissing": "原有分类或付款方式已不可用，请重新选择后再新增。", "duplicate.chooseCategory": "请选择分类", "duplicate.choosePayment": "请选择付款方式", "duplicate.replaceDraft": "替换新增交易表单中未保存的内容？当前草稿会被丢弃，已保存交易不受影响。"});
 
   Object.assign(TRANSLATIONS.en, {'duplicate.short':'Copy'});
   Object.assign(TRANSLATIONS['zh-Hant'], {'duplicate.short':'複製'});
-  Object.assign(TRANSLATIONS['zh-Hans'], {'duplicate.short':'复制'});
   Object.assign(TRANSLATIONS["en"], {"search.title": "Search expenses · All dates", "search.placeholder": "Search description or amount", "search.filters": "Filters", "search.category": "Category", "search.payment": "Payment method", "search.from": "From", "search.to": "To", "search.min": "Minimum amount", "search.max": "Maximum amount", "search.clear": "Clear filters", "search.results": "Search results", "search.all": "All", "search.scope": "Search covers all dates, not just this period. Budget and chart totals stay unchanged.", "search.range": "Custom dates · {from} → {to}. Filters affect this list only, not budget or chart totals.", "search.earliest": "Earliest", "search.latest": "Latest", "search.empty": "No matching records", "search.total": "{count} results · Record subtotal {amount} (not the budget or chart total)", "search.anyDate": "Any date"});
   Object.assign(TRANSLATIONS["zh-Hant"], {"search.title": "搜尋支出 · 所有日期", "search.placeholder": "搜尋描述或金額", "search.filters": "進階篩選", "search.category": "分類", "search.payment": "付款方式", "search.from": "由", "search.to": "至", "search.min": "最低金額", "search.max": "最高金額", "search.clear": "清除篩選", "search.results": "搜尋結果", "search.all": "全部", "search.scope": "搜尋涵蓋所有日期，不限本週／本月；只篩選清單，不改預算或圖表總數。", "search.range": "自訂日期範圍 · {from} → {to}；只篩選清單，不改預算或圖表總數。", "search.earliest": "最早", "search.latest": "最新", "search.empty": "沒有符合紀錄", "search.total": "結果 {count} 筆 · 紀錄金額小計 {amount}（非預算／圖表總額）", "search.anyDate": "不限日期"});
-  Object.assign(TRANSLATIONS["zh-Hans"], {"search.title": "搜索支出 · 所有日期", "search.placeholder": "搜索描述或金额", "search.filters": "筛选", "search.category": "分类", "search.payment": "付款方式", "search.from": "从", "search.to": "至", "search.min": "最低金额", "search.max": "最高金额", "search.clear": "清除筛选", "search.results": "搜索结果", "search.all": "全部", "search.scope": "搜索涵盖所有日期，不限本周／本月；只筛选列表，不改预算或图表总数。", "search.range": "自定义日期范围 · {from} → {to}；只筛选列表，不改预算或图表总数。", "search.earliest": "最早", "search.latest": "最新", "search.empty": "没有符合记录", "search.total": "结果 {count} 笔 · 记录金额小计 {amount}（非预算／图表总额）", "search.anyDate": "不限日期"});
   TRANSLATIONS.en['calc.open']='Open calculator';
   TRANSLATIONS['zh-Hant']['calc.open']='開啟計算機';
-  TRANSLATIONS['zh-Hans']['calc.open']='打开计算器';
-  Object.assign(TRANSLATIONS["en"], {"reminder.title": "Due reminders", "reminder.add": "+ Add reminder", "reminder.name": "Name", "reminder.type": "Type", "reminder.card": "Credit card payment (reminder only)", "reminder.expense": "Recurring expense (confirm to record)", "reminder.repeat": "Repeat", "reminder.monthly": "Monthly", "reminder.weekly": "Weekly", "reminder.daily": "Daily", "reminder.once": "Once", "reminder.save": "Save reminder", "reminder.due": "Due date", "reminder.amount": "Amount (optional for credit cards)", "reminder.intro": "Updates while the app is open; no background notifications. Reminders are saved on this device only, not synced. Dates 29–31 fall on the last day of shorter months and return to the original day next month. Overdue items are not skipped automatically.", "reminder.cardNote": "Card amounts are for reference, not carried into the next bill. Check each statement. Marking paid does not add an expense.", "reminder.upcoming": "Upcoming payment", "reminder.overdueDays": "days overdue", "reminder.today": "Due today", "reminder.daysLeft": "days remaining", "reminder.noAmount": "Amount not set", "reminder.cardHelp": "Reminder only. Marking paid does not add an expense.", "reminder.expenseHelp": "Review and confirm before recording an expense.", "reminder.paid": "Mark paid", "reminder.record": "Record expense", "reminder.viewAll": "View all · {count}", "reminder.emptyHelp": "Add credit card due dates or recurring expenses. Reminders update while the app is open.", "reminder.manage": "+ Manage reminders", "reminder.completed": "Completed", "reminder.overdue": "{count} days overdue", "reminder.pending": "Pending", "reminder.skip": "Skip this occurrence", "reminder.edit": "Edit", "reminder.empty": "No reminders yet.", "reminder.saveError": "Could not save reminders on this device. Check browser storage.", "reminder.required": "Enter a name, valid date and an amount for recurring expenses.", "reminder.choose": "Choose a category and payment method.", "reminder.deleteConfirm": "Delete this reminder and its local completion history? Transactions will not be deleted.", "reminder.skipConfirm": "Skip this occurrence without adding a transaction?", "reminder.paidConfirm": "Mark this bill paid? Updates the reminder only; no expense is added.", "reminder.draftConfirm": "Replace the unsaved transaction draft?", "reminder.prefilled": "Recurring expense prefilled. Confirm to add it.", "reminder.stale": "This reminder has changed. Close the form and select it again."});
-  Object.assign(TRANSLATIONS["zh-Hant"], {"reminder.title": "到期提醒", "reminder.add": "＋ 新增提醒", "reminder.name": "名稱", "reminder.type": "類型", "reminder.card": "信用卡還款（只提醒）", "reminder.expense": "定期支出（確認先入帳）", "reminder.repeat": "重複", "reminder.monthly": "每月", "reminder.weekly": "每週", "reminder.daily": "每日", "reminder.once": "一次", "reminder.save": "儲存提醒", "reminder.due": "到期日", "reminder.amount": "金額（信用卡可留空）", "reminder.intro": "只在 app 開啟時更新；無背景通知。提醒只儲存在此裝置，未加入帳戶同步。每月29–31號遇短月用月底，下月回原設定日。逾期不自動略過。", "reminder.cardNote": "信用卡金額只供參考，唔假設下期相同；每期請檢查／更新。標記還款不入帳。", "reminder.upcoming": "即將到期", "reminder.overdueDays": "日已逾期", "reminder.today": "今日到期", "reminder.daysLeft": "日後到期", "reminder.noAmount": "未填金額", "reminder.cardHelp": "信用卡只作提醒，標記已還款不會入帳。", "reminder.expenseHelp": "確認新增後先記錄支出。", "reminder.paid": "標記已還款", "reminder.record": "記錄支出", "reminder.viewAll": "查看全部 · {count} 項", "reminder.emptyHelp": "加入信用卡還款日或定期支出；只在開啟 app 時提醒。", "reminder.manage": "＋ 管理提醒", "reminder.completed": "已完成", "reminder.overdue": "逾期 {count} 日", "reminder.pending": "未完成", "reminder.skip": "略過本期", "reminder.edit": "編輯", "reminder.empty": "未有提醒。", "reminder.saveError": "提醒未能儲存於此裝置；請檢查瀏覽器儲存空間。", "reminder.required": "請填名稱、日期及定期支出金額。", "reminder.choose": "請選擇分類及付款方式。", "reminder.deleteConfirm": "刪除此提醒及其本機完成紀錄？不會刪除交易。", "reminder.skipConfirm": "略過本期？不會新增交易。", "reminder.paidConfirm": "標記本期已還款？只更新提醒，不會新增支出。", "reminder.draftConfirm": "取代未儲存交易草稿？", "reminder.prefilled": "已預填定期支出；確認新增先入帳。", "reminder.stale": "此期提醒已更新，請關閉表單重新選擇。"});
-  Object.assign(TRANSLATIONS["zh-Hans"], {"reminder.title": "到期提醒", "reminder.add": "＋ 新增提醒", "reminder.name": "名稱", "reminder.type": "類型", "reminder.card": "信用卡還款（只提醒）", "reminder.expense": "定期支出（確認先入帳）", "reminder.repeat": "重複", "reminder.monthly": "每月", "reminder.weekly": "每週", "reminder.daily": "每日", "reminder.once": "一次", "reminder.save": "儲存提醒", "reminder.due": "到期日", "reminder.amount": "金額（信用卡可留空）", "reminder.intro": "只在 app 開啟時更新；無背景通知。提醒只儲存在此裝置，未加入帳戶同步。每月29–31號遇短月用月底，下月回原設定日。逾期不自動略過。", "reminder.cardNote": "信用卡金額只供參考，唔假設下期相同；每期請檢查／更新。標記還款不入帳。", "reminder.upcoming": "即將到期", "reminder.overdueDays": "日已逾期", "reminder.today": "今日到期", "reminder.daysLeft": "日後到期", "reminder.noAmount": "未填金額", "reminder.cardHelp": "信用卡只作提醒，標記已還款不會入帳。", "reminder.expenseHelp": "確認新增後先記錄支出。", "reminder.paid": "標記已還款", "reminder.record": "記錄支出", "reminder.viewAll": "查看全部 · {count} 項", "reminder.emptyHelp": "加入信用卡還款日或定期支出；只在開啟 app 時提醒。", "reminder.manage": "＋ 管理提醒", "reminder.completed": "已完成", "reminder.overdue": "逾期 {count} 日", "reminder.pending": "未完成", "reminder.skip": "略過本期", "reminder.edit": "編輯", "reminder.empty": "未有提醒。", "reminder.saveError": "提醒未能儲存於此裝置；請檢查瀏覽器儲存空間。", "reminder.required": "請填名稱、日期及定期支出金額。", "reminder.choose": "請選擇分類及付款方式。", "reminder.deleteConfirm": "刪除此提醒及其本機完成紀錄？不會刪除交易。", "reminder.skipConfirm": "略過本期？不會新增交易。", "reminder.paidConfirm": "標記本期已還款？只更新提醒，不會新增支出。", "reminder.draftConfirm": "取代未儲存交易草稿？", "reminder.prefilled": "已預填定期支出；確認新增先入帳。", "reminder.stale": "此期提醒已更新，請關閉表單重新選擇。"});
+  Object.assign(TRANSLATIONS["en"], {"reminder.title": "Due reminders", "reminder.add": "+ Add reminder", "reminder.name": "Name", "reminder.type": "Type", "reminder.card": "Credit card payment (reminder only)", "reminder.expense": "Recurring expense (confirm to record)", "reminder.repeat": "Repeat", "reminder.monthly": "Monthly", "reminder.weekly": "Weekly", "reminder.daily": "Daily", "reminder.once": "Once", "reminder.save": "Save reminder", "reminder.due": "Due date", "reminder.amount": "Amount (optional for credit cards)", "reminder.intro": "Updates while the app is open; no background notifications. Signed-in reminders sync across devices when online; otherwise they stay on this device. Dates 29–31 fall on the last day of shorter months and return to the original day next month. Overdue items are not skipped automatically.", "reminder.cardNote": "Card amounts are for reference, not carried into the next bill. Check each statement. Marking paid does not add an expense.", "reminder.upcoming": "Upcoming payment", "reminder.overdueDays": "days overdue", "reminder.today": "Due today", "reminder.daysLeft": "days remaining", "reminder.noAmount": "Amount not set", "reminder.cardHelp": "Reminder only. Marking paid does not add an expense.", "reminder.expenseHelp": "Review and confirm before recording an expense.", "reminder.paid": "Mark paid", "reminder.record": "Record expense", "reminder.viewAll": "View all · {count}", "reminder.emptyHelp": "Add credit card due dates or recurring expenses. Sign in to sync reminders across devices. Reminders update while the app is open.", "reminder.manage": "+ Manage reminders", "reminder.completed": "Completed", "reminder.overdue": "{count} days overdue", "reminder.pending": "Pending", "reminder.skip": "Skip this occurrence", "reminder.edit": "Edit", "reminder.empty": "No reminders yet.", "reminder.saveError": "Could not save reminders on this device. Check browser storage.", "reminder.required": "Enter a name, valid date and an amount for recurring expenses.", "reminder.choose": "Choose a category and payment method.", "reminder.deleteConfirm": "Delete this reminder and its completion history? Transactions will not be deleted.", "reminder.skipConfirm": "Skip this occurrence without adding a transaction?", "reminder.paidConfirm": "Mark this bill paid? Updates the reminder only; no expense is added.", "reminder.draftConfirm": "Replace the unsaved transaction draft?", "reminder.prefilled": "Recurring expense prefilled. Confirm to add it.", "reminder.stale": "This reminder has changed. Close the form and select it again."});
+  Object.assign(TRANSLATIONS["zh-Hant"], {"reminder.title": "到期提醒", "reminder.add": "＋ 新增提醒", "reminder.name": "名稱", "reminder.type": "類型", "reminder.card": "信用卡還款（只提醒）", "reminder.expense": "定期支出（確認先入帳）", "reminder.repeat": "重複", "reminder.monthly": "每月", "reminder.weekly": "每週", "reminder.daily": "每日", "reminder.once": "一次", "reminder.save": "儲存提醒", "reminder.due": "到期日", "reminder.amount": "金額（信用卡可留空）", "reminder.intro": "只在 app 開啟時更新；無背景通知。登入帳戶後，提醒會在網絡連線時跨裝置同步；未登入時只儲存在此裝置。每月29–31號遇短月用月底，下月回原設定日。逾期不自動略過。", "reminder.cardNote": "信用卡金額只供參考，唔假設下期相同；每期請檢查／更新。標記還款不入帳。", "reminder.upcoming": "即將到期", "reminder.overdueDays": "日已逾期", "reminder.today": "今日到期", "reminder.daysLeft": "日後到期", "reminder.noAmount": "未填金額", "reminder.cardHelp": "信用卡只作提醒，標記已還款不會入帳。", "reminder.expenseHelp": "確認新增後先記錄支出。", "reminder.paid": "標記已還款", "reminder.record": "記錄支出", "reminder.viewAll": "查看全部 · {count} 項", "reminder.emptyHelp": "加入信用卡還款日或定期支出。登入帳戶後可跨裝置同步提醒；提醒只在開啟 app 時更新。", "reminder.manage": "＋ 管理提醒", "reminder.completed": "已完成", "reminder.overdue": "逾期 {count} 日", "reminder.pending": "未完成", "reminder.skip": "略過本期", "reminder.edit": "編輯", "reminder.empty": "未有提醒。", "reminder.saveError": "提醒未能儲存於此裝置；請檢查瀏覽器儲存空間。", "reminder.required": "請填名稱、日期及定期支出金額。", "reminder.choose": "請選擇分類及付款方式。", "reminder.deleteConfirm": "刪除此提醒及其完成紀錄？不會刪除交易。", "reminder.skipConfirm": "略過本期？不會新增交易。", "reminder.paidConfirm": "標記本期已還款？只更新提醒，不會新增支出。", "reminder.draftConfirm": "取代未儲存交易草稿？", "reminder.prefilled": "已預填定期支出；確認新增先入帳。", "reminder.stale": "此期提醒已更新，請關閉表單重新選擇。"});
   Object.assign(TRANSLATIONS.en, {'reminder.cardShort':'Credit card payment','reminder.expenseShort':'Recurring expense'});
   Object.assign(TRANSLATIONS['zh-Hant'], {'reminder.cardShort':'信用卡還款','reminder.expenseShort':'定期支出'});
-  Object.assign(TRANSLATIONS['zh-Hans'], {'reminder.cardShort':'信用卡还款','reminder.expenseShort':'定期支出'});
   Object.assign(TRANSLATIONS["en"], {"amountRange.title": "Amount range", "amountRange.all": "Any", "amountRange.custom": "Custom", "amountRange.to": "to", "amountRange.reset": "Clear custom", "amountRange.help": "Tap an amount to calculate. Blank means no limit; custom ranges include both endpoints.", "amountRange.error": "Enter valid non-negative amounts with minimum no higher than maximum. Results remain at the last valid filter."});
   Object.assign(TRANSLATIONS["zh-Hant"], {"amountRange.title": "金額範圍", "amountRange.all": "不限", "amountRange.custom": "自訂", "amountRange.to": "至", "amountRange.reset": "清除自訂", "amountRange.help": "按金額開啟計算機；留空代表不限，自訂範圍包含兩端。", "amountRange.error": "請輸入有效非負金額，最低不可高於最高。結果暫時保留上次有效篩選狀態。"});
-  Object.assign(TRANSLATIONS["zh-Hans"], {"amountRange.title": "金额范围", "amountRange.all": "不限", "amountRange.custom": "自定义", "amountRange.to": "至", "amountRange.reset": "清除自定义", "amountRange.help": "点击金额打开计算器；留空代表不限，自定义范围包含两端。", "amountRange.error": "请输入有效非负金额，最低不可高于最高。结果暂时保留上次有效筛选状态。"});
   function applyLanguage(lang) {
     if (!TRANSLATIONS[lang]) lang = 'en';
     currentLang = lang;
@@ -9963,7 +9556,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
 (function(){
   'use strict';
   var list=document.getElementById('wallpaperSlots'),status=document.getElementById('wallpaperStatus'),picker=document.getElementById('wallpaperFile'),retry=document.getElementById('wallpaperRetry'),resolveConflict=document.getElementById('wallpaperResolve'),db=null,scope='guest',uid=null,epoch=0,editDevice=innerWidth<768?'mobile':'desktop',items=[null,null,null,null,null],known=[false,false,false,false,false],selection={desktop:'',mobile:''},busy=false,queued=[],loadingCache=true,pendingTimers={},writing={},conflicts={};
-  function text(key){var lang=document.documentElement.lang;var d={title:['Wallpaper','桌布','壁纸'],empty:['Add wallpaper','新增桌布','添加壁纸'],replace:['Replace','更換','替换'],del:['Delete','刪除','删除'],confirmDelete:['Delete this wallpaper for all devices? Browsers using it will revert to their previous background.','刪除這張桌布？所有裝置都會失去它；正在使用的瀏覽器會回復之前的背景。','删除这张壁纸？所有设备都将失去它；正在使用的浏览器会恢复之前的背景。'],confirmReplace:['Replace this wallpaper for all devices? Browsers using it will revert to their previous background.','更換這張桌布？所有裝置都會失去舊相片；正在使用的瀏覽器會回復之前的背景。','替换这张壁纸？所有设备都将失去旧照片；正在使用的浏览器会恢复之前的背景。'],local:['Saved wallpapers are stored on this device while signed out.','未登入時，桌布只保存在這部裝置。','未登录时，壁纸只保存在此设备。'],loading:['Loading saved wallpapers…','正在讀取已儲存桌布…','正在读取已保存壁纸…'],synced:['Saved wallpapers synced. Selection stays in this browser.','桌布已同步；選擇只保留在此瀏覽器。','壁纸已同步；选择只保留在此浏览器。'],saving:['Saving wallpaper…','正在儲存桌布…','正在保存壁纸…'],failed:['Wallpaper could not sync. Your unsynced framing stays on this device; retry when connected.','桌布未能同步；未同步的構圖仍保留在此裝置，請連線後重試。','壁纸未能同步；未同步的构图仍保留在此设备，请联网后重试。'],cacheFail:['Cannot save wallpaper or its local selection on this device. Your budget data is unaffected.','無法在此裝置儲存桌布或本機選擇；預算資料不受影響。','无法在此设备保存壁纸或本地选择；预算数据不受影响。'],loadfail:['Cannot load the account wallpaper gallery. Check your connection and reload; cached selections remain on this device.','無法讀取帳戶桌布；請檢查網絡並重新載入。本機快取及選擇會保留。','无法读取账户壁纸；请检查网络并重新加载。本地缓存和选择会保留。'],uploadFail:['Could not save this image. Check your connection or storage, then try again.','無法儲存相片，請檢查網絡或儲存空間後重試。','无法保存照片，请检查网络或存储空间后重试。'],conflict:['This wallpaper changed on another device. You can discard this device’s conflicting framing to load the account version.','另一裝置已更改此桌布。你可以捨棄此裝置有衝突的構圖，以讀取帳戶版本。','另一设备已更改此壁纸。你可以放弃此设备有冲突的构图，以读取账户版本。'],confirmConflict:['Discard the conflicting, unsynced framing on this device and load the account version?','捨棄這部裝置有衝突、未同步的構圖，並讀取帳戶版本？','放弃此设备有冲突、未同步的构图并读取账户版本？']};return d[key][lang==='zh-Hant'?1:lang==='zh-Hans'?2:0]}
+  function text(key){var lang=document.documentElement.lang;var d={title:['Wallpaper','桌布'],empty:['Add wallpaper','新增桌布'],replace:['Replace','更換'],del:['Delete','刪除'],confirmDelete:['Delete this wallpaper for all devices? Browsers using it will revert to their previous background.','刪除這張桌布？所有裝置都會失去它；正在使用的瀏覽器會回復之前的背景。'],confirmReplace:['Replace this wallpaper for all devices? Browsers using it will revert to their previous background.','更換這張桌布？所有裝置都會失去舊相片；正在使用的瀏覽器會回復之前的背景。'],local:['Saved wallpapers are stored on this device while signed out.','未登入時，桌布只保存在這部裝置。'],loading:['Loading saved wallpapers…','正在讀取已儲存桌布…'],synced:['Saved wallpapers synced. Selection stays in this browser.','桌布已同步；選擇只保留在此瀏覽器。'],saving:['Saving wallpaper…','正在儲存桌布…'],failed:['Wallpaper could not sync. Your unsynced framing stays on this device; retry when connected.','桌布未能同步；未同步的構圖仍保留在此裝置，請連線後重試。'],cacheFail:['Cannot save wallpaper or its local selection on this device. Your budget data is unaffected.','無法在此裝置儲存桌布或本機選擇；預算資料不受影響。'],loadfail:['Cannot load the account wallpaper gallery. Check your connection and reload; cached selections remain on this device.','無法讀取帳戶桌布；請檢查網絡並重新載入。本機快取及選擇會保留。'],uploadFail:['Could not save this image. Check your connection or storage, then try again.','無法儲存相片，請檢查網絡或儲存空間後重試。'],conflict:['This wallpaper changed on another device. You can discard this device’s conflicting framing to load the account version.','另一裝置已更改此桌布。你可以捨棄此裝置有衝突的構圖，以讀取帳戶版本。'],confirmConflict:['Discard the conflicting, unsynced framing on this device and load the account version?','捨棄這部裝置有衝突、未同步的構圖，並讀取帳戶版本？']};return d[key][lang==='zh-Hant'?1:0]}
   var statusKey='local';function setStatus(k){statusKey=k;status.textContent=text(k);retry.hidden=k!=='failed';resolveConflict.hidden=k!=='conflict'||!Object.keys(conflicts).length;}
   function key(s){return scope+':'+s}function activeKey(){return 'weeklyBudget.wallpaper.active.v1.'+scope}
   function readSelection(){try{var v=JSON.parse(localStorage.getItem(activeKey())||'{}');return {desktop:typeof v.desktop==='string'?v.desktop:'',mobile:typeof v.mobile==='string'?v.mobile:''}}catch(e){return {desktop:'',mobile:''}}}
@@ -10019,16 +9612,16 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   var bgFill=bg.querySelector('.glass-image-fill'),bgPhoto=bg.querySelector('.glass-image-foreground'),previewFill=preview.querySelector('.glass-image-fill'),previewPhoto=preview.querySelector('.glass-image-foreground'),previewCard=preview.querySelector('.glass-preview-card'),frame=document.getElementById('backgroundFrame'),frameFill=frame.querySelector('.glass-image-fill'),framePhoto=frame.querySelector('.glass-image-foreground'),zoom=document.getElementById('framingZoom'),zoomValue=document.getElementById('framingZoomValue'),frameReset=document.getElementById('framingReset'),solidHint=document.getElementById('framingSolidHint');
   var activeTab=window.innerWidth<768?'mobile':'desktop',uid=null,ready=false,serial=0,seq=0,dirty=false,timer=null,lastError=false,inflight=null,profiles;
   function tr(k){var l=document.documentElement.lang;var d={
-    local:['Signed out: background is saved on this device only.','未登入：背景只儲存在這部裝置。','未登录：背景只保存在此设备。'],
-    loading:['Checking account background…','正在讀取帳戶背景…','正在读取账户背景…'],
-    synced:['Background synced to your account.','背景已同步至你的帳戶。','背景已同步至你的账户。'],
-    empty:['No account background yet. Choose a photo or use your device photo.','帳戶未有背景。請選擇相片，或使用本機相片。','账户尚无背景。请选择照片，或使用本机照片。'],
-    saving:['Saving background to your account…','正在同步背景至帳戶…','正在同步背景至账户…'],
-    failed:['Background could not sync. Your change remains on this device. Check your connection and Firebase rules, then retry.','背景未能同步。更改仍保留於此裝置。請檢查網絡及 Firebase 規則，然後重試。','背景无法同步。更改仍保留在此设备。请检查网络及 Firebase 规则，然后重试。'],
-    loadfail:['Cannot load account background. Check connection or Firebase rules, then reload; sign out to use the device background.','無法讀取帳戶背景。請檢查網絡或 Firebase 規則並重新載入；登出後可使用本機背景。','无法读取账户背景。请检查网络或 Firebase 规则并重新加载；退出登录后可使用设备背景。'],
-    offline:['Waiting for account background. Reconnect or sign out to use device settings.','正在等候帳戶背景。請重新連線，或登出以使用本機設定。','正在等待账户背景。请重新连接，或退出登录以使用设备设置。'],
-    invalid:['Could not open or save this image. Try another photo or free device storage.','無法開啟或儲存相片。請試另一張相片或釋放裝置空間。','无法打开或保存照片。请尝试另一张照片或释放设备空间。'],
-    saved:['Photo updated.','相片已更新。','照片已更新。'],sample:['Sample background selected.','已選擇示範背景。','已选择示范背景。'],device:['Device photo selected for your account.','已將本機相片用於帳戶。','已将本机照片用于账户。']};var a=d[k];return a[l==='zh-Hant'?1:l==='zh-Hans'?2:0]}
+    local:['Signed out: background is saved on this device only.','未登入：背景只儲存在這部裝置。'],
+    loading:['Checking account background…','正在讀取帳戶背景…'],
+    synced:['Background synced to your account.','背景已同步至你的帳戶。'],
+    empty:['No account background yet. Choose a photo or use your device photo.','帳戶未有背景。請選擇相片，或使用本機相片。'],
+    saving:['Saving background to your account…','正在同步背景至帳戶…'],
+    failed:['Background could not sync. Your change remains on this device. Check your connection and Firebase rules, then retry.','背景未能同步。更改仍保留於此裝置。請檢查網絡及 Firebase 規則，然後重試。'],
+    loadfail:['Cannot load account background. Check connection or Firebase rules, then reload; sign out to use the device background.','無法讀取帳戶背景。請檢查網絡或 Firebase 規則並重新載入；登出後可使用本機背景。'],
+    offline:['Waiting for account background. Reconnect or sign out to use device settings.','正在等候帳戶背景。請重新連線，或登出以使用本機設定。'],
+    invalid:['Could not open or save this image. Try another photo or free device storage.','無法開啟或儲存相片。請試另一張相片或釋放裝置空間。'],
+    saved:['Photo updated.','相片已更新。'],sample:['Sample background selected.','已選擇示範背景。'],device:['Device photo selected for your account.','已將本機相片用於帳戶。']};var a=d[k];return a[l==='zh-Hant'?1:0]}
   var statusCode='local';function setStatus(k){statusCode=k;status.textContent=tr(k)}
   function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function safePhoto(p){return typeof p==='string'&&p.length<=5000000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)?p:null}
@@ -10282,6 +9875,6 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
---><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65c0754dfc403e9',t:'MTc5NjU2Nzg0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65c0754dfc403e9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+--><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
