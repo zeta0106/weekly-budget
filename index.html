@@ -1742,6 +1742,34 @@ section[aria-labelledby="logTitle"]{container-type:inline-size;container-name:re
 html.dark .reminder-days[data-urgency="safe"] b{color:#6ee7b7}
 html.dark .reminder-days[data-urgency="soon"] b{color:#facc15}
 html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
+
+#expenseTbody .log-actions-wrap{position:relative;min-width:44px}
+#expenseTbody .expense-actions-popover{position:absolute;right:0;top:calc(100% + 6px);z-index:45;min-width:180px;max-width:min(280px,75vw);padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+#expenseTbody .expense-menu-action{display:flex;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:44px;padding:9px 10px;border:0;border-radius:8px;background:transparent;text-align:left;white-space:normal}
+#expenseTbody .expense-menu-action span{font:500 .85rem/1.4 system-ui}
+#expenseTbody .expense-menu-action svg{flex-shrink:0}
+#expenseTbody .expense-menu-action:hover{background:var(--row-hover)}
+.month-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}.month-compare-panel{min-width:0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--field)}.month-compare-panel h3{font-size:1rem;margin:0}.month-compare-total{font-size:1.6rem;font-weight:700;overflow-wrap:anywhere}.month-compare-stat{margin:14px 0;font-size:.85rem}.month-compare-stat .row{gap:12px;align-items:flex-start}.month-compare-stat span{overflow-wrap:anywhere}.month-compare-stat strong{white-space:nowrap}.month-compare-track{height:6px;border-radius:8px;background:var(--border);margin-top:6px;overflow:hidden}.month-compare-track>span{height:100%;display:block;background:var(--button-accent,#047857);border-radius:8px}
+@media(max-width:640px){.month-compare-grid{grid-template-columns:1fr}}
+
+/* Comparison belongs to the chart sequence; annual navigation is the final row. */
+#monthlyComparison{grid-column:1 / -1;width:100%;min-width:0}
+#annualOverviewEntry{order:100;grid-column:1 / -1}
+
+/* Desktop chart stacks have independent vertical flow, not shared card rows. */
+.charts-independent-column{display:contents}
+.charts-column-left>section[aria-labelledby="chartTitle"]{order:1}
+.charts-column-right>section[aria-labelledby="paymentChartTitle"]{order:2}
+.charts-column-left>section[aria-labelledby="incomeChartTitle"]{order:3}
+.charts-column-right>#chartInsightsCard{order:4}
+#monthlyComparison{order:5}
+@media(min-width:1024px){
+ #appMain[data-active-view="charts"] #rightCol{display:grid;grid-template-columns:minmax(0,1.4fr) 360px;gap:1.5rem;align-items:start}
+ #appMain[data-active-view="charts"] .charts-independent-column{display:flex;flex-direction:column;gap:1.5rem;min-width:0;align-self:start}
+ #appMain[data-active-view="charts"] .charts-column-left{grid-column:1;order:1}
+ #appMain[data-active-view="charts"] .charts-column-right{grid-column:2;order:2}
+ #appMain[data-active-view="charts"] #monthlyComparison{grid-column:1 / -1}
+}
 </style>
 </head>
 
@@ -2219,8 +2247,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
         <p class="annual-caption" data-i18n="annual.note">Shows recorded transactions from January 1 to December 31. Savings withdrawals offset transfers within the selected year; payment methods show original transaction amounts.</p>
       </section>
 
-      <!-- Card 5: Weekly Spending Breakdown -->
-      <section class="card view-card" data-view="charts" aria-labelledby="chartTitle">
+<div class="charts-independent-column charts-column-left"><section class="card view-card" data-view="charts" aria-labelledby="chartTitle">
         <div class="row between wrap-flex" style="gap:.5rem;">
           <div>
             <h2 class="card-title" id="chartTitle" data-i18n="chart.title">Weekly Spending Breakdown</h2>
@@ -2255,40 +2282,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           </div>
           <div class="category-detail-list" id="categoryExpenseList"></div>
         </section>
-      </section>
-
-      <section class="card view-card" data-view="charts" aria-labelledby="paymentChartTitle">
-        <div class="row between wrap-flex" style="gap:.5rem;">
-          <div>
-            <h2 class="card-title" id="paymentChartTitle" data-i18n="chart.paymentTitle">Spending by Payment Method</h2>
-            <p class="card-sub" id="paymentChartSub">By payment method</p>
-          </div>
-          <span class="pill" id="paymentChartTotal" style="background:var(--bg); border:1px solid var(--border); color:var(--text);">$0.00</span>
-        </div>
-        <div class="chart-wrap" id="paymentChartWrap" style="margin-top:1rem;">
-          <canvas id="paymentMethodChart" aria-label="Doughnut chart of spending by payment method" data-i18n-aria="chart.paymentAria" role="img"></canvas>
-        </div>
-        <p class="helper hidden" id="paymentChartEmpty" style="text-align:center;" data-i18n="chart.paymentEmpty">No payment-method data for this period yet.</p>
-        <ul class="legend" id="paymentChartLegend"></ul>
-        <section class="category-detail hidden" id="paymentMethodDetail" aria-live="polite" aria-labelledby="paymentMethodDetailTitle">
-          <div class="category-detail-heading">
-            <div>
-              <h3 id="paymentMethodDetailTitle"></h3>
-              <p id="paymentMethodDetailSub"></p>
-            </div>
-            <div class="category-detail-actions">
-              <button type="button" class="chip" id="paymentMethodDetailBack" data-i18n="chart.backToChart">Back to chart</button>
-              <div class="category-detail-sort" id="paymentMethodSortControls" role="group" data-i18n-aria="chart.sortControlsAria" aria-label="Sort transactions">
-                <button type="button" class="category-sort-button active" id="paymentMethodSortDate" aria-pressed="true"><span id="paymentMethodSortDateLabel">Date ↓</span></button>
-                <button type="button" class="category-sort-button" id="paymentMethodSortAmount" aria-pressed="false"><span id="paymentMethodSortAmountLabel">Amount</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="category-detail-list" id="paymentMethodExpenseList"></div>
-        </section>
-      </section>
-
-      <section class="card view-card" data-view="charts" aria-labelledby="incomeChartTitle">
+      </section><section class="card view-card" data-view="charts" aria-labelledby="incomeChartTitle">
         <div class="row between wrap-flex" style="gap:.5rem;">
           <div>
             <h2 class="card-title" id="incomeChartTitle" data-i18n="chart.incomeTitle">Income Breakdown</h2>
@@ -2317,10 +2311,36 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           </div>
           <ul class="income-chart-transaction-list tx-list" id="incomeSourceDetailList"></ul>
         </section>
-      </section>
-
-      <!-- Bonus: quick insights (balances the right column) -->
-      <section class="card view-card" data-view="charts" id="chartInsightsCard" aria-labelledby="insightsTitle">
+      </section></div><div class="charts-independent-column charts-column-right"><section class="card view-card" data-view="charts" aria-labelledby="paymentChartTitle">
+        <div class="row between wrap-flex" style="gap:.5rem;">
+          <div>
+            <h2 class="card-title" id="paymentChartTitle" data-i18n="chart.paymentTitle">Spending by Payment Method</h2>
+            <p class="card-sub" id="paymentChartSub">By payment method</p>
+          </div>
+          <span class="pill" id="paymentChartTotal" style="background:var(--bg); border:1px solid var(--border); color:var(--text);">$0.00</span>
+        </div>
+        <div class="chart-wrap" id="paymentChartWrap" style="margin-top:1rem;">
+          <canvas id="paymentMethodChart" aria-label="Doughnut chart of spending by payment method" data-i18n-aria="chart.paymentAria" role="img"></canvas>
+        </div>
+        <p class="helper hidden" id="paymentChartEmpty" style="text-align:center;" data-i18n="chart.paymentEmpty">No payment-method data for this period yet.</p>
+        <ul class="legend" id="paymentChartLegend"></ul>
+        <section class="category-detail hidden" id="paymentMethodDetail" aria-live="polite" aria-labelledby="paymentMethodDetailTitle">
+          <div class="category-detail-heading">
+            <div>
+              <h3 id="paymentMethodDetailTitle"></h3>
+              <p id="paymentMethodDetailSub"></p>
+            </div>
+            <div class="category-detail-actions">
+              <button type="button" class="chip" id="paymentMethodDetailBack" data-i18n="chart.backToChart">Back to chart</button>
+              <div class="category-detail-sort" id="paymentMethodSortControls" role="group" data-i18n-aria="chart.sortControlsAria" aria-label="Sort transactions">
+                <button type="button" class="category-sort-button active" id="paymentMethodSortDate" aria-pressed="true"><span id="paymentMethodSortDateLabel">Date ↓</span></button>
+                <button type="button" class="category-sort-button" id="paymentMethodSortAmount" aria-pressed="false"><span id="paymentMethodSortAmountLabel">Amount</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="category-detail-list" id="paymentMethodExpenseList"></div>
+        </section>
+      </section><section class="card view-card" data-view="charts" id="chartInsightsCard" aria-labelledby="insightsTitle">
         <h2 class="card-title" id="insightsTitle" data-i18n="ins.title">Weekly Insights</h2>
         <div style="margin-top:.4rem;">
           <div class="insight-row"><span class="k" data-i18n="ins.top">Top category</span><span class="v" id="insTopCat">—</span></div>
@@ -2328,7 +2348,15 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           <div class="insight-row"><span class="k" data-i18n="ins.avg">Avg. expense</span><span class="v" id="insAvg">—</span></div>
           <div class="insight-row"><span class="k" data-i18n="ins.count">Transactions</span><span class="v" id="insCount">0</span></div>
         </div>
-      </section>
+      </section></div>
+      
+
+      
+
+      
+
+      <!-- Bonus: quick insights (balances the right column) -->
+      
 
       <section class="card view-card" data-view="charts" id="annualOverviewEntry">
         <button type="button" id="annualOverviewOpen"><span><span class="annual-entry-title" data-i18n="annual.title">Annual overview</span><span class="annual-entry-hint" data-i18n="annual.entryHint">View yearly spending, payment methods and income</span></span><svg class="annual-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -4056,6 +4084,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     });
     return result;
   }
+  function normalizeCategoryColors(value){var result={};if(!value||typeof value!=='object'||Array.isArray(value))return result;Object.keys(value).slice(0,120).forEach(function(k){if(k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&/^#[0-9a-f]{6}$/i.test(String(value[k])))result[k]=value[k];});return result;}
   function addUserCategory(name) {
     var clean = cleanCategoryName(name);
     if (!clean || clean === ADD_CUSTOM_CATEGORY) return '';
@@ -4064,7 +4093,14 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var existing = (state && Array.isArray(state.categories) ? state.categories : []).filter(function (n) { return n.toLocaleLowerCase() === clean.toLocaleLowerCase(); })[0];
     if (existing) return existing;
     if (!state.categories) state.categories = [];
-    if (state.categories.length < 100) state.categories.push(clean);
+    if (state.categories.length < 100){
+      state.categories.push(clean);state.categoryColors=normalizeCategoryColors(state.categoryColors);
+      var choices=activeChartPaletteColors().slice(),used=Object.keys(state.categoryColors).map(function(k){return state.categoryColors[k].toLowerCase()});
+      CATEGORIES.forEach(function(c){used.push(catColor(c.name).toLowerCase())});
+      var available=choices.filter(function(c){return used.indexOf(c.toLowerCase())<0});if(!available.length)available=choices;
+      var random=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(random);else random[0]=Math.floor(Math.random()*4294967296);
+      state.categoryColors[clean]=available[random[0]%available.length];
+    }
     return clean;
   }
   function normalizeCategoryOrder(value) {
@@ -4393,6 +4429,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     return CATEGORIES.length + custom.length + stableSeriesColorIndex(value, []);
   }
   function catColor(name) {
+    var assigned=state&&state.categoryColors&&state.categoryColors[name];if(/^#[0-9a-f]{6}$/i.test(String(assigned)))return assigned;
     return getCategoryColor(name, activeChartPaletteColors(), categoryPaletteIndex(name));
   }
   function syncChartColorThemeControls() {
@@ -4575,7 +4612,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
           categories: normalizeUserCategories(parsed.categories, loadedExpenses),
           incomeCategories: normalizeIncomeSources(parsed.incomeCategories, loadedIncomes),
           paymentMethods: normalizeUserPaymentMethods(parsed.paymentMethods, loadedExpenses),
-          categoryOrder: normalizeCategoryOrder(parsed.categoryOrder),
+          categoryOrder: normalizeCategoryOrder(parsed.categoryOrder), categoryColors:normalizeCategoryColors(parsed.categoryColors),
           expenses: loadedExpenses,
           savings: normalizeSavings(parsed),
           demoSeed: parsed.demoSeed === true
@@ -4594,7 +4631,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categories: [],
       incomeCategories: [],
       paymentMethods: [],
-      categoryOrder: normalizeCategoryOrder(null),
+      categoryOrder: normalizeCategoryOrder(null), categoryColors:{},
       expenses: sampleExpenses(),
       savings: normalizeSavings({}),
       demoSeed: true
@@ -4685,7 +4722,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   state.savings = normalizeSavings(state);
   function save() {
     syncLegacyIncomeFields();
-    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: state.expenses, savings: normalizeSavings(state), demoSeed: state.demoSeed === true }));
+    storage.set(STORAGE_KEY, JSON.stringify({ income: state.income, incomeDate: state.incomeDate, incomes: incomeEntries(), budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: state.expenses, savings: normalizeSavings(state), demoSeed: state.demoSeed === true }));
     scheduleCloudSave(); // no-op unless signed in (localStorage stays the fallback)
   }
 
@@ -5942,7 +5979,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categories: state.categories || [],
       incomeCategories: state.incomeCategories || [],
       paymentMethods: state.paymentMethods || [],
-      categoryOrder: normalizeCategoryOrder(state.categoryOrder),
+      categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors),
       expenses: state.expenses,
       savings: normalizeSavings(state),
       lang: currentLang,
@@ -5983,7 +6020,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categories: normalizeUserCategories(data.categories, normalizedExpenses),
       incomeCategories: normalizeIncomeSources(data.incomeCategories, normalizedIncomes),
       paymentMethods: normalizeUserPaymentMethods(data.paymentMethods, normalizedExpenses),
-      categoryOrder: normalizeCategoryOrder(data.categoryOrder),
+      categoryOrder: normalizeCategoryOrder(data.categoryOrder), categoryColors:normalizeCategoryColors(data.categoryColors),
       expenses: normalizedExpenses,
       savings: savings,
       lang: TRANSLATIONS[data.lang] ? data.lang : currentLang,
@@ -5995,7 +6032,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var n = normalizeSnapshot(data);
     if (!n) return '';
     return JSON.stringify({
-      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, pm: n.paymentMethods, co: n.categoryOrder, s: n.savings, l: n.lang, th: n.theme, ct: n.chartColorTheme,
+      i: n.income, d: n.incomeDate, b: n.budgets, c: n.categories, ic: n.incomeCategories, pm: n.paymentMethods, co: n.categoryOrder, cc:n.categoryColors, s: n.savings, l: n.lang, th: n.theme, ct: n.chartColorTheme,
       inc: n.incomes.map(function (e) { return [e.id, e.amount, e.description, e.source, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; }),
       e: n.expenses.map(function (e) { return [e.id, e.amount, e.description, e.category, e.paymentMethod, e.date, e.createdAt, e.kind, e.savingsGoalId, e.savingsTransactionId]; })
     });
@@ -6112,7 +6149,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       categories: normalizeUserCategories((remote.categories || []).concat(local.categories || []), expenses),
       incomeCategories: normalizeIncomeSources((remote.incomeCategories || []).concat(local.incomeCategories || []), incomes),
       paymentMethods: normalizeUserPaymentMethods((remote.paymentMethods || []).concat(local.paymentMethods || []), expenses),
-      categoryOrder: mergeCategoryOrders(local.categoryOrder, remote.categoryOrder),
+      categoryOrder: mergeCategoryOrders(local.categoryOrder, remote.categoryOrder), categoryColors:normalizeCategoryColors(Object.assign({},local.categoryColors,remote.categoryColors)),
       budgets: budgets,
       savings: savings,
       lang: local.lang || remote.lang,
@@ -6167,7 +6204,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     }
     var receivedFingerprint = fingerprint(remote);
     suppressCloud = true;
-    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, paymentMethods: remote.paymentMethods, categoryOrder: remote.categoryOrder, expenses: remote.expenses, savings: remote.savings, demoSeed: false };
+    state = { income: remote.income, incomeDate: remote.incomeDate, incomes: remote.incomes, budgets: remote.budgets, categories: remote.categories, incomeCategories: remote.incomeCategories, paymentMethods: remote.paymentMethods, categoryOrder: remote.categoryOrder, categoryColors:normalizeCategoryColors(remote.categoryColors), expenses: remote.expenses, savings: remote.savings, demoSeed: false };
     document.documentElement.classList.toggle('dark', remote.theme === 'dark');
     storage.set(THEME_KEY, remote.theme);
     chartColorTheme = normalizeChartColorTheme(remote.chartColorTheme);
@@ -6684,7 +6721,8 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     host.innerHTML=item?'<div class="row between"><strong>'+escapeHtml(t('reminder.upcoming'))+'</strong><span class="count-badge">'+list.length+'</span></div><p class="r-name">'+escapeHtml(item.name)+'</p><div class="r-count" data-urgency="'+(rDays(item.due)>=20?'safe':rDays(item.due)>=10?'soon':'urgent')+'"><b class="remaining-amount">'+Math.abs(rDays(item.due))+'</b><span>'+escapeHtml(t(rDays(item.due)<0?'reminder.overdueDays':rDays(item.due)===0?'reminder.today':'reminder.daysLeft'))+'</span></div><p class="helper">'+escapeHtml(item.due)+' · '+(item.amount!=null?fmt(item.amount):escapeHtml(t('reminder.noAmount')))+'</p><p class="helper">'+escapeHtml(t(item.type==='card'?'reminder.cardHelp':'reminder.expenseHelp'))+'</p><div class="r-buttons"><button type="button" class="btn-secondary" data-r-act="'+escapeHtml(item.id)+'">'+escapeHtml(t(item.type==='card'?'reminder.paid':'reminder.record'))+'</button><button type="button" class="chip" data-r-manage>'+escapeHtml(t('reminder.manage'))+'</button></div>':'<strong>'+escapeHtml(t('reminder.title'))+'</strong><p class="helper">'+escapeHtml(t('reminder.emptyHelp'))+'</p><button type="button" class="chip" data-r-manage>'+escapeHtml(t('reminder.manage'))+'</button>';
     host.innerHTML+='<div class="r-buttons" style="margin-top:12px"><button type="button" class="chip" id="rToggleAll">'+escapeHtml(rShowAll?pdfText('Show less','收起'):pdfText('View all','查看所有'))+'</button></div>'+(rShowAll?'':'<p class="helper">'+escapeHtml((fallback?pdfText('No reminders due within 14 days. Showing the next upcoming reminder.','未來14日內沒有到期提醒，現顯示最近到期的一項。'):pdfText('Showing reminders due within 14 days and overdue items.','只顯示未來14日內到期及逾期提醒。')))+'</p>');
     host.innerHTML+='<div>'+list.slice(1).map(function(x){return '<article class="r-item"><strong>'+escapeHtml(x.name)+'</strong><p class="helper reminder-days" data-urgency="'+(rDays(x.due)>=20?'safe':rDays(x.due)>=10?'soon':'urgent')+'"><b>'+Math.abs(rDays(x.due))+'</b> <span>'+escapeHtml(t(rDays(x.due)<0?'reminder.overdueDays':rDays(x.due)===0?'reminder.today':'reminder.daysLeft'))+'</span></p><p class="helper">'+escapeHtml(x.due)+' · '+(x.amount==null?escapeHtml(t('reminder.noAmount')):fmt(x.amount))+'</p><button type="button" class="chip" data-r-edit="'+escapeHtml(x.id)+'">'+escapeHtml(t('reminder.edit'))+'</button></article>'}).join('')+'</div>';
-    document.getElementById('rToggleAll').onclick=function(){rShowAll=!rShowAll;rRender()};
+    document.getElementById('rToggleAll').setAttribute('aria-expanded',String(rShowAll));
+    document.getElementById('rToggleAll').onclick=function(){var box=document.getElementById('rSummary'),before=box.getBoundingClientRect().height;if(box._foldAnimation){before=box.getBoundingClientRect().height;box._foldAnimation.cancel();}rShowAll=!rShowAll;rRender();var after=box.getBoundingClientRect().height;if(box.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)box._foldAnimation=box.animate([{height:before+'px',overflow:'hidden'},{height:after+'px',overflow:'hidden'}],{duration:400,easing:'cubic-bezier(.22,.8,.25,1)'});};
     document.getElementById('rList').innerHTML=reminderItems.filter(function(x){return !x.deleted}).map(function(x){return '<article class="r-item"><strong>'+escapeHtml(x.name)+'</strong><p class="helper reminder-days" data-urgency="'+(rDays(x.due)>=20?'safe':rDays(x.due)>=10?'soon':'urgent')+'"><b>'+Math.abs(rDays(x.due))+'</b> <span>'+escapeHtml(t(rDays(x.due)<0?'reminder.overdueDays':rDays(x.due)===0?'reminder.today':'reminder.daysLeft'))+'</span></p><p class="helper">'+escapeHtml(x.due)+' · '+escapeHtml(t('reminder.'+x.frequency))+' · '+escapeHtml(x.done?t('reminder.completed'):rDays(x.due)<0?t('reminder.overdue',{count:-rDays(x.due)}):t('reminder.pending'))+'</p><p class="helper">'+escapeHtml(t(x.type==='card'?'reminder.card':'reminder.expense'))+' · '+(x.amount==null?escapeHtml(t('reminder.noAmount')):fmt(x.amount))+'</p><div class="r-buttons">'+(!x.done?'<button type="button" class="chip" data-r-act="'+escapeHtml(x.id)+'">'+escapeHtml(t(x.type==='card'?'reminder.paid':'reminder.record'))+'</button><button type="button" class="chip" data-r-skip="'+escapeHtml(x.id)+'">'+escapeHtml(t('reminder.skip'))+'</button>':'')+'<button type="button" class="chip" data-r-edit="'+escapeHtml(x.id)+'">'+escapeHtml(t('reminder.edit'))+'</button><button type="button" class="chip" data-r-delete="'+escapeHtml(x.id)+'">'+escapeHtml(t('common.delete'))+'</button></div></article>';}).join('')||'<p>'+escapeHtml(t('reminder.empty'))+'</p>';
   }
   function rSyncDue(){var value=document.getElementById('rDue').value;document.getElementById('rDueValue').textContent=isValidISODate(value)?parseISO(value).toLocaleDateString(LOCALE(),{year:'numeric',month:'short',day:'numeric'}):t('reminder.due');}
@@ -7471,9 +7509,24 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       plugins: [centerTextPlugin]
     });
   }
+
+  var monthlyComparisonOpen=false;
+  function renderMonthlyComparison(snapshot){
+    var host=document.getElementById('monthlyComparison');if(!host){host=document.createElement('section');host.id='monthlyComparison';host.className='card view-card';host.dataset.view='charts';host.setAttribute('aria-labelledby','monthlyComparisonTitle');var annualEntry=document.getElementById('annualOverviewEntry');document.getElementById('rightCol').insertBefore(host,annualEntry);}
+    host.classList.toggle('hidden',snapshot.mode!=='monthly');if(snapshot.mode!=='monthly')return;
+    host.innerHTML='<div class="row between wrap-flex"><h2 class="card-title" id="monthlyComparisonTitle">'+escapeHtml(pdfText('Monthly comparison','月份比較'))+'</h2><button type="button" class="chip" id="monthlyComparisonToggle" aria-expanded="'+monthlyComparisonOpen+'" aria-controls="monthlyComparisonBody">'+escapeHtml(monthlyComparisonOpen?pdfText('Hide comparison','收起比較'):pdfText('Compare with previous month','與上月比較'))+'</button></div><div id="monthlyComparisonBody" class="'+(monthlyComparisonOpen?'':'hidden')+'"></div>';
+    document.getElementById('monthlyComparisonToggle').onclick=function(){monthlyComparisonOpen=!monthlyComparisonOpen;renderMonthlyComparison(chartPeriodSnapshot());};
+    if(!monthlyComparisonOpen)return;
+    var current=snapshot,previous=snapshotForRange(previousMonthRange(snapshot.range.start)),snapshots=[current,previous],groups=snapshots.map(function(snap){var result={};snap.expenses.forEach(function(e){result[e.category]=(result[e.category]||0)+Number(e.amount)});return result;}),names=Array.from(new Set(Object.keys(groups[0]).concat(Object.keys(groups[1])))).sort(),scale=Math.max.apply(null,[1].concat(names.map(function(n){return Math.max(groups[0][n]||0,groups[1][n]||0)}))),today=toLocalISO(new Date());
+    var body=document.getElementById('monthlyComparisonBody');body.innerHTML='<p class="helper">'+escapeHtml(pdfText('Full calendar months; savings adjustments follow existing report rules. Category bars show recorded expense amounts.','比較完整月份；儲蓄抵銷沿用現有報表口徑，分類條形顯示支出紀錄金額。'))+'</p><div class="month-compare-grid">'+snapshots.map(function(snap,i){var ongoing=today>=snap.range.startISO&&today<=snap.range.endISO;return '<article class="month-compare-panel"><h3>'+escapeHtml(monthLabel(snap.range.start))+'</h3><p class="helper">'+snap.range.startISO+' → '+snap.range.endISO+(ongoing?' · '+escapeHtml(pdfText('In progress','進行中')):'')+'</p><p class="month-compare-total">'+escapeHtml(fmt(snap.spent))+'</p>'+names.map(function(n){var amount=round2(groups[i][n]||0);return '<div class="month-compare-stat"><div class="row between"><span>'+escapeHtml(catLabel(n))+'</span><strong>'+escapeHtml(fmt(amount))+'</strong></div><div class="month-compare-track"><span style="background:'+catColor(n)+';width:'+Math.max(0,amount/scale*100)+'%"></span></div></div>'}).join('')+(names.length?'':'<p class="helper">'+escapeHtml(t('search.empty'))+'</p>')+'</article>'}).join('')+'</div>';
+    var difference=round2(current.spent-previous.spent),note=document.createElement('p');note.className='helper';note.textContent=pdfText('Expense difference (current − previous): ','支出差額（本期 − 上期）：')+(difference>0?'+':'')+fmt(difference);body.appendChild(note);
+    if(today>=snapshot.range.startISO&&today<=snapshot.range.endISO){var warning=document.createElement('p');warning.className='helper';warning.textContent=pdfText('Current month is in progress: cumulative spending vs the previous full month, not a same-period comparison.','本月進行中：目前累計對比上月全月，並非同期比較。');body.appendChild(warning);}
+  }
+
   function renderCharts(snapshot) {
     if (!snapshot || typeof snapshot !== 'object') snapshot = chartPeriodSnapshot();
     syncChartPeriodControls(snapshot);
+    renderMonthlyComparison(snapshot);
     renderChart(snapshot);
     renderPaymentMethodChart(snapshot);
     renderIncomeChart(snapshot);
@@ -8123,7 +8176,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     (function () {
       var linkedSavingsIncomes = incomeEntries().filter(function (entry) { return entry.kind === 'savings-withdrawal'; });
       var linkedSavingsExpenses = state.expenses.filter(function (entry) { return entry.kind === 'savings-transfer'; });
-      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), demoSeed: false };
+      state = { income: 0, incomeDate: null, incomes: linkedSavingsIncomes, budgets: state.budgets, categories: state.categories || [], incomeCategories: state.incomeCategories || [], paymentMethods: state.paymentMethods || [], categoryOrder: normalizeCategoryOrder(state.categoryOrder), categoryColors:normalizeCategoryColors(state.categoryColors), expenses: linkedSavingsExpenses, savings: state.savings || normalizeSavings({}), demoSeed: false };
         syncIncomeInputs();
       save(); render();
       showToast(t('inc.resetToast'));
@@ -10093,6 +10146,20 @@ hex.addEventListener('change',commit);hex.addEventListener('keydown',function(e)
  update();
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65bb1e7df7904ef',t:'MTc5NjU2NDM0OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65bb1e7df7904ef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+
+<script>
+(function(){
+ var host=document.getElementById('expenseTbody'),open=null,returnFocus=null;if(!host)return;
+ function label(en,zh){return /^zh/.test(document.documentElement.lang)?zh:en;}
+ function close(restore){if(open){open.classList.add('hidden');open.setAttribute('aria-hidden','true');if(returnFocus){returnFocus.setAttribute('aria-expanded','false');if(restore&&returnFocus.isConnected)returnFocus.focus();}}open=null;returnFocus=null;}
+ function upgrade(){host.querySelectorAll('.log-actions-wrap').forEach(function(wrap){if(wrap.dataset.popoverReady)return;wrap.dataset.popoverReady='true';var buttons=Array.from(wrap.children),trigger=document.createElement('button'),panel=document.createElement('div');trigger.type='button';trigger.className='icon-btn expense-more-trigger';trigger.textContent='⋯';trigger.setAttribute('aria-label',label('Expense actions','支出操作'));trigger.setAttribute('aria-haspopup','menu');trigger.setAttribute('aria-expanded','false');panel.className='expense-actions-popover hidden';panel.setAttribute('role','menu');panel.setAttribute('aria-hidden','true');buttons.forEach(function(button){var text=button.getAttribute('title')||button.getAttribute('aria-label')||'';button.setAttribute('role','menuitem');button.classList.add('expense-menu-action');var span=document.createElement('span');span.textContent=text;button.append(span);panel.append(button);});wrap.append(trigger,panel);trigger.onclick=function(e){e.stopPropagation();var same=open===panel;close(false);if(same)return;open=panel;returnFocus=trigger;panel.classList.remove('hidden');panel.setAttribute('aria-hidden','false');trigger.setAttribute('aria-expanded','true');panel.querySelector('button').focus();};});}
+ host.addEventListener('click',function(e){if(e.target.closest('.expense-menu-action'))close(true)});
+ document.addEventListener('click',function(e){if(open&&!e.target.closest('.log-actions-wrap'))close(false)});
+ document.addEventListener('keydown',function(e){if(!open)return;if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab')close(false);else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();var items=Array.from(open.querySelectorAll('button')),i=items.indexOf(document.activeElement),n=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[n].focus();}});
+ new MutationObserver(function(){if(open&&!open.isConnected)close(false);upgrade()}).observe(host,{childList:true});
+ upgrade();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65be51c1c420df8',t:'MTc5NjU2NjQ0NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65be51c1c420df8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
