@@ -1323,15 +1323,15 @@
 
 
   /* Matching settings disclosures: native keyboard behaviour with a subtle rotating arrow. */
-  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary, .category-order-setting > details > summary { list-style:none; transition:box-shadow 100ms ease; touch-action:manipulation; }
+  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary, .category-order-setting > details > summary, .account-dropdown > summary { list-style:none; transition:box-shadow 100ms ease; touch-action:manipulation; }
   :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { display:inline-block; transition:transform 100ms ease; transform-origin:center; }
-  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::-webkit-details-marker, .category-order-setting > details > summary::-webkit-details-marker { display:none; }
-  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::before, .category-order-setting > details > summary::before { content:"▶"; display:inline-block; margin-right:.35em; font-size:.72em; line-height:1; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.7,.2,1); }
-  :is(#glassSettings, #buttonColorDisclosure, #searchFilters)[data-disclosure-state="open"] > summary::before, .category-order-setting > details[data-disclosure-state="open"] > summary::before { transform:rotate(90deg); }
-  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary:active, .category-order-setting > details > summary:active { box-shadow:inset 0 0 0 2px rgba(5,150,105,.22); }
+  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::-webkit-details-marker, .category-order-setting > details > summary::-webkit-details-marker, .account-dropdown > summary::-webkit-details-marker { display:none; }
+  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::before, .category-order-setting > details > summary::before, .account-dropdown > summary::before { content:"▶"; display:inline-block; margin-right:.35em; font-size:.72em; line-height:1; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.7,.2,1); }
+  :is(#glassSettings, #buttonColorDisclosure, #searchFilters)[data-disclosure-state="open"] > summary::before, .category-order-setting > details[data-disclosure-state="open"] > summary::before, .account-dropdown[data-disclosure-state="open"] > summary::before { transform:rotate(90deg); }
+  :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary:active, .category-order-setting > details > summary:active, .account-dropdown > summary:active { box-shadow:inset 0 0 0 2px rgba(5,150,105,.22); }
   :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:scale(.98); }
   @media (prefers-reduced-motion:reduce) {
-    :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary, .category-order-setting > details > summary, :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::before, .category-order-setting > details > summary::before, :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { transition:none; }
+    :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary, .category-order-setting > details > summary, .account-dropdown > summary, :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary::before, .category-order-setting > details > summary::before, .account-dropdown > summary::before, :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary .disclosure-label, .category-order-setting > details > summary .disclosure-label { transition:none; }
     :is(#glassSettings, #buttonColorDisclosure, #searchFilters) > summary:active .disclosure-label, .category-order-setting > details > summary:active .disclosure-label { transform:none; }
   }
 
@@ -1555,9 +1555,10 @@ html[data-button-color] .savings-goal-choice[aria-checked="true"]{border-color:v
 
 
 /* Unified settings disclosures: fixed hit areas, shared surface and motion. */
-:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details){display:block;width:100%;border:1px solid var(--border);border-radius:12px;background:var(--field)}
-:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details) > summary{display:block;min-height:48px;padding:.8rem;border-radius:11px;background:var(--field);color:var(--text);font-weight:700;cursor:pointer;overflow-wrap:anywhere}
-:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details) > summary:focus-visible{outline:3px solid #10b981;outline-offset:2px}
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details, .account-dropdown){display:block;width:100%;border:1px solid var(--border);border-radius:12px;background:var(--field)}
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details, .account-dropdown) > summary{display:block;min-height:48px;padding:.8rem;border-radius:11px;background:var(--field);color:var(--text);font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+:is(#glassSettings, #buttonColorDisclosure, .category-order-setting > details, .account-dropdown) > summary:focus-visible{outline:3px solid #10b981;outline-offset:2px}
+.account-native-select{display:none!important}.account-dropdown{margin-top:.35rem}.account-dropdown>summary{color:var(--brand-green-strong)}.account-dropdown-options{max-height:min(38vh,260px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 .65rem .65rem}.account-dropdown-option{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;min-height:44px;padding:.55rem .65rem;border:1px solid transparent;border-top:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}.account-dropdown-option:hover:not([aria-pressed="true"]){background:var(--row-hover);border-color:var(--brand-green-strong)}.account-dropdown-option[aria-pressed="true"]{background:#047857;color:#fff;border-color:#047857;box-shadow:0 3px 8px rgba(4,120,87,.18)}.account-dropdown-option:focus-visible{outline:3px solid #10b981;outline-offset:2px}.account-option-check{font-weight:800}
 #buttonColorDisclosure .button-color-disclosure-body{padding:.8rem}
 #buttonColorDisclosure .button-color-controls{margin-top:0}
 
@@ -5340,8 +5341,8 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   Object.assign(TRANSLATIONS["en"], {"amountRange.title": "Amount range", "amountRange.all": "Any", "amountRange.custom": "Custom", "amountRange.to": "to", "amountRange.reset": "Clear custom", "amountRange.help": "Tap an amount to calculate. Blank means no limit; custom ranges include both endpoints.", "amountRange.error": "Enter valid non-negative amounts with minimum no higher than maximum. Results remain at the last valid filter."});
   Object.assign(TRANSLATIONS["zh-Hant"], {"amountRange.title": "金額範圍", "amountRange.all": "不限", "amountRange.custom": "自訂", "amountRange.to": "至", "amountRange.reset": "清除自訂", "amountRange.help": "按金額開啟計算機；留空代表不限，自訂範圍包含兩端。", "amountRange.error": "請輸入有效非負金額，最低不可高於最高。結果暫時保留上次有效篩選狀態。"});
 
-  Object.assign(TRANSLATIONS.en, {'account.title':'Account balances','account.manage':'Manage accounts','account.transfer':'Transfer / top up','account.setupHint':'Set up starting balances to begin tracking from today.','account.savingsSeparate':'Savings goals are shown separately.','account.startCopy':'Balances you enter are opening balances from today. This does not change budget income or spending.','account.setupTitle':'Set up starting balances','account.setupBody':'Enter your current bank balance. Add other accounts whenever you want. Your values stay in this browser and sync when you sign in.','account.bank':'Bank','account.cash':'Cash','account.payme':'PayMe','account.octopus':'Octopus','account.other':'Other','account.total':'Tracked account total','account.from':'Paid from','account.to':'Deposit to','account.savingsFrom':'From account','account.savingsTo':'To account','account.none':'No accounts set up','account.startDate':'Tracking from {date}; earlier transactions do not change these balances.','account.saveSetup':'Save starting balances','account.add':'+ Add account','account.addTitle':'Add account','account.editTitle':'Edit account','account.name':'Account name','account.type':'Account type','account.opening':'Opening balance (today)','account.save':'Save account','account.edit':'Edit','account.transferTitle':'Transfer / top up','account.transferHint':'Moves money between your accounts; it is not a budget expense.','account.saveTransfer':'Save transfer','account.recentTransfers':'Recent transfers','account.deleteTransfer':'Delete transfer','account.unknown':'Account','account.invalidBalance':'Enter valid non-negative balances.','account.invalidTransfer':'Choose two different accounts and enter a positive amount.','account.setupSaved':'Starting balances saved.','account.saved':'Account saved.','account.transferSaved':'Transfer saved.'});
-  Object.assign(TRANSLATIONS['zh-Hant'], {'account.title':'戶口結餘','account.manage':'管理戶口','account.transfer':'轉帳／增值','account.setupHint':'輸入起始結餘，即可由今天開始追蹤。','account.savingsSeparate':'儲蓄目標會分開顯示。','account.startCopy':'輸入金額會視為今日的起始結餘，不會改動預算收入或支出。','account.setupTitle':'設定起始結餘','account.setupBody':'輸入目前銀行結餘即可；其他戶口可按需要自行新增。資料會保存在此瀏覽器，登入後會同步。','account.bank':'銀行','account.cash':'現金','account.payme':'PayMe','account.octopus':'八達通','account.other':'其他','account.total':'戶口結餘總額','account.from':'付款戶口','account.to':'存入戶口','account.savingsFrom':'由哪個戶口存入','account.savingsTo':'提取至哪個戶口','account.none':'未設定戶口','account.startDate':'由 {date} 開始追蹤；更早的交易不會改變結餘。','account.saveSetup':'儲存起始結餘','account.add':'＋ 新增戶口','account.addTitle':'新增戶口','account.editTitle':'編輯戶口','account.name':'戶口名稱','account.type':'戶口類型','account.opening':'今日起始結餘','account.save':'儲存戶口','account.edit':'編輯','account.transferTitle':'轉帳／增值','account.transferHint':'只會在戶口之間轉錢，不會算作預算支出。','account.saveTransfer':'儲存轉帳','account.recentTransfers':'最近轉帳','account.deleteTransfer':'刪除轉帳','account.unknown':'戶口','account.invalidBalance':'請輸入有效的非負結餘。','account.invalidTransfer':'請選擇兩個不同戶口，並輸入大於零的金額。','account.setupSaved':'起始結餘已儲存。','account.saved':'戶口已儲存。','account.transferSaved':'轉帳已儲存。'});
+  Object.assign(TRANSLATIONS.en, {'account.title':'Account balances','account.manage':'Manage accounts','account.transfer':'Transfer / top up','account.setupHint':'Set up starting balances to begin tracking from today.','account.savingsSeparate':'Savings goals are shown separately.','account.startCopy':'Balances you enter are opening balances from today. This does not change budget income or spending.','account.setupTitle':'Set up starting balances','account.setupBody':'Enter your current bank balance. Add other accounts whenever you want. Your values stay in this browser and sync when you sign in.','account.bank':'Bank','account.cash':'Cash','account.payme':'PayMe','account.octopus':'Octopus','account.other':'Other','account.total':'Tracked account total','account.from':'Paid from','account.to':'Deposit to','account.savingsFrom':'From account','account.savingsTo':'To account','account.none':'No accounts set up','account.options':'Account options','account.startDate':'Tracking from {date}; earlier transactions do not change these balances.','account.saveSetup':'Save starting balances','account.add':'+ Add account','account.addTitle':'Add account','account.editTitle':'Edit account','account.name':'Account name','account.type':'Account type','account.opening':'Opening balance (today)','account.save':'Save account','account.edit':'Edit','account.transferTitle':'Transfer / top up','account.transferHint':'Moves money between your accounts; it is not a budget expense.','account.saveTransfer':'Save transfer','account.recentTransfers':'Recent transfers','account.deleteTransfer':'Delete transfer','account.unknown':'Account','account.invalidBalance':'Enter valid non-negative balances.','account.invalidTransfer':'Choose two different accounts and enter a positive amount.','account.setupSaved':'Starting balances saved.','account.saved':'Account saved.','account.transferSaved':'Transfer saved.'});
+  Object.assign(TRANSLATIONS['zh-Hant'], {'account.title':'戶口結餘','account.manage':'管理戶口','account.transfer':'轉帳／增值','account.setupHint':'輸入起始結餘，即可由今天開始追蹤。','account.savingsSeparate':'儲蓄目標會分開顯示。','account.startCopy':'輸入金額會視為今日的起始結餘，不會改動預算收入或支出。','account.setupTitle':'設定起始結餘','account.setupBody':'輸入目前銀行結餘即可；其他戶口可按需要自行新增。資料會保存在此瀏覽器，登入後會同步。','account.bank':'銀行','account.cash':'現金','account.payme':'PayMe','account.octopus':'八達通','account.other':'其他','account.total':'戶口結餘總額','account.from':'付款戶口','account.to':'存入戶口','account.savingsFrom':'由哪個戶口存入','account.savingsTo':'提取至哪個戶口','account.none':'未設定戶口','account.options':'戶口選項','account.startDate':'由 {date} 開始追蹤；更早的交易不會改變結餘。','account.saveSetup':'儲存起始結餘','account.add':'＋ 新增戶口','account.addTitle':'新增戶口','account.editTitle':'編輯戶口','account.name':'戶口名稱','account.type':'戶口類型','account.opening':'今日起始結餘','account.save':'儲存戶口','account.edit':'編輯','account.transferTitle':'轉帳／增值','account.transferHint':'只會在戶口之間轉錢，不會算作預算支出。','account.saveTransfer':'儲存轉帳','account.recentTransfers':'最近轉帳','account.deleteTransfer':'刪除轉帳','account.unknown':'戶口','account.invalidBalance':'請輸入有效的非負結餘。','account.invalidTransfer':'請選擇兩個不同戶口，並輸入大於零的金額。','account.setupSaved':'起始結餘已儲存。','account.saved':'戶口已儲存。','account.transferSaved':'轉帳已儲存。'});
 
   function applyLanguage(lang) {
     if (!TRANSLATIONS[lang]) lang = 'en';
@@ -7649,12 +7650,47 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     if(isValidISODate(date)&&isValidISODate(state.accountTrackingStartDate)&&date<state.accountTrackingStartDate)return '';
     return String(id);
   }
+  function ensureAccountDropdown(select){
+    if(!select||['expAccount','dayTxAccount','transactionEditAccount'].indexOf(select.id)<0)return null;
+    if(select._accountDropdown)return select._accountDropdown;
+    var wrap=select.closest('.account-select-wrap'),label=wrap&&wrap.querySelector('label'),labelId=select.id+'Label';
+    if(label){if(!label.id)label.id=labelId;labelId=label.id;}
+    var details=document.createElement('details'),summary=document.createElement('summary'),options=document.createElement('div');
+    details.className='account-dropdown';details.dataset.disclosureState='closed';
+    summary.className='account-dropdown-summary';summary.setAttribute('aria-controls',select.id+'Options');
+    options.className='account-dropdown-options';options.id=select.id+'Options';options.setAttribute('role','group');
+    details.appendChild(summary);details.appendChild(options);
+    select.classList.add('account-native-select');select.setAttribute('aria-hidden','true');select.tabIndex=-1;
+    select.insertAdjacentElement('afterend',details);
+    var widget={details:details,summary:summary,options:options,label:label};select._accountDropdown=widget;
+    if(label)label.addEventListener('click',function(event){event.preventDefault();if(!details.open)summary.click();summary.focus();});
+    details.addEventListener('click',function(event){
+      var choice=event.target.closest('[data-account-option]');if(!choice)return;
+      select.value=choice.dataset.accountOption;select.dispatchEvent(new Event('change',{bubbles:true}));updateAccountDropdown(select,accountRows().filter(function(a){return !a.archived;}));
+      if(details.open)summary.click();summary.focus();
+    });
+    details.addEventListener('keydown',function(event){
+      if(event.key==='Escape'&&details.open){event.preventDefault();summary.click();summary.focus();return;}
+      if(event.target===summary&&event.key==='ArrowDown'){var first=options.querySelector('[data-account-option]');if(first){event.preventDefault();first.focus();}}
+      if(event.target===summary&&event.key==='ArrowUp'){var all=options.querySelectorAll('[data-account-option]'),last=all[all.length-1];if(last){event.preventDefault();last.focus();}}
+    });
+    return widget;
+  }
+  function updateAccountDropdown(select,rows){
+    var widget=ensureAccountDropdown(select);if(!widget)return;
+    var selected=rows.find(function(a){return a.id===select.value;}),labelText=widget.label?widget.label.textContent.trim():t('account.from');
+    widget.summary.textContent=selected?selected.name:t('account.none');
+    widget.summary.setAttribute('aria-label',labelText+': '+(selected?selected.name:t('account.none')));
+    widget.options.setAttribute('aria-label',labelText+' — '+t('account.options'));
+    widget.options.innerHTML=rows.length?rows.map(function(a){var active=a.id===select.value;return '<button type="button" class="account-dropdown-option" role="button" aria-pressed="'+String(active)+'" data-account-option="'+escapeHtml(a.id)+'">'+escapeHtml(a.name)+(active?'<span class="account-option-check" aria-hidden="true">✓</span>':'')+'</button>';}).join(''):'<p class="payment-order-hint">'+escapeHtml(t('account.none'))+'</p>';
+  }
   function fillAccountSelect(select,selectedId,method){
     if(!select)return;
     var rows=accountRows().filter(function(a){return !a.archived;}),current=selectedId||select.value||suggestedAccountId(method);
     select.innerHTML=rows.length?rows.map(function(a){return '<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.name)+'</option>';}).join(''):'<option value="">'+escapeHtml(t('account.none'))+'</option>';
     select.disabled=!rows.length;
     select.value=rows.some(function(a){return a.id===current;})?current:(rows[0]?rows[0].id:'');
+    updateAccountDropdown(select,rows);
   }
   function syncAccountSelectors(){
     var active=accountTrackingActive();
@@ -9873,7 +9909,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
 <script>
 (function () {
   'use strict';
-  var targets = Array.prototype.slice.call(document.querySelectorAll('#glassSettings, #buttonColorDisclosure, #searchFilters, .category-order-setting > details'));
+  var targets = Array.prototype.slice.call(document.querySelectorAll('#glassSettings, #buttonColorDisclosure, #searchFilters, .category-order-setting > details, .account-dropdown'));
   var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var states = [];
   function reduce() { return !!(motion && motion.matches); }
@@ -10062,6 +10098,6 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65e9ffa2ccb1c41',t:'MTc5NjU5NTA3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65e9ffa2ccb1c41',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65eaceeccb41c41',t:'MTc5NjU5NTYwMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65eaceeccb41c41',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
