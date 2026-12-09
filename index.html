@@ -5634,7 +5634,15 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
   document.getElementById('annualPreviousYear').addEventListener('click', function() { shiftAnnualYear(-1); });
   document.getElementById('annualNextYear').addEventListener('click', function() { shiftAnnualYear(1); });
   document.querySelectorAll('[data-view-target]').forEach(function (btn) {
-    btn.addEventListener('click', function () { switchView(btn.getAttribute('data-view-target')); });
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-view-target');
+      switchView(target);
+      if (target === 'dashboard') {
+        [els.remainingAmount, els.safePerDay, els.statSpent].forEach(function (el) {
+          if (el && typeof el._pendingTickerTo === 'number') animateNumberTicker(el, el._pendingTickerTo);
+        });
+      }
+    });
   });
   document.querySelectorAll('[data-period-mode]').forEach(function (btn) {
     btn.addEventListener('click', function () { setPeriodMode(btn.getAttribute('data-period-mode')); });
@@ -6322,6 +6330,38 @@ accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStar
     els.statusPill.classList.add('is-shaking');
   }
 
+  function animateNumberTicker(el, targetVal) {
+    if (!el) return;
+    var to = Number(targetVal) || 0;
+    var dash = document.querySelector('.view-card[data-view="dashboard"]');
+    var isDashVisible = !dash || dash.offsetParent !== null;
+    if (!isDashVisible && typeof el._tickerValue === 'number') {
+      el._pendingTickerTo = to;
+      return;
+    }
+    delete el._pendingTickerTo;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el._tickerRaf) { cancelAnimationFrame(el._tickerRaf); el._tickerRaf = 0; }
+    if (reduce || typeof el._tickerValue !== 'number' || Math.abs(el._tickerValue - to) < 0.005) {
+      el._tickerValue = to;
+      el.textContent = fmt(to);
+      return;
+    }
+    var from = el._tickerValue;
+    var start = performance.now();
+    var duration = 650;
+    function step(now) {
+      var p = Math.min(1, (now - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var cur = from + (to - from) * eased;
+      el._tickerValue = cur;
+      el.textContent = fmt(cur);
+      if (p < 1) el._tickerRaf = requestAnimationFrame(step);
+      else { el._tickerValue = to; el.textContent = fmt(to); el._tickerRaf = 0; }
+    }
+    el._tickerRaf = requestAnimationFrame(step);
+  }
+
   function renderSummary(snapshot) {
     if (!snapshot || typeof snapshot !== 'object') snapshot = selectedPeriodSnapshot();
     var income = snapshot.income, spent = snapshot.spent, rem = snapshot.remaining;
@@ -6357,7 +6397,7 @@ accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStar
       }
     }
 
-    els.remainingAmount.textContent = fmt(displayRemaining);
+    animateNumberTicker(els.remainingAmount, displayRemaining);
     els.remainingAmount.style.color = displayRemaining < 0 ? '#ef4444' : '#059669'; // green positive / red negative
 
     var pct = income > 0 ? (spent / income) * 100 : (spent > 0 ? 100 : 0);
@@ -6403,7 +6443,7 @@ accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStar
 
     var left = snapshot.daysLeft || daysLeftThisWeek();
     els.daysLeft.textContent = t(left === 1 ? 'days.one' : 'days.many', { n: left });
-    els.safePerDay.textContent = rem > 0 ? fmt(rem / left) : fmt(0);
+    animateNumberTicker(els.safePerDay, rem > 0 ? rem / left : 0);
   }
 
   var trashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
