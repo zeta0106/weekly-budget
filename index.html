@@ -7387,7 +7387,7 @@ accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStar
     });
     var monthRange = makePeriodRange(new Date(y, m, 1), new Date(y, m + 1, 0), 'monthly');
     var monthSnapshot = snapshotForRange(monthRange);
-    var monthIncome = monthSnapshot.income;
+    var monthIncome = incomeForRange(monthRange);
     var monthExpenses = monthSnapshot.spent;
     els.calMonthIncome.textContent = fmt(monthIncome);
     els.calMonthExpenses.textContent = fmt(monthExpenses);
