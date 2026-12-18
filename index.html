@@ -3402,7 +3402,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
       'rem.title': '剩餘資金',
       'rem.progressAria': '已支出收入百分比',
       'rem.spentLabel': '已支出 {amount}',
-      'rem.pctOfIncome': '佔收入 {pct}%',
+      'rem.pctOfIncome': '佔預算 {pct}%',
       'rem.income': '每週總預算',
       'rem.spent': '總支出',
       'rem.safePerDay': '每日可用金額',
@@ -6443,10 +6443,10 @@ accountTrackingStartDate:state.accountTrackingStartDate||'', accountTrackingStar
     els.remainingAmount.style.color = displayRemaining < 0 ? '#ef4444' : '#059669'; // green positive / red negative
 
     var pct = income > 0 ? (spent / income) * 100 : (spent > 0 ? 100 : 0);
-    var pctShown = Math.min(100, Math.round(pct));
-    els.spentProgress.style.width = pctShown + '%';
+    var pctShown = Math.round(pct);
+    els.spentProgress.style.width = Math.min(100, pctShown) + '%';
     els.spentProgress.style.background = rem < 0 || pct >= 90 ? '#ef4444' : (pct >= 70 ? '#f59e0b' : '#10b981');
-    els.spentProgressTrack.setAttribute('aria-valuenow', String(pctShown));
+    els.spentProgressTrack.setAttribute('aria-valuenow', String(Math.min(100, pctShown)));
     els.progressSpentLabel.textContent = t('rem.spentLabel', { amount: fmt(spent) });
     els.progressPct.textContent = t('rem.pctOfIncome', { pct: pctShown });
 
