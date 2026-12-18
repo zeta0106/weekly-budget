@@ -4483,7 +4483,7 @@ html.dark .reminder-days[data-urgency="urgent"] b{color:#fca5a5}
     var withdrawalIncome = savingsPeriodAccounting(range).withdrawalIncome;
     if (rows.length) {
       return round2(sumIncomeEntries(rows.filter(function (e) {
-        return e.kind !== 'savings-withdrawal' && isValidISODate(e.date) && e.date >= range.startISO && e.date <= range.endISO;
+        return String(e.id) !== PRIMARY_INCOME_ID && String(e.id) !== MONTHLY_BUDGET_INCOME_ID && e.kind !== 'savings-withdrawal' && isValidISODate(e.date) && e.date >= range.startISO && e.date <= range.endISO;
       })) + withdrawalIncome);
     }
     if (!(round2(state.income) > 0)) return withdrawalIncome;
